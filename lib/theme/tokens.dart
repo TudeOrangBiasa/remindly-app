@@ -7,6 +7,11 @@ abstract final class AppTokens {
   static const double radiusPill = 999;
   static const double fabRadius = 18;
   static const double snackbarRadius = 20;
+  static const double radiusHero = 24;
+  static const double courseBarHeight = 5;
+  static const double judulMatkul = 18;
+  static const double stackedShadowY = -4;
+  static const double stackedShadowBlur = 12;
 
   static const double spaceXS = 4;
   static const double spaceS = 8;
@@ -21,6 +26,7 @@ abstract final class AppTokens {
 
   static const double badgeRadius = radiusPill;
   static const double radiusCard = snackbarRadius;
+  static const double stackedOverlap = 40;
   static const double radiusField = radiusM;
   static const double radiusCalendar = radiusL;
   static const double checkbox = 22;
@@ -68,6 +74,8 @@ abstract final class AppTokens {
   static const Color successSoftTint = Color(0xFFE8F9EE);
   static const Color successText = Color(0xFF248A3D);
 
+  static const Color courseMeta = Color(0xFF48484A);
+  static const Color indigoAccent = Color(0xFF5E5CE6);
   static const Color infoBlue = Color(0xFF007AFF);
   static const Color infoSoftTint = Color(0xFFE5F1FF);
 

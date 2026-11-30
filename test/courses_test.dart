@@ -170,7 +170,9 @@ void main() {
       );
       await pumpAda(tester, db);
 
-      await tester.tap(find.byTooltip('Hapus Kimia'));
+      await tester.tap(find.text('Kimia'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsIdentifier('hapus-matkul'));
       await tester.pumpAndSettle();
       expect(find.text('Hapus Kimia?'), findsOneWidget);
       await tester.tap(find.byKey(const Key('konfirmasi-hapus')));
@@ -208,7 +210,9 @@ void main() {
       );
       await pumpAda(tester, db);
 
-      await tester.tap(find.byTooltip('Hapus Biologi'));
+      await tester.tap(find.text('Biologi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsIdentifier('hapus-matkul'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('konfirmasi-hapus')));
       await tester.pump();

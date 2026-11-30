@@ -3,23 +3,29 @@ appId: com.remindly.app.remindly_app
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: Beranda
+    visible: Beranda.*
     timeout: 60000
 - tapOn: Matkul.*
 - extendedWaitUntil:
     visible:
       id: halaman-matkul
     timeout: 60000
+- tapOn: Tambah mata kuliah
+- extendedWaitUntil:
+    visible: .*Tambah Mata Kuliah.*
+    timeout: 60000
 - tapOn:
-    id: tambah-matkul
-- assertVisible: Tambah Mata Kuliah
+    id: nama-matkul
 - runFlow:
     when:
       visible: Try out your stylus
     commands:
       - tapOn: Cancel
 - inputText: Matematika
-- tapOn: Simpan Mata Kuliah
+- hideKeyboard
+- tapOn: .*Senin.*
+- tapOn:
+    id: simpan-matkul
 - extendedWaitUntil:
     visible:
       id: baris-matkul-1
@@ -28,42 +34,43 @@ appId: com.remindly.app.remindly_app
 - assertVisible: Belum ada tugas.*
 - tapOn: Tambah tugas
 - assertVisible: Tambah Tugas
-- tapOn: Matematika
 - inputText: PR 1
 - hideKeyboard
+- tapOn: Matematika.*
 - tapOn: Simpan Tugas
-- assertVisible: Selesai PR 1
-- tapOn: Aktif
-- assertVisible: PR 1.*
-- tapOn: Terlambat
-- assertVisible: Tidak ada tugas terlambat
-- tapOn: Semua
+- extendedWaitUntil:
+    visible: PR 1.*
+    timeout: 60000
 - tapOn: Selesai PR 1
-- tapOn: Selesai
-- assertVisible: PR 1.*
-- tapOn: Aktif
 - assertVisible: Tidak ada tugas aktif
-- tapOn: Semua
+- tapOn: .*Selesai.*
+- assertVisible: PR 1.*
+- tapOn: .*Terlambat.*
+- assertVisible: Tidak ada tugas terlambat
+- tapOn: .*Semua.*
 - assertVisible: PR 1.*
 - tapOn: Tambah tugas
-- tapOn: Matematika
 - inputText: PR 2
 - hideKeyboard
+- tapOn: Matematika.*
 - tapOn: Simpan Tugas
-- assertVisible: PR 2.*
-- assertVisible: .*Besok
-- takeScreenshot: badge-besok
-# Hapus via geser kiri; koordinat = tengah kartu PR 2 di 1080x2400.
+- extendedWaitUntil:
+    visible: PR 2.*
+    timeout: 60000
+- assertVisible: .*Besok.*
+- takeScreenshot: badge-h1
 - swipe:
-    start: 900,685
-    end: 200,685
-- assertVisible: Batal
-- tapOn: Batal
+    direction: LEFT
+    from:
+      text: PR 2.*
+- assertVisible: .*Hapus PR 2?.*
+- tapOn: .*Batal.*
 - assertVisible: PR 2.*
 - swipe:
-    start: 900,685
-    end: 200,685
-- assertVisible: Batal
+    direction: LEFT
+    from:
+      text: PR 2.*
+- assertVisible: .*Hapus PR 2?.*
 - tapOn: Hapus
 - assertVisible: PR 1.*
 - takeScreenshot: hapus-tugas-konfirmasi
