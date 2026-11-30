@@ -27,6 +27,7 @@ class ChoicePill extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
+      excludeSemantics: true,
       child: Material(
         color: latar,
         shape: const StadiumBorder(),

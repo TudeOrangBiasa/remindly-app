@@ -6,10 +6,7 @@ appId: com.remindly.app.remindly_app
     visible:
       id: halaman-beranda
     timeout: 60000
-- evalScript: ${output.besok = String(new Date(Date.now() + 86400000).getDate())}
-- evalScript: ${output.besokBulanDepan = new Date(Date.now() + 86400000).getDate() === 1}
 - evalScript: ${output.kemarin = String(new Date(Date.now() - 86400000).getDate())}
-- evalScript: ${output.kemarinTampil = new Date().getDate() !== 1}
 
 - tapOn: Matkul.*
 - extendedWaitUntil:
@@ -18,32 +15,30 @@ appId: com.remindly.app.remindly_app
     timeout: 60000
 - tapOn:
     id: tambah-matkul
-- assertVisible: Mata kuliah baru
-- tapOn: Nama
+- assertVisible: Tambah Mata Kuliah
 - runFlow:
     when:
       visible: Try out your stylus
     commands:
       - tapOn: Cancel
 - inputText: Matematika
-- tapOn: Simpan
+- tapOn: Simpan Mata Kuliah
 - extendedWaitUntil:
     visible:
       id: baris-matkul-1
     timeout: 60000
 - tapOn:
     id: tambah-matkul
-- tapOn: Nama
 - runFlow:
     when:
       visible: Try out your stylus
     commands:
       - tapOn: Cancel
 - inputText: Matematika
-- tapOn: Simpan
-- assertVisible: Nama sudah ada
+- tapOn: Simpan Mata Kuliah
+- assertVisible: 'Mata kuliah "Matematika" sudah ada'
 - takeScreenshot: 01-matkul-duplikat-ditolak
-- tapOn: Batal
+- tapOn: Tutup
 
 - tapOn: Tugas.*
 - extendedWaitUntil:
@@ -52,43 +47,34 @@ appId: com.remindly.app.remindly_app
     timeout: 60000
 - tapOn: Tambah tugas
 - assertVisible: Tambah Tugas
-- tapOn: Mata kuliah
 - tapOn: Matematika
-- tapOn: Batas waktu
-- tapOn: OK
-- tapOn: Simpan
-- assertVisible: Judul wajib diisi.
+- tapOn: Simpan Tugas
+- assertVisible: Judul wajib diisi
 - takeScreenshot: 02a-judul-kosong-ditolak
-- tapOn: Batas waktu
-- runFlow:
-    when:
-      true: ${output.kemarinTampil}
-    commands:
-      - assertVisible:
-          text: ${output.kemarin},.*
-          enabled: false
-      - takeScreenshot: 02b-deadline-kemarin-tidak-bisa-dipilih
-- runFlow:
-    when:
-      true: ${output.besokBulanDepan}
-    commands:
-      - tapOn: Next month
-- tapOn: ${output.besok},.*
-- tapOn: OK
-- tapOn: 'Judul(, .*)?'
+- hideKeyboard
+- tapOn: Tanggal
+- assertVisible:
+    text: ${output.kemarin}
+    enabled: false
+- takeScreenshot: 02b-deadline-kemarin-tidak-bisa-dipilih
+- tapOn: Batal
+- tapOn: Besok
+- tapOn: Judul tugas
 - inputText: PR 1
+- hideKeyboard
 - tapOn: Tinggi
-- tapOn: Simpan
+- hideKeyboard
+- tapOn: Simpan Tugas
 - assertVisible: Selesai PR 1
 
 - tapOn: Tambah tugas
-- tapOn: Mata kuliah
 - tapOn: Matematika
-- tapOn: Judul
+- tapOn: Judul tugas
 - inputText: PR 2
-- tapOn: Batas waktu
-- tapOn: OK
-- tapOn: Simpan
+- hideKeyboard
+- tapOn: Besok
+- hideKeyboard
+- tapOn: Simpan Tugas
 - assertVisible: Selesai PR 2
 
 - tapOn: Selesai PR 2
@@ -105,19 +91,19 @@ appId: com.remindly.app.remindly_app
 - assertVisible:
     text: PR 2.*
     above: PR 1.*
-- tapOn: Belum Selesai
+- tapOn: Aktif
 - assertVisible: PR 1.*
 - assertNotVisible: PR 2.*
 - tapOn: Selesai
 - assertVisible: PR 2.*
 - assertNotVisible: PR 1.*
 - tapOn: Terlambat
-- assertVisible: Tidak ada tugas untuk filter ini.
+- assertVisible: Tidak ada tugas terlambat
 - takeScreenshot: 04-filter-terlambat
 - tapOn: Semua
 
-- assertVisible: .*H-1
-- takeScreenshot: 05-badge-h1-oranye
+- assertVisible: .*Besok
+- takeScreenshot: 05-badge-besok
 
 - tapOn: Beranda.*
 - tapOn:
@@ -132,18 +118,18 @@ appId: com.remindly.app.remindly_app
     id: hapus-matkul-1
 - assertVisible: Hapus Matematika?
 - tapOn: Hapus
-- assertVisible: 'Tidak bisa hapus: masih ada 2 tugas di Matematika'
+- assertVisible: Gagal hapus Matematika
+- assertVisible: Masih ada 2 tugas aktif
 - takeScreenshot: 07a-hapus-bertugas-ditolak
 - tapOn:
     id: tambah-matkul
-- tapOn: Nama
 - runFlow:
     when:
       visible: Try out your stylus
     commands:
       - tapOn: Cancel
 - inputText: Fisika
-- tapOn: Simpan
+- tapOn: Simpan Mata Kuliah
 - extendedWaitUntil:
     visible:
       id: baris-matkul-2

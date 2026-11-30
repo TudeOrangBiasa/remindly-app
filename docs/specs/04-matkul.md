@@ -6,7 +6,8 @@ Acuan SRS 3.1 dan 3.6. Pemilik: `lib/pages/courses_page.dart`,
 ## Aturan
 
 1. Nama trim non kosong. Duplikat case-insensitive ditolak dengan pesan.
-2. Dosen dan hari opsional, trim.
+2. Dosen dan hari opsional, trim. Warna kartu salah satu dari
+   orange, blue, green, indigo. Default orange.
 3. Tambah dan ubah pakai `Form` plus `TextFormField` validator.
 4. Hapus selalu dialog konfirmasi.
 5. Hapus matkul yang masih punya tugas ditolak. Pesan menyebut jumlah

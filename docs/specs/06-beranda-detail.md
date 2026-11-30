@@ -8,7 +8,7 @@ Acuan SRS 3.4, 3.5, 3.6. Pemilik: `lib/pages/home_page.dart`,
 1. Tiga angka: tugas belum selesai, 3 tugas deadline terdekat, tugas
    terlambat. Angka 0 tampil, bukan disembunyikan.
 2. Daftar 3 terdekat urut deadline menaik, tiap baris judul plus tanggal
-   plus badge jika H-1 atau terlambat.
+   plus badge jika Besok atau terlambat.
 3. Kosong: "Belum ada tugas. Tekan tombol + untuk menambah."
 
 ## Detail mata kuliah

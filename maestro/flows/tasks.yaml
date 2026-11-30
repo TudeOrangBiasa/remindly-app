@@ -12,15 +12,14 @@ appId: com.remindly.app.remindly_app
     timeout: 60000
 - tapOn:
     id: tambah-matkul
-- assertVisible: Mata kuliah baru
-- tapOn: Nama
+- assertVisible: Tambah Mata Kuliah
 - runFlow:
     when:
       visible: Try out your stylus
     commands:
       - tapOn: Cancel
 - inputText: Matematika
-- tapOn: Simpan
+- tapOn: Simpan Mata Kuliah
 - extendedWaitUntil:
     visible:
       id: baris-matkul-1
@@ -29,45 +28,42 @@ appId: com.remindly.app.remindly_app
 - assertVisible: Belum ada tugas.*
 - tapOn: Tambah tugas
 - assertVisible: Tambah Tugas
-- tapOn: Mata kuliah
 - tapOn: Matematika
-- tapOn: Judul
 - inputText: PR 1
-- tapOn: Batas waktu
-- tapOn: OK
-- tapOn: Simpan
+- hideKeyboard
+- tapOn: Simpan Tugas
 - assertVisible: Selesai PR 1
-- tapOn: Belum Selesai
+- tapOn: Aktif
 - assertVisible: PR 1.*
 - tapOn: Terlambat
-- assertVisible: Tidak ada tugas untuk filter ini.
+- assertVisible: Tidak ada tugas terlambat
 - tapOn: Semua
 - tapOn: Selesai PR 1
 - tapOn: Selesai
 - assertVisible: PR 1.*
-- tapOn: Belum Selesai
-- assertVisible: Tidak ada tugas untuk filter ini.
+- tapOn: Aktif
+- assertVisible: Tidak ada tugas aktif
 - tapOn: Semua
 - assertVisible: PR 1.*
 - tapOn: Tambah tugas
-- tapOn: Mata kuliah
 - tapOn: Matematika
-- tapOn: Judul
 - inputText: PR 2
-- tapOn: Batas waktu
-- evalScript: ${output.besok = String(new Date(Date.now() + 86400000).getDate())}
-- tapOn: ${output.besok},.*
-- tapOn: OK
-- tapOn: Simpan
+- hideKeyboard
+- tapOn: Simpan Tugas
 - assertVisible: PR 2.*
-- assertVisible: .*H-1
-- takeScreenshot: badge-h1
-- tapOn: Hapus PR 2
-- assertVisible: Hapus PR 2?
+- assertVisible: .*Besok
+- takeScreenshot: badge-besok
+# Hapus via geser kiri; koordinat = tengah kartu PR 2 di 1080x2400.
+- swipe:
+    start: 900,685
+    end: 200,685
+- assertVisible: Batal
 - tapOn: Batal
 - assertVisible: PR 2.*
-- tapOn: Hapus PR 2
-- assertVisible: Hapus PR 2?
+- swipe:
+    start: 900,685
+    end: 200,685
+- assertVisible: Batal
 - tapOn: Hapus
 - assertVisible: PR 1.*
 - takeScreenshot: hapus-tugas-konfirmasi

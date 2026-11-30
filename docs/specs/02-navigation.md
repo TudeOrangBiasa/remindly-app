@@ -5,8 +5,8 @@ Acuan SRS 2.2 dan 3.3 sampai 3.5.
 ## Halaman
 
 1. Beranda: hitungan belum selesai, 3 deadline terdekat, hitungan terlambat.
-2. Daftar: sorting deadline menaik, filter Semua Belum Selesai Selesai Terlambat, warna oranye H-1 dan merah terlambat belum selesai.
-3. Tambah atau Ubah: Form plus TextFormField validator, showDatePicker, dropdown prioritas, dropdown matkul.
+2. Daftar: sorting deadline menaik, filter Semua Aktif Selesai Terlambat, badge oranye Besok dan merah terlambat belum selesai.
+3. Tambah atau Ubah: Form plus TextFormField validator, bidang Deskripsi opsional, showDatePicker plus chip Hari ini dan Besok, dropdown prioritas, dropdown matkul.
 4. Detail Matkul: list tugas satu matkul plus hitungan contoh 3 dari 5 selesai.
 5. Matkul: CRUD matkul.
 
