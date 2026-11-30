@@ -4,29 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:remindly_app/database/app_database.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
-import 'package:remindly_app/pages/course_detail_page.dart';
+import 'package:remindly_app/pages/archive_history_page.dart';
 import 'package:remindly_app/theme/theme_mode_scope.dart';
 import 'package:remindly_app/theme/tokens.dart';
-import 'package:remindly_app/widgets/choice_pill.dart';
-import 'package:remindly_app/widgets/delete_confirm_dialog.dart';
 import 'package:remindly_app/widgets/empty_state.dart';
-import 'package:remindly_app/widgets/form_sheet.dart';
-import 'package:remindly_app/widgets/polished_snackbar.dart';
+import 'package:remindly_app/widgets/header_action_group.dart';
+import 'package:remindly_app/widgets/multi_select_action_bar.dart';
+import 'package:remindly_app/widgets/multi_select_header.dart';
+import 'package:remindly_app/widgets/selection_checkbox.dart';
 import 'package:sqflite/sqflite.dart';
-
-const _hariKuliah = <String>[
-  'Senin',
-  'Selasa',
-  'Rabu',
-  'Kamis',
-  'Jumat',
-  'Sabtu',
-  'Minggu',
-];
-
-const _warnaUrut = <String>['orange', 'blue', 'green', 'indigo'];
-
-enum _TutupMatkul { simpan, hapus }
 
 class CoursesPage extends StatefulWidget {
   const new({super.key, this.db});
@@ -39,7 +25,9 @@ class CoursesPage extends StatefulWidget {
 
 class _CoursesPageState extends State<CoursesPage> {
   late Future<Database> _db;
-  Future<List<MataKuliah>>? _daftar;
+  List<MataKuliah>? _daftar;
+  bool _selecting = false;
+  final Set<int> _selected = <int>{};
 
   @override
   void initState() {
@@ -50,418 +38,376 @@ class _CoursesPageState extends State<CoursesPage> {
 
   Future<void> _muat() async {
     final db = await _db;
+    final data = await MataKuliahRepository(db).semua();
     if (!mounted) return;
     setState(() {
-      _daftar = MataKuliahRepository(db).semua();
+      _daftar = data;
+      final ids = data.map((m) => m.id).whereType<int>().toSet();
+      _selected.removeWhere((id) => !ids.contains(id));
     });
   }
 
   Future<void> _bukaForm(List<MataKuliah> ada, {MataKuliah? awal}) async {
     final db = await _db;
     if (!mounted) return;
-    final hasil = await showModalBottomSheet<_TutupMatkul>(
+    final nama = TextEditingController(text: awal?.nama ?? '');
+    final dosen = TextEditingController(text: awal?.dosen ?? '');
+    final hari = TextEditingController(text: awal?.hari ?? '');
+    final kunci = GlobalKey<FormState>();
+    final simpan = await showDialog<bool>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      builder: (_) => _FormMatkul(db: db, ada: ada, awal: awal),
+      builder: (dialog) => AlertDialog(
+        title: Text(awal == null ? 'Mata kuliah baru' : 'Ubah mata kuliah'),
+        content: Form(
+          key: kunci,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: nama,
+                decoration: const InputDecoration(labelText: 'Nama'),
+                validator: (nilai) {
+                  final teks = (nilai ?? '').trim();
+                  if (teks.isEmpty) return 'Nama wajib diisi';
+                  final dobel = ada.any(
+                    (m) =>
+                        m.id != awal?.id &&
+                        m.namaTrim.toLowerCase() == teks.toLowerCase(),
+                  );
+                  if (dobel) return 'Nama sudah ada';
+                  return null;
+                },
+              ),
+              TextFormField(
+                controller: dosen,
+                decoration: const InputDecoration(labelText: 'Dosen'),
+              ),
+              TextFormField(
+                controller: hari,
+                decoration: const InputDecoration(labelText: 'Hari'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              if (kunci.currentState!.validate()) {
+                final repo = MataKuliahRepository(db);
+                if (awal == null) {
+                  await repo.tambah(
+                    MataKuliah(
+                      nama: nama.text,
+                      dosen: dosen.text,
+                      hari: hari.text,
+                    ),
+                  );
+                } else {
+                  await repo.ubah(
+                    MataKuliah(
+                      id: awal.id,
+                      nama: nama.text,
+                      dosen: dosen.text,
+                      hari: hari.text,
+                    ),
+                  );
+                }
+                if (dialog.mounted) Navigator.of(dialog).pop(true);
+              }
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
     );
-    if (!mounted || hasil == null) return;
-    if (hasil == _TutupMatkul.hapus && awal != null) {
-      await _hapusDariDb(awal);
-      return;
-    }
-    if (hasil == _TutupMatkul.simpan) unawaited(_muat());
+    if (simpan == true) unawaited(_muat());
   }
 
   Future<void> _hapus(MataKuliah matkul) async {
-    if (!mounted) return;
-    final yakin = await mintaKonfirmasiHapus(
-      context,
-      nama: matkul.nama,
-      pesan: 'Mata kuliah yang dihapus tidak bisa dikembalikan.',
-    );
-    if (!yakin || !mounted) return;
-    await _hapusDariDb(matkul);
-  }
-
-  Future<void> _hapusDariDb(MataKuliah matkul) async {
-    final id = matkul.id;
-    if (id == null) return;
     final db = await _db;
     if (!mounted) return;
+    final yakin = await _konfirmasi(
+      'Hapus ${matkul.nama}?',
+      'Mata kuliah yang masih punya tugas tidak bisa dihapus.',
+    );
+    if (yakin != true || !mounted) return;
     try {
-      await MataKuliahRepository(db).hapus(id);
+      await MataKuliahRepository(db).hapus(matkul.id!);
     } on MatkulHasTugasException catch (e) {
       if (!mounted) return;
-      _tolakHapus(matkul, e.jumlah);
+      _pesan('Tidak bisa hapus: masih ada ${e.jumlah} tugas di ${matkul.nama}');
       return;
     }
     unawaited(_muat());
   }
 
-  void _tolakHapus(MataKuliah matkul, int jumlah) {
-    final id = matkul.id;
-    PolishedSnackbar.show(
-      context,
-      title: 'Gagal hapus ${matkul.nama}',
-      message: 'Masih ada $jumlah tugas aktif',
-      actionLabel: 'Lihat',
-      onAction: () {
-        if (id == null) return;
-        unawaited(_bukaDetail(id));
-      },
-      error: true,
+  Future<bool?> _konfirmasi(String judul, String isi) {
+    return showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(judul),
+        content: Text(isi),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
     );
   }
 
-  Future<void> _bukaDetail(int id) async {
-    final db = await _db;
-    if (!mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => CourseDetailPage(courseId: id, db: db),
-      ),
-    );
+  void _pesan(String teks) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(teks)));
   }
 
   Future<void> _tambahBaru() async {
     final db = await _db;
     if (!mounted) return;
-    final ada = await MataKuliahRepository(db).semua();
+    unawaited(MataKuliahRepository(db).semua().then(_bukaForm));
+  }
+
+  void _mulaiPilih() {
+    setState(() {
+      _selecting = true;
+      _selected.clear();
+    });
+  }
+
+  void _batalPilih() {
+    setState(() {
+      _selecting = false;
+      _selected.clear();
+    });
+  }
+
+  void _pilihSemua() {
+    final data = _daftar ?? const <MataKuliah>[];
+    setState(() {
+      _selected
+        ..clear()
+        ..addAll(data.map((m) => m.id).whereType<int>());
+    });
+  }
+
+  void _togglePilih(int id) {
+    setState(() {
+      if (!_selected.add(id)) _selected.remove(id);
+    });
+  }
+
+  Future<void> _arsipkan() async {
+    final ids = _selected.toList();
+    if (ids.isEmpty) return;
+    final db = await _db;
+    await MataKuliahRepository(db).arsipkanBatch(ids);
     if (!mounted) return;
-    await _bukaForm(ada);
+    _batalPilih();
+    unawaited(_muat());
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final daftar = _daftar;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mata Kuliah'),
-        actions: const [ThemeModeButton()],
-      ),
-      body: daftar == null
-          ? const Center(child: CircularProgressIndicator())
-          : FutureBuilder<List<MataKuliah>>(
-              future: daftar,
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final data = snapshot.data!;
-                if (data.isEmpty) {
-                  return EmptyState(
-                    message:
-                        'Belum ada mata kuliah. Tekan tombol + untuk menambah.',
-                    onAdd: () => unawaited(_bukaForm(data)),
-                  );
-                }
-                return ListView(
-                  children: [
-                    for (final m in data)
-                      Semantics(
-                        identifier: 'baris-matkul-${m.id}',
-                        container: true,
-                        explicitChildNodes: true,
-                        child: ListTile(
-                          key: Key('matkul-${m.id}'),
-                          title: Text(m.nama),
-                          subtitle: Text(
-                            [
-                              m.dosen,
-                              m.hari,
-                            ].where((s) => s.trim().isNotEmpty).join(' · '),
-                          ),
-                          onTap: () => unawaited(_bukaForm(data, awal: m)),
-                          trailing: Semantics(
-                            identifier: 'hapus-matkul-${m.id}',
-                            container: true,
-                            explicitChildNodes: true,
-                            child: IconButton(
-                              tooltip: 'Hapus ${m.nama}',
-                              icon: const Icon(Icons.delete_outlined),
-                              onPressed: () => unawaited(_hapus(m)),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-      floatingActionButton: Semantics(
-        identifier: 'tambah-matkul',
-        container: true,
-        explicitChildNodes: true,
-        child: FloatingActionButton(
-          tooltip: 'Tambah mata kuliah',
-          onPressed: () => unawaited(_tambahBaru()),
-          child: const Icon(Icons.add),
-        ),
-      ),
+  Future<void> _hapusTerpilih() async {
+    final ids = _selected.toList();
+    if (ids.isEmpty) return;
+    final yakin = await _konfirmasi(
+      'Hapus ${ids.length} mata kuliah?',
+      'Mata kuliah yang masih punya tugas aktif tidak bisa dihapus.',
     );
-  }
-}
-
-class _FormMatkul extends StatefulWidget {
-  const new({required this.db, required this.ada, this.awal});
-
-  final Database db;
-  final List<MataKuliah> ada;
-  final MataKuliah? awal;
-
-  @override
-  State<_FormMatkul> createState() => _FormMatkulState();
-}
-
-class _FormMatkulState extends State<_FormMatkul> {
-  final _kunci = GlobalKey<FormState>();
-  final _namaKey = GlobalKey<FormFieldState<String>>();
-  final _nama = TextEditingController();
-  final _dosen = TextEditingController();
-  String _hari = '';
-  String _warna = 'orange';
-  bool _menyimpan = false;
-  bool _pernahCoba = false;
-
-  bool get _ubah => widget.awal != null;
-
-  @override
-  void initState() {
-    super.initState();
-    final awal = widget.awal;
-    if (awal != null) {
-      _nama.text = awal.nama;
-      _dosen.text = awal.dosen;
-      _hari = awal.hari;
-      _warna = awal.warna;
-    }
-  }
-
-  @override
-  void dispose() {
-    _nama.dispose();
-    _dosen.dispose();
-    super.dispose();
-  }
-
-  String? _cekNama(String? nilai) {
-    final teks = (nilai ?? '').trim();
-    if (teks.isEmpty) return 'Nama wajib diisi';
-    for (final m in widget.ada) {
-      final sama =
-          m.id != widget.awal?.id &&
-          m.namaTrim.toLowerCase() == teks.toLowerCase();
-      if (sama) return 'Mata kuliah "${m.namaTrim}" sudah ada';
-    }
-    return null;
-  }
-
-  Future<void> _simpan() async {
-    if (!_kunci.currentState!.validate()) {
-      setState(() => _pernahCoba = true);
+    if (yakin != true || !mounted) return;
+    final db = await _db;
+    try {
+      await MataKuliahRepository(db).hapusBatch(ids);
+    } on MatkulHasTugasException catch (e) {
+      if (!mounted) return;
+      _pesan('Tidak bisa hapus: masih ada ${e.jumlah} tugas aktif.');
+      unawaited(_muat());
       return;
     }
-    setState(() => _menyimpan = true);
-    final repo = MataKuliahRepository(widget.db);
-    final awal = widget.awal;
-    try {
-      if (awal == null) {
-        await repo.tambah(
-          MataKuliah(
-            nama: _nama.text,
-            dosen: _dosen.text,
-            hari: _hari,
-            warna: _warna,
-          ),
-        );
-      } else {
-        await repo.ubah(
-          MataKuliah(
-            id: awal.id,
-            nama: _nama.text,
-            dosen: _dosen.text,
-            hari: _hari,
-            warna: _warna,
-            isArchived: awal.isArchived,
-            archivedAt: awal.archivedAt,
-          ),
-        );
-      }
-      if (mounted) Navigator.of(context).pop(_TutupMatkul.simpan);
-    } on DatabaseException {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gagal menyimpan, coba lagi.')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _menyimpan = false);
-    }
+    if (!mounted) return;
+    _batalPilih();
+    unawaited(_muat());
   }
 
-  Future<void> _hapus() async {
-    final awal = widget.awal;
-    if (awal == null) return;
-    final yakin = await mintaKonfirmasiHapus(
-      context,
-      nama: awal.nama,
-      pesan: 'Mata kuliah yang dihapus tidak bisa dikembalikan.',
+  Future<void> _bukaArsip() async {
+    final db = await _db;
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => ArchiveHistoryPage(db: db)),
     );
-    if (!yakin || !mounted) return;
-    Navigator.of(context).pop(_TutupMatkul.hapus);
+    if (mounted) unawaited(_muat());
   }
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final salahNama = _namaKey.currentState?.hasError ?? false;
-    final mode = _pernahCoba
-        ? AutovalidateMode.onUserInteraction
-        : AutovalidateMode.disabled;
-    return FormSheet(
-      judul: _ubah ? 'Ubah Mata Kuliah' : 'Tambah Mata Kuliah',
-      aksi: _aksi(),
-      child: Form(
-        key: _kunci,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            LabelBidang('Nama mata kuliah', salah: salahNama),
-            KeyedSubtree(
-              key: const Key('nama-matkul'),
-              child: TextFormField(
-                key: _namaKey,
-                controller: _nama,
-                autofocus: true,
-                textCapitalization: TextCapitalization.words,
-                autovalidateMode: mode,
-                decoration: hiasanBidang(
-                  brightness: brightness,
-                  petunjuk: 'Nama mata kuliah',
-                  salah: salahNama,
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: _selecting ? _judulPilih(context) : const Text('Mata Kuliah'),
+        actions: _selecting
+            ? [
+                MultiSelectHeaderActions(
+                  onSelectAll: _pilihSemua,
+                  onCancel: _batalPilih,
                 ),
-                validator: _cekNama,
-                onChanged: (_) => setState(() {}),
+              ]
+            : [
+                HeaderActionGroup(
+                  onOptions: _mulaiPilih,
+                  onHistory: _bukaArsip,
+                ),
+                const ThemeModeButton(),
+              ],
+      ),
+      body: _isi(_daftar),
+      floatingActionButton: _selecting
+          ? null
+          : Semantics(
+              identifier: 'tambah-matkul',
+              container: true,
+              explicitChildNodes: true,
+              child: FloatingActionButton(
+                tooltip: 'Tambah mata kuliah',
+                onPressed: _tambahBaru,
+                child: const Icon(Icons.add),
               ),
             ),
-            const SizedBox(height: AppTokens.spaceM),
-            const LabelBidang('Dosen pengampu (opsional)'),
-            TextFormField(
-              key: const Key('dosen-matkul'),
-              controller: _dosen,
-              decoration: hiasanBidang(
-                brightness: brightness,
-                petunjuk: 'Nama dosen',
-                salah: false,
-              ),
-            ),
-            const SizedBox(height: AppTokens.spaceM),
-            const LabelBidang('Hari kuliah (opsional)'),
-            Wrap(
-              spacing: AppTokens.spaceS,
-              runSpacing: AppTokens.spaceS,
-              children: [
-                for (final hari in _hariKuliah)
-                  ChoicePill(
-                    label: hari,
-                    selected: _hari == hari,
-                    onTap: () => setState(() {
-                      _hari = _hari == hari ? '' : hari;
-                    }),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppTokens.spaceM),
-            const LabelBidang('Warna kartu'),
-            Row(
-              children: [
-                for (final warna in _warnaUrut) ...[
-                  _Swatch(
-                    warna: warna,
-                    dipilih: _warna == warna,
-                    onTap: () => setState(() => _warna = warna),
-                  ),
-                  const SizedBox(width: AppTokens.spaceS),
-                ],
-              ],
-            ),
-          ],
-        ),
+      bottomNavigationBar: _selecting
+          ? MultiSelectActionBar(
+              selectedCount: _selected.length,
+              onArchive: _arsipkan,
+              onDelete: _hapusTerpilih,
+            )
+          : null,
+    );
+  }
+
+  Widget _judulPilih(BuildContext context) {
+    return Text(
+      '${_selected.length} Dipilih',
+      style: TextStyle(
+        fontSize: AppTokens.multiHeaderFontSize,
+        fontWeight: FontWeight.w700,
+        color: AppTokens.textPrimary(Theme.of(context).brightness),
       ),
     );
   }
 
-  Widget _aksi() {
-    final simpan = FilledButton(
-      key: const Key('simpan-matkul'),
-      onPressed: _menyimpan ? null : _simpan,
-      style: gayaUtama(),
-      child: Text(_ubah ? 'Simpan Perubahan' : 'Simpan Mata Kuliah'),
-    );
-    if (!_ubah) return simpan;
-    return Row(
-      children: [
-        Expanded(
-          child: FilledButton(
-            onPressed: _menyimpan ? null : _hapus,
-            style: gayaHapus(),
-            child: const Text('Hapus'),
-          ),
-        ),
-        const SizedBox(width: AppTokens.spaceS),
-        Expanded(child: simpan),
-      ],
+  Widget _isi(List<MataKuliah>? data) {
+    if (data == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (data.isEmpty) {
+      return EmptyState(
+        message: 'Belum ada mata kuliah. Tekan tombol + untuk menambah.',
+        onAdd: () => _bukaForm(data),
+      );
+    }
+    return ListView(
+      padding: _selecting
+          ? const EdgeInsets.symmetric(
+              horizontal: AppTokens.spaceM,
+              vertical: AppTokens.spaceS,
+            )
+          : EdgeInsets.zero,
+      children: [for (final m in data) _baris(m, data)],
     );
   }
-}
 
-Color _swatchWarna(String warna) {
-  switch (warna) {
-    case 'blue':
-      return AppTokens.infoBlue;
-    case 'green':
-      return AppTokens.successGreen;
-    case 'indigo':
-      return AppTokens.pastelIndigo;
-    default:
-      return AppTokens.primaryOrange;
-  }
-}
-
-class _Swatch extends StatelessWidget {
-  const new({required this.warna, required this.dipilih, required this.onTap});
-
-  final String warna;
-  final bool dipilih;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tinta = _swatchWarna(warna);
-    return Semantics(
-      button: true,
-      selected: dipilih,
-      label: warna,
-      child: GestureDetector(
-        key: Key('warna-$warna'),
-        onTap: onTap,
-        child: Container(
-          width: AppTokens.swatch + AppTokens.spaceS,
-          height: AppTokens.swatch + AppTokens.spaceS,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: dipilih ? tinta : Colors.transparent,
-              width: 2,
+  Widget _baris(MataKuliah m, List<MataKuliah> ada) {
+    final id = m.id!;
+    final subjudul = [
+      m.dosen,
+      m.hari,
+    ].where((s) => s.trim().isNotEmpty).join(' · ');
+    if (!_selecting) {
+      return Semantics(
+        identifier: 'baris-matkul-$id',
+        container: true,
+        explicitChildNodes: true,
+        child: ListTile(
+          key: Key('matkul-$id'),
+          title: Text(m.nama),
+          subtitle: Text(subjudul),
+          onTap: () => _bukaForm(ada, awal: m),
+          trailing: Semantics(
+            identifier: 'hapus-matkul-$id',
+            container: true,
+            explicitChildNodes: true,
+            child: IconButton(
+              tooltip: 'Hapus ${m.nama}',
+              icon: const Icon(Icons.delete_outlined),
+              onPressed: () => _hapus(m),
             ),
           ),
-          child: Container(
-            width: AppTokens.swatch,
-            height: AppTokens.swatch,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: tinta),
+        ),
+      );
+    }
+    final terpilih = _selected.contains(id);
+    final brightness = Theme.of(context).brightness;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppTokens.spaceS),
+      child: Material(
+        key: Key('matkul-$id'),
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () => _togglePilih(id),
+          borderRadius: BorderRadius.circular(AppTokens.archiveCardRadius),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: terpilih
+                  ? AppTokens.selectionFill(brightness)
+                  : AppTokens.cardSurface(brightness),
+              borderRadius: BorderRadius.circular(AppTokens.archiveCardRadius),
+              border: Border.all(
+                color: terpilih
+                    ? AppTokens.selectionAccent(brightness)
+                    : AppTokens.selectionIdleBorder(brightness),
+                width: terpilih
+                    ? AppTokens.selectionBorderWidth
+                    : AppTokens.cardBorderWidth,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(AppTokens.spaceM),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          m.nama,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        if (subjudul.isNotEmpty) ...[
+                          const SizedBox(height: AppTokens.spaceXS),
+                          Text(
+                            subjudul,
+                            style: TextStyle(
+                              color: AppTokens.textSecondary(brightness),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.spaceS),
+                  SelectionCheckbox(
+                    selected: terpilih,
+                    label: 'Pilih ${m.nama}',
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
