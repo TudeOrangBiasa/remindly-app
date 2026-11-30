@@ -20,6 +20,24 @@ abstract final class AppTokens {
   static const Duration motionMedium = Duration(milliseconds: 300);
 
   static const double badgeRadius = radiusPill;
+  static const double radiusCard = snackbarRadius;
+  static const double radiusField = radiusM;
+  static const double radiusCalendar = radiusL;
+  static const double checkbox = 22;
+  static const double swatch = 32;
+  static const double trackDeadline = 196;
+  static const double tombolTanggal = 116;
+  static const double kalenderLebar = 320;
+  static const double handleWidth = headerControlSize;
+  static const double handleHeight = spaceXS;
+  static const double iconMeta = 14;
+  static const double judulHalaman = 28;
+  static const double judulKartu = 15;
+  static const double teksBadge = snackbarDetailSize;
+  static const double teksKecil = segmentFontSize;
+  static const double teksMeta = snackbarTitleSize;
+  static const double closeButton = 36;
+  static const double trackTinggi = segmentHeight;
 
   static const Color lightBackground = Color(0xFFFFFFFF);
   static const Color lightSecondarySurface = Color(0xFFF2F2F7);
@@ -145,5 +163,21 @@ abstract final class AppTokens {
     return brightness == Brightness.dark
         ? darkTextSecondary
         : lightTextSecondary;
+  }
+
+  static Color background(Brightness brightness) {
+    return brightness == Brightness.dark ? darkBackground : lightBackground;
+  }
+
+  static Color card(Brightness brightness) {
+    return brightness == Brightness.dark ? darkCardSurface : lightBackground;
+  }
+
+  static Color secondary(Brightness brightness) {
+    return brightness == Brightness.dark ? darkElevated : lightSecondarySurface;
+  }
+
+  static Color border(Brightness brightness) {
+    return brightness == Brightness.dark ? darkBorder : lightBorder;
   }
 }

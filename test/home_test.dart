@@ -6,6 +6,7 @@ import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/pages/home_page.dart';
+import 'package:remindly_app/widgets/status_badge.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'test_helpers.dart';
@@ -126,7 +127,13 @@ void main() {
       );
       await pumpBeranda(tester, db);
 
-      expect(find.text('H-1'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(StatusBadge),
+          matching: find.text('Besok'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Terlambat'), findsWidgets);
       await tutupDb(tester, db);
     });

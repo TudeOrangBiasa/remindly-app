@@ -37,18 +37,13 @@ void main() {
     expect(find.bySemanticsIdentifier('halaman-beranda'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.list_outlined));
-    await pompaSampai(
-      tester,
-      find.text('Belum ada tugas. Tekan tombol + untuk menambah.'),
-    );
+    await pompaSampai(tester, find.text('Belum ada tugas'));
 
     expect(find.byType(TaskListPage), findsOneWidget);
     expect(find.byType(HomePage), findsNothing);
     expect(find.text('Tugas'), findsWidgets);
-    expect(
-      find.text('Belum ada tugas. Tekan tombol + untuk menambah.'),
-      findsOneWidget,
-    );
+    expect(find.text('Belum ada tugas'), findsOneWidget);
+    expect(find.text('Tekan tombol + untuk menambah.'), findsOneWidget);
     expect(find.bySemanticsIdentifier('halaman-tugas'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.book_outlined));

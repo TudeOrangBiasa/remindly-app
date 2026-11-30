@@ -5,8 +5,10 @@ import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/pages/task_list_page.dart';
-import 'package:remindly_app/theme/branding.dart';
+import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/segmented_pill_track.dart';
 import 'package:remindly_app/widgets/status_badge.dart';
+import 'package:remindly_app/widgets/task_check.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'test_helpers.dart';
@@ -19,10 +21,11 @@ Future<void> pumpDaftar(WidgetTester tester, Database db) async {
 }
 
 List<String> judulTerlihat(WidgetTester tester) {
-  return tester
-      .widgetList<ListTile>(find.byType(ListTile))
-      .map((t) => (t.title! as Text).data!)
-      .toList();
+  final teks = tester.widgetList<Text>(find.byType(Text)).where((t) {
+    final key = t.key;
+    return key is ValueKey<String> && key.value.startsWith('judul-');
+  });
+  return teks.map((t) => t.data!).toList();
 }
 
 void main() {
@@ -79,17 +82,26 @@ void main() {
         ),
       );
       await pumpDaftar(tester, db);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(SegmentedPillTrack.trackKey),
+          matching: find.text('Semua'),
+        ),
+      );
+      await tester.pump();
+      await biarDbSelesai(tester);
+      await tester.pump();
 
-      final kotak = find.byType(Checkbox).first;
-      expect(tester.widget<Checkbox>(kotak).value, isFalse);
+      final kotak = find.byType(TaskCheck).first;
+      expect(tester.widget<TaskCheck>(kotak).selesai, isFalse);
       await tester.tap(kotak);
       var centang = false;
       for (var i = 0; i < 20 && !centang; i++) {
         await tester.pump();
         await biarDbSelesai(tester);
-        final w = find.byType(Checkbox);
+        final w = find.byType(TaskCheck);
         if (w.evaluate().isNotEmpty) {
-          centang = tester.widget<Checkbox>(w.first).value ?? false;
+          centang = tester.widget<TaskCheck>(w.first).selesai;
         }
       }
       expect(centang, isTrue);
@@ -102,7 +114,8 @@ void main() {
       await pumpDaftar(tester, db);
 
       expect(find.textContaining('Belum ada tugas'), findsOneWidget);
-      expect(find.byType(Checkbox), findsNothing);
+      expect(find.text('0 tugas aktif'), findsOneWidget);
+      expect(find.byType(TaskCheck), findsNothing);
       await tutupDb(tester, db);
     });
   });
@@ -163,7 +176,18 @@ void main() {
     }
 
     Future<void> pilih(WidgetTester tester, FilterTugas filter) async {
-      await tester.tap(find.byKey(Key('filter-${filter.name}')));
+      const label = <FilterTugas, String>{
+        FilterTugas.semua: 'Semua',
+        FilterTugas.belumSelesai: 'Aktif',
+        FilterTugas.selesai: 'Selesai',
+        FilterTugas.terlambat: 'Terlambat',
+      };
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(SegmentedPillTrack.trackKey),
+          matching: find.text(label[filter]!),
+        ),
+      );
       await tester.pump();
       await biarDbSelesai(tester);
       await tester.pumpAndSettle();
@@ -174,7 +198,18 @@ void main() {
       await tanamCampuran(tester, db);
       await pumpDaftar(tester, db);
 
-      expect(find.byType(ChoiceChip), findsNWidgets(4));
+      expect(find.byKey(SegmentedPillTrack.trackKey), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(SegmentedPillTrack.trackKey),
+          matching: find.text('Aktif'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Aktif'), findsWidgets);
+      expect(judulTerlihat(tester), <String>['Lewat', 'Aktif']);
+
+      await pilih(tester, FilterTugas.semua);
       expect(judulTerlihat(tester), <String>[
         'Lewat',
         'Lewat selesai',
@@ -215,8 +250,12 @@ void main() {
       await pumpDaftar(tester, db);
 
       await pilih(tester, FilterTugas.terlambat);
-      expect(find.text('Tidak ada tugas untuk filter ini.'), findsOneWidget);
-      expect(find.byType(ListTile), findsNothing);
+      expect(find.text('Tidak ada tugas terlambat'), findsOneWidget);
+      expect(
+        find.text('Semua tugasmu masih aman tepat waktu.'),
+        findsOneWidget,
+      );
+      expect(find.byType(TaskCheck), findsNothing);
       await tutupDb(tester, db);
     });
   });
@@ -278,7 +317,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: badgeDi(besok), matching: find.text('H-1')),
+        find.descendant(of: badgeDi(besok), matching: find.text('Besok')),
         findsOneWidget,
       );
       Color? warna(int id) {
@@ -288,8 +327,8 @@ void main() {
         return (kotak.decoration! as BoxDecoration).color;
       }
 
-      expect(warna(lewat), AppBranding.dangerRed);
-      expect(warna(besok), AppBranding.warnOrange);
+      expect(warna(lewat), AppTokens.dangerRed);
+      expect(warna(besok), AppTokens.primaryOrange);
       expect(badgeDi(lewatSelesai), findsNothing);
       expect(badgeDi(besokSelesai), findsNothing);
       expect(badgeDi(jauh), findsNothing);
@@ -317,19 +356,48 @@ void main() {
       return db;
     }
 
-    testWidgets('tiap baris ada tombol hapus', (tester) async {
+    Future<void> geser(WidgetTester tester, Offset jarak) async {
+      await tester.drag(find.text('PR 1'), jarak);
+      await tester.pump();
+      await biarDbSelesai(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    testWidgets('geser kanan selesai lalu urungkan', (tester) async {
       final db = await tanamSatu(tester);
       await pumpDaftar(tester, db);
 
-      expect(find.byTooltip('Hapus PR 1'), findsOneWidget);
+      await geser(tester, const Offset(600, 0));
+      await tester.pump(AppTokens.motionMedium);
+      await biarDbSelesai(tester);
+      await tester.pump();
+
+      expect(find.text('Tugas ditandai selesai'), findsOneWidget);
+      expect(find.text('Urungkan'), findsOneWidget);
+      final sesudah = await bacaDb(
+        tester,
+        () => TugasRepository(db).daftar(FilterTugas.semua),
+      );
+      expect(sesudah.single.selesai, isTrue);
+
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Urungkan'));
+      await tester.pump();
+      await biarDbSelesai(tester);
+      await tester.pump();
+      final balik = await bacaDb(
+        tester,
+        () => TugasRepository(db).daftar(FilterTugas.semua),
+      );
+      expect(balik.single.selesai, isFalse);
       await tutupDb(tester, db);
     });
 
-    testWidgets('batal pertahankan baris', (tester) async {
+    testWidgets('geser kiri batal pertahankan baris', (tester) async {
       final db = await tanamSatu(tester);
       await pumpDaftar(tester, db);
 
-      await tester.tap(find.byTooltip('Hapus PR 1'));
+      await geser(tester, const Offset(-600, 0));
       await tester.pumpAndSettle();
       expect(find.text('Hapus PR 1?'), findsOneWidget);
       await tester.tap(find.text('Batal'));
@@ -338,17 +406,20 @@ void main() {
       await tutupDb(tester, db);
     });
 
-    testWidgets('hapus terkonfirmasi hilangkan baris', (tester) async {
+    testWidgets('geser kiri hapus terkonfirmasi hilangkan baris', (
+      tester,
+    ) async {
       final db = await tanamSatu(tester);
       await pumpDaftar(tester, db);
 
-      await tester.tap(find.byTooltip('Hapus PR 1'));
+      await geser(tester, const Offset(-600, 0));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Hapus').last);
+      await tester.tap(find.byKey(const Key('konfirmasi-hapus')));
       var hilang = false;
       for (var i = 0; i < 25 && !hilang; i++) {
         await tester.pump();
         await biarDbSelesai(tester);
+        await tester.pump(AppTokens.motionMedium);
         hilang = find.text('PR 1').evaluate().isEmpty;
       }
       expect(hilang, isTrue);

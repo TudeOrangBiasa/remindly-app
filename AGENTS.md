@@ -13,7 +13,7 @@
 2. Kontrak di `lib/models/` dan `lib/database/` tidak boleh diubah tanpa update `docs/specs/01-database.md` dan test di `test/contract/`.
 3. Halaman di `lib/pages/`, komponen di `lib/widgets/`, token di `lib/theme/tokens.dart`. Dilarang hardcode warna, radius, spacing di pages.
 4. Form wajib `Form` plus `TextFormField` validator, ikuti SRS 2.5.
-5. Badge deadline wajib pakai `StatusBadge` agar oranye H-1 dan merah terlambat konsisten plus label teks.
+5. Badge deadline wajib pakai `StatusBadge` agar oranye Besok dan merah terlambat konsisten plus label teks.
 
 ## File milik siapa
 

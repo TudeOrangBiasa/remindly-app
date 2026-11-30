@@ -24,27 +24,25 @@ void main() {
     await tester.tap(find.byTooltip('Tambah mata kuliah'));
     await biarDbSelesai(tester);
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Nama'), nama);
+    await tester.enterText(find.byKey(const Key('nama-matkul')), nama);
     if (dosen.isNotEmpty) {
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Dosen'),
-        dosen,
-      );
+      await tester.enterText(find.byKey(const Key('dosen-matkul')), dosen);
     }
     if (hari.isNotEmpty) {
-      await tester.enterText(find.widgetWithText(TextFormField, 'Hari'), hari);
+      await tester.tap(find.text(hari));
+      await tester.pump();
     }
-    final simpan = find.text('Simpan');
+    final simpan = find.byKey(const Key('simpan-matkul'));
     await tester.ensureVisible(simpan);
     await tester.tap(simpan);
     for (var i = 0; i < 25; i++) {
       await biarDbSelesai(tester);
       await tester.pump();
       final dialogTutup =
-          find.text('Mata kuliah baru').evaluate().isEmpty &&
-          find.text('Ubah mata kuliah').evaluate().isEmpty;
+          find.text('Tambah Mata Kuliah').evaluate().isEmpty &&
+          find.text('Ubah Mata Kuliah').evaluate().isEmpty;
       final tolak =
-          find.text('Nama sudah ada').evaluate().isNotEmpty ||
+          find.textContaining('sudah ada').evaluate().isNotEmpty ||
           find.text('Nama wajib diisi').evaluate().isNotEmpty;
       if (dialogTutup || tolak) break;
     }
@@ -85,7 +83,7 @@ void main() {
       await tester.tap(find.byTooltip('Tambah mata kuliah'));
       await biarDbSelesai(tester);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Simpan'));
+      await tester.tap(find.byKey(const Key('simpan-matkul')));
       await tester.pump();
 
       expect(find.text('Nama wajib diisi'), findsOneWidget);
@@ -111,7 +109,7 @@ void main() {
 
       await tambahLewatForm(tester, nama: 'matematika');
 
-      expect(find.text('Nama sudah ada'), findsOneWidget);
+      expect(find.text('Mata kuliah "Matematika" sudah ada'), findsOneWidget);
       final jumlah = await bacaDb(
         tester,
         () => MataKuliahRepository(db).semua().then((d) => d.length),
@@ -143,10 +141,10 @@ void main() {
       await biarDbSelesai(tester);
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Nama'),
+        find.byKey(const Key('nama-matkul')),
         'Fisika Dasar',
       );
-      await tester.tap(find.text('Simpan'));
+      await tester.tap(find.byKey(const Key('simpan-matkul')));
       await tester.pump();
       await biarDbSelesai(tester);
       await tester.pumpAndSettle();
@@ -175,7 +173,7 @@ void main() {
       await tester.tap(find.byTooltip('Hapus Kimia'));
       await tester.pumpAndSettle();
       expect(find.text('Hapus Kimia?'), findsOneWidget);
-      await tester.tap(find.text('Hapus'));
+      await tester.tap(find.byKey(const Key('konfirmasi-hapus')));
       await tester.pump();
       await biarDbSelesai(tester);
       await tester.pumpAndSettle();
@@ -212,15 +210,13 @@ void main() {
 
       await tester.tap(find.byTooltip('Hapus Biologi'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Hapus'));
+      await tester.tap(find.byKey(const Key('konfirmasi-hapus')));
       await tester.pump();
       await biarDbSelesai(tester);
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('Tidak bisa hapus: masih ada 1 tugas di Biologi'),
-        findsOneWidget,
-      );
+      expect(find.text('Gagal hapus Biologi'), findsOneWidget);
+      expect(find.text('Masih ada 1 tugas aktif'), findsOneWidget);
       expect(find.text('Biologi'), findsOneWidget);
       expect(
         await bacaDb(tester, () => MataKuliahRepository(db).perId(id)),
