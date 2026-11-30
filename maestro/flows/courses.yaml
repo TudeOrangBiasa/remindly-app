@@ -26,7 +26,7 @@ appId: com.remindly.app.remindly_app
 - tapOn: Nama dosen
 - inputText: Bu Ani
 - hideKeyboard
-- tapOn: Senin
+- tapOn: Senin.*
 - tapOn: Simpan Mata Kuliah
 - extendedWaitUntil:
     visible:

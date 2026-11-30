@@ -46,7 +46,7 @@ appId: com.remindly.app.remindly_app
     timeout: 60000
 - tapOn: Tambah tugas
 - assertVisible: Tambah Tugas
-- tapOn: Matematika
+- tapOn: Matematika.*
 - tapOn: Simpan Tugas
 - assertVisible: Judul wajib diisi
 - takeScreenshot: 02a-judul-kosong-ditolak
@@ -65,31 +65,31 @@ appId: com.remindly.app.remindly_app
 - assertTrue: ${output.lewat[1] == output.awal[1]}
 - takeScreenshot: 02b-deadline-lewat-tidak-bisa-dipilih
 - tapOn: Batal
-- tapOn: Besok
+- tapOn: Besok.*
 - tapOn: Masukkan judul tugas.*
 - inputText: PR 1
 - hideKeyboard
-- tapOn: Tinggi
+- tapOn: Tinggi.*
 - tapOn: Simpan Tugas
 - assertVisible: Selesai PR 1
 
 - tapOn: Tambah tugas
-- tapOn: Matematika
+- tapOn: Matematika.*
 - tapOn: Masukkan judul tugas.*
 - inputText: PR 2
 - hideKeyboard
-- tapOn: Hari ini
+- tapOn: Hari ini.*
 - tapOn: Simpan Tugas
 - assertVisible: Selesai PR 2
 
-- tapOn: Semua
+- tapOn: Semua.*
 - tapOn: Selesai PR 2
 - assertVisible:
     text: Selesai PR 2
     checked: true
 - tapOn: Beranda.*
 - tapOn: Tugas.*
-- tapOn: Semua
+- tapOn: Semua.*
 - assertVisible:
     text: Selesai PR 2
     checked: true
@@ -98,16 +98,16 @@ appId: com.remindly.app.remindly_app
 - assertVisible:
     text: PR 2.*
     above: PR 1.*
-- tapOn: Aktif
+- tapOn: Aktif.*
 - assertVisible: PR 1.*
 - assertNotVisible: PR 2.*
-- tapOn: Selesai
+- tapOn: Selesai.*
 - assertVisible: PR 2.*
 - assertNotVisible: PR 1.*
-- tapOn: Terlambat
+- tapOn: Terlambat.*
 - assertVisible: Tidak ada tugas terlambat
 - takeScreenshot: 04-filter-terlambat
-- tapOn: Semua
+- tapOn: Semua.*
 
 - assertVisible: .*Besok
 - takeScreenshot: 05-badge-besok
@@ -164,7 +164,7 @@ appId: com.remindly.app.remindly_app
       id: halaman-beranda
     timeout: 60000
 - tapOn: Tugas.*
-- tapOn: Semua
+- tapOn: Semua.*
 - assertVisible: PR 1.*
 - assertVisible:
     text: Selesai PR 2
