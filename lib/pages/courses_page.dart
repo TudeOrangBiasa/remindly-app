@@ -206,7 +206,8 @@ class _CoursesPageState extends State<CoursesPage> {
       ),
       floatingActionButton: Semantics(
         identifier: 'tambah-matkul',
-        button: true,
+        container: true,
+        explicitChildNodes: true,
         child: Tooltip(
           message: 'Tambah mata kuliah',
           child: SquircleFAB(onPressed: () => unawaited(_tambahBaru())),
