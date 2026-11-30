@@ -21,11 +21,32 @@ jobs:
               core.setFailed(`Judul PR wajib diawali tag contoh [REM-12], [CHORE], [DOCS], atau chore:, docs:, feat:, fix:. Dapat: ${title}`);
               return;
             }
-            const touchesUI = labels.some(n => n.includes('ui')) || /\[ui\]|\bui\b/i.test(title);
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+            const changedUI = files.some(f =>
+              /^(lib|assets|docs\/design\/screens)\//.test(f.filename),
+            );
+            const isRedesignSlice = /^\[(REM-1[1-5][a-z]?)\]/i.test(title);
+            const touchesUI =
+              labels.some(n => n.includes('ui')) ||
+              /\[ui\]|\bui\b/i.test(title) ||
+              isRedesignSlice ||
+              changedUI;
             if (touchesUI) {
               const hasImg = /!\[.*?\]\(.*?\)|<img\s/i.test(body) || /screenshot/i.test(body);
               if (!hasImg) {
                 core.setFailed('PR UI wajib ada screenshot images di deskripsi PR.');
+                return;
+              }
+            }
+            if (isRedesignSlice) {
+              const hasRef = /docs\/design\/screens|figma/i.test(body);
+              if (!hasRef) {
+                core.setFailed('PR redesign REM-11..REM-15 wajib menyebut referensi Figma (docs/design/screens atau Figma) per screen yang disentuh.');
                 return;
               }
             }
