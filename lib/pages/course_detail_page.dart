@@ -16,8 +16,8 @@ import 'package:remindly_app/widgets/liquid_glass.dart';
 import 'package:remindly_app/widgets/polished_snackbar.dart';
 import 'package:remindly_app/widgets/segmented_pill_track.dart';
 import 'package:remindly_app/widgets/squircle_fab.dart';
-import 'package:remindly_app/widgets/status_badge.dart';
-import 'package:remindly_app/widgets/task_check.dart';
+import 'package:remindly_app/widgets/stroke_icon.dart';
+import 'package:remindly_app/widgets/task_card.dart';
 import 'package:sqflite/sqflite.dart';
 
 class _Detail {
@@ -128,6 +128,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   Widget build(BuildContext context) {
     final detail = _detail;
     final brightness = Theme.of(context).brightness;
+    final sekarang = DateTime.now();
     return Scaffold(
       backgroundColor: AppTokens.background(brightness),
       body: SafeArea(
@@ -141,6 +142,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   }
                   final data = snapshot.data!;
                   final selesai = data.tugas.where((t) => t.selesai).length;
+                  final aktif = data.tugas.length - selesai;
                   final tampil = _tab == 0
                       ? data.tugas.where((t) => !t.selesai).toList()
                       : data.tugas.where((t) => t.selesai).toList();
@@ -163,7 +165,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                           horizontal: AppTokens.spaceM,
                         ),
                         child: SegmentedPillTrack(
-                          labels: const ['Aktif', 'Selesai'],
+                          labels: ['Aktif ($aktif)', 'Selesai ($selesai)'],
                           selectedIndex: _tab,
                           onSelected: (i) => setState(() => _tab = i),
                         ),
@@ -191,8 +193,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                     confirmDismiss: (arah) => _geser(t, arah),
                                     background: _LatarGeser.selesai(),
                                     secondaryBackground: _LatarGeser.hapus(),
-                                    child: _BarisTugas(
+                                    child: TaskCard(
                                       tugas: t,
+                                      sekarang: sekarang,
                                       onToggle: () => _toggle(t),
                                       onBuka: () => _bukaUbah(t),
                                     ),
@@ -243,97 +246,6 @@ class _Kepala extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _BarisTugas extends StatelessWidget {
-  const new({
-    required this.tugas,
-    required this.onToggle,
-    required this.onBuka,
-  });
-
-  final Tugas tugas;
-  final VoidCallback onToggle;
-  final VoidCallback onBuka;
-
-  String _tampil(DateTime d) => '${d.day}/${d.month}/${d.year}';
-
-  @override
-  Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final sekarang = DateTime.now();
-    final terlambat = tugas.isTerlambat(sekarang);
-    final hampir = tugas.isHampir(sekarang);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppTokens.spaceXS),
-      child: Material(
-        color: AppTokens.card(brightness),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-          side: BorderSide(color: AppTokens.border(brightness)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppTokens.spaceXS,
-            AppTokens.spaceS,
-            AppTokens.spaceM,
-            AppTokens.spaceS,
-          ),
-          child: Row(
-            children: [
-              TaskCheck(
-                key: Key('cek-${tugas.id}'),
-                selesai: tugas.selesai,
-                terlambat: terlambat,
-                label: 'Selesai ${tugas.judul}',
-                onTap: onToggle,
-              ),
-              Expanded(
-                child: InkWell(
-                  onTap: onBuka,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tugas.judul,
-                              style: TextStyle(
-                                color: tugas.selesai
-                                    ? AppTokens.lightMuted
-                                    : AppTokens.textPrimary(brightness),
-                                fontSize: AppTokens.judulKartu,
-                                fontWeight: FontWeight.w600,
-                                decoration: tugas.selesai
-                                    ? TextDecoration.lineThrough
-                                    : TextDecoration.none,
-                              ),
-                            ),
-                            const SizedBox(height: AppTokens.spaceXS),
-                            Text(
-                              _tampil(tugas.deadline),
-                              style: TextStyle(
-                                color: AppTokens.textSecondary(brightness),
-                                fontSize: AppTokens.teksMeta,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (!tugas.selesai && terlambat)
-                        const StatusBadge.terlambat(),
-                      if (!tugas.selesai && hampir) const StatusBadge.hampir(),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -390,13 +302,21 @@ class _BarBawah extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppTokens.radiusPill),
             child: const Row(
               children: [
-                _TombolDock(label: 'Opsi', onTap: _BarBawah._nihil),
+                _TombolDock(
+                  label: 'Opsi',
+                  ikon: RemindlyGlyph.sliders,
+                  onTap: _BarBawah._nihil,
+                ),
                 SizedBox(
                   width: 1,
                   height: AppTokens.headerIconSize,
                   child: ColoredBox(color: AppTokens.headerDivider),
                 ),
-                _TombolDock(label: 'Riwayat', onTap: _BarBawah._nihil),
+                _TombolDock(
+                  label: 'Riwayat',
+                  ikon: RemindlyGlyph.history,
+                  onTap: _BarBawah._nihil,
+                ),
               ],
             ),
           ),
@@ -411,9 +331,10 @@ class _BarBawah extends StatelessWidget {
 }
 
 class _TombolDock extends StatelessWidget {
-  const new({required this.label, required this.onTap});
+  const new({required this.label, required this.ikon, required this.onTap});
 
   final String label;
+  final RemindlyGlyph ikon;
   final VoidCallback onTap;
 
   @override
@@ -423,19 +344,31 @@ class _TombolDock extends StatelessWidget {
       child: Semantics(
         button: true,
         label: label,
+        excludeSemantics: true,
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(AppTokens.radiusPill),
             child: Center(
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: AppTokens.textPrimary(brightness),
-                  fontSize: AppTokens.teksMeta,
-                  fontWeight: FontWeight.w600,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  StrokeIcon(
+                    icon: ikon,
+                    color: AppTokens.textPrimary(brightness),
+                    size: AppTokens.iconMeta,
+                  ),
+                  const SizedBox(width: AppTokens.spaceXS),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: AppTokens.textPrimary(brightness),
+                      fontSize: AppTokens.teksMeta,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

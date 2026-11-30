@@ -13,7 +13,7 @@ abstract final class AppTokens {
   static const double courseCardHeight = 132;
   static const double heroDonutSize = 86;
   static const double courseBarHeight = 5;
-  static const double stackedOverlap = 18;
+  static const double stackedOverlap = 40;
   static const double judulDetail = 22;
   static const double angkaHero = 20;
   static const double spaceXS = 4;

@@ -26,13 +26,22 @@ class CourseSummaryCard extends StatelessWidget {
       if (dosen.trim().isNotEmpty) dosen.trim(),
       if (hari.trim().isNotEmpty) hari.trim(),
     ];
+    final kartu = brightness == Brightness.dark
+        ? AppTokens.courseWarmDark
+        : AppTokens.orangeTint;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppTokens.spaceM),
       decoration: BoxDecoration(
-        color: AppTokens.card(brightness),
+        color: kartu,
         borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-        border: Border.all(color: AppTokens.border(brightness)),
+        boxShadow: const [
+          BoxShadow(
+            color: AppTokens.segmentShadow,
+            offset: Offset(0, AppTokens.stackedShadowY),
+            blurRadius: AppTokens.stackedShadowBlur,
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,16 +63,37 @@ class CourseSummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppTokens.spaceS),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-            child: LinearProgressIndicator(
-              value: persen,
-              minHeight: AppTokens.courseBarHeight,
-              backgroundColor: AppTokens.secondary(brightness),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                AppTokens.primaryOrange,
+          Row(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  child: LinearProgressIndicator(
+                    value: persen,
+                    minHeight: AppTokens.courseBarHeight,
+                    backgroundColor: brightness == Brightness.dark
+                        ? AppTokens.darkElevated
+                        : AppTokens.onPrimary,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      brightness == Brightness.dark
+                          ? AppTokens.primaryOrangeDark
+                          : AppTokens.primaryOrange,
+                    ),
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: AppTokens.spaceS),
+              Text(
+                '${(persen * 100).round()}%',
+                style: TextStyle(
+                  color: brightness == Brightness.dark
+                      ? AppTokens.primaryOrangeDark
+                      : AppTokens.primaryOrange,
+                  fontSize: AppTokens.snackbarDetailSize,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
           if (tags.isNotEmpty) ...[
             const SizedBox(height: AppTokens.spaceS),
@@ -86,21 +116,22 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
+    final gelap = brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppTokens.spaceS,
         vertical: AppTokens.spaceXS,
       ),
       decoration: BoxDecoration(
-        color: AppTokens.secondary(brightness),
+        color: gelap ? AppTokens.darkElevated : AppTokens.pastelOrange,
         borderRadius: BorderRadius.circular(AppTokens.radiusPill),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: AppTokens.textPrimary(brightness),
+          color: gelap ? AppTokens.primaryOrangeDark : AppTokens.orangeTintText,
           fontSize: AppTokens.segmentFontSize,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );

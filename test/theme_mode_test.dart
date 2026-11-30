@@ -51,11 +51,11 @@ void main() {
       AppTokens.darkBackground,
     );
 
-    await tester.tap(find.byIcon(Icons.list_outlined));
+    await tester.tap(find.bySemanticsLabel('Tugas'));
     await tester.pump();
     expect(Theme.of(konteks('Tugas')).brightness, Brightness.dark);
 
-    await tester.tap(find.byIcon(Icons.book_outlined));
+    await tester.tap(find.bySemanticsLabel('Mata Kuliah'));
     await tester.pump();
     expect(Theme.of(konteks('Mata Kuliah')).brightness, Brightness.dark);
 

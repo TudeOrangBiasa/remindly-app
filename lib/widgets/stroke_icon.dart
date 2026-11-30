@@ -9,6 +9,7 @@ enum RemindlyGlyph {
   home,
   tasks,
   book,
+  arrowUpRight,
 }
 
 class StrokeIcon extends StatelessWidget {
@@ -70,6 +71,8 @@ class _GlyphPainter extends CustomPainter {
         _tasks(canvas, paint);
       case RemindlyGlyph.book:
         _book(canvas, paint);
+      case RemindlyGlyph.arrowUpRight:
+        _arrowUpRight(canvas, paint);
     }
     canvas.restore();
   }
@@ -169,6 +172,15 @@ class _GlyphPainter extends CustomPainter {
       ..moveTo(8, 18.2)
       ..lineTo(8, 4);
     canvas.drawPath(path, paint);
+  }
+
+  void _arrowUpRight(Canvas canvas, Paint paint) {
+    _line(canvas, paint, 7, 17, 17, 7);
+    final head = Path()
+      ..moveTo(8.5, 7)
+      ..lineTo(17, 7)
+      ..lineTo(17, 15.5);
+    canvas.drawPath(head, paint);
   }
 
   void _line(

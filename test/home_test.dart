@@ -7,6 +7,7 @@ import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/pages/home_page.dart';
 import 'package:remindly_app/widgets/status_badge.dart';
+import 'package:remindly_app/widgets/task_card.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'test_helpers.dart';
@@ -37,6 +38,10 @@ String angka(WidgetTester tester, String kunci) {
 }
 
 Future<void> pumpBeranda(WidgetTester tester, Database db) async {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(MaterialApp(home: HomePage(db: db)));
   await tester.pump();
   await biarDbSelesai(tester);
@@ -95,8 +100,8 @@ void main() {
       await pumpBeranda(tester, db);
 
       final judul = tester
-          .widgetList<ListTile>(find.byType(ListTile))
-          .map((t) => (t.title! as Text).data!);
+          .widgetList<TaskCard>(find.byType(TaskCard))
+          .map((t) => t.tugas.judul);
       expect(judul, <String>['H2', 'H5', 'H11']);
       await tutupDb(tester, db);
     });

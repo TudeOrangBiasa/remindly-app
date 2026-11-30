@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:remindly_app/database/app_database.dart';
@@ -10,10 +12,10 @@ import 'package:remindly_app/pages/courses_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/pages/task_list_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/floating_dock.dart';
 import 'package:remindly_app/widgets/hero_progress_card.dart';
-import 'package:remindly_app/widgets/squircle_fab.dart';
 import 'package:remindly_app/widgets/stacked_course_card.dart';
-import 'package:remindly_app/widgets/status_badge.dart';
+import 'package:remindly_app/widgets/task_card.dart';
 import 'package:remindly_app/widgets/theme_toggle.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -69,9 +71,10 @@ class _Ringkas {
 }
 
 class HomePage extends StatefulWidget {
-  const new({super.key, this.db});
+  const new({super.key, this.db, this.onPindahTab});
 
   final Database? db;
+  final ValueChanged<int>? onPindahTab;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -155,7 +158,22 @@ class _HomePageState extends State<HomePage> {
     if (mounted) setState(() {});
   }
 
-  String _tampil(DateTime d) => '${d.day}/${d.month}/${d.year}';
+  MataKuliah? _matkulOf(List<_MatkulHitung> semua, int matkulId) {
+    for (final m in semua) {
+      if (m.matkul.id == matkulId) return m.matkul;
+    }
+    return null;
+  }
+
+  Future<void> _toggle(Tugas tugas) async {
+    final id = tugas.id;
+    if (id == null) return;
+    final db = await _db;
+    if (!mounted) return;
+    await TugasRepository(db).toggleSelesai(id);
+    if (!mounted) return;
+    setState(() {});
+  }
 
   String _kepalaTanggal(DateTime d) {
     return '${_namaHari[d.weekday - 1]}, ${d.day} ${_namaBulan[d.month - 1]}'
@@ -220,17 +238,12 @@ class _HomePageState extends State<HomePage> {
                         identifier: 'beranda-${t.id}',
                         container: true,
                         explicitChildNodes: true,
-                        child: ListTile(
-                          key: Key('beranda-${t.id}'),
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(t.judul),
-                          subtitle: Text(_tampil(t.deadline)),
-                          trailing: t.isTerlambat(sekarang)
-                              ? const StatusBadge.terlambat()
-                              : t.isHampir(sekarang)
-                              ? const StatusBadge.hampir()
-                              : null,
-                          onTap: () => _bukaDetail(t.matkulId),
+                        child: TaskCard(
+                          tugas: t,
+                          sekarang: sekarang,
+                          matkul: _matkulOf(data.matkul, t.matkulId),
+                          onToggle: () => unawaited(_toggle(t)),
+                          onBuka: () => _bukaDetail(t.matkulId),
                         ),
                       ),
                 ],
@@ -239,9 +252,13 @@ class _HomePageState extends State<HomePage> {
           },
         ),
       ),
-      floatingActionButton: Tooltip(
-        message: 'Tambah tugas',
-        child: SquircleFAB(onPressed: _bukaForm),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: FloatingDock(
+          selectedIndex: 0,
+          onSelected: (i) => widget.onPindahTab?.call(i),
+          onAdd: _bukaForm,
+        ),
       ),
     );
   }

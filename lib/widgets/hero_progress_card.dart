@@ -22,9 +22,14 @@ class HeroProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final kosong = total == 0;
     final persen = total == 0 ? 0.0 : selesai / total;
-    final latar = kosong ? AppTokens.orangeTint : AppTokens.primaryOrange;
-    final tinta = kosong ? AppTokens.orangeTintText : AppTokens.onPrimary;
-    final redup = kosong
+    final gelap = Theme.of(context).brightness == Brightness.dark;
+    final latar = gelap
+        ? (kosong ? AppTokens.courseWarmDark : AppTokens.primaryOrange)
+        : (kosong ? AppTokens.orangeTint : AppTokens.primaryOrange);
+    final tinta = kosong && !gelap
+        ? AppTokens.orangeTintText
+        : AppTokens.onPrimary;
+    final redup = kosong && !gelap
         ? AppTokens.orangeTintText.withValues(alpha: 0.75)
         : AppTokens.onPrimary.withValues(alpha: 0.85);
     return Container(
@@ -76,7 +81,7 @@ class HeroProgressCard extends StatelessWidget {
                       angkaKey: 'angka-belum',
                       angka: belum,
                       label: 'Belum',
-                      latar: kosong
+                      latar: kosong && !gelap
                           ? AppTokens.primaryOrange.withValues(alpha: 0.15)
                           : AppTokens.onPrimary.withValues(alpha: 0.25),
                       tinta: tinta,

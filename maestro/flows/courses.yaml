@@ -5,7 +5,8 @@ appId: com.remindly.app.remindly_app
 - extendedWaitUntil:
     visible: Beranda.*
     timeout: 60000
-- tapOn: Matkul.*
+- tapOn:
+    id: nav-2
 - extendedWaitUntil:
     visible:
       id: halaman-matkul
@@ -13,7 +14,7 @@ appId: com.remindly.app.remindly_app
 - assertVisible: Mata Kuliah.*
 - assertVisible: Belum ada mata kuliah.*
 - tapOn:
-    id: tambah-matkul
+    id: tambah-dock
 - assertVisible: .*Tambah Mata Kuliah.*
 - tapOn:
     id: nama-matkul
@@ -32,7 +33,7 @@ appId: com.remindly.app.remindly_app
 - assertVisible:
     id: baris-matkul-1
 - tapOn:
-    id: tambah-matkul
+    id: tambah-dock
 - assertVisible: .*Tambah Mata Kuliah.*
 - tapOn:
     id: nama-matkul
@@ -62,7 +63,9 @@ appId: com.remindly.app.remindly_app
 - assertVisible:
     id: baris-matkul-1
 - tapOn:
-    id: hapus-matkul-1
+    id: baris-matkul-1
+- tapOn:
+    id: hapus-matkul
 - assertVisible: .*Hapus Fisika Dasar?.*
 - tapOn: Hapus
 - assertVisible: Belum ada mata kuliah.*

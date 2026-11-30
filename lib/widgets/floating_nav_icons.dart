@@ -55,6 +55,7 @@ class FloatingNavIcons extends StatelessWidget {
                 Expanded(
                   child: _NavButton(
                     item: _destinations[i],
+                    index: i,
                     selected: i == selectedIndex,
                     activeFill: activeFill,
                     activeIcon: activeIcon,
@@ -79,6 +80,7 @@ class _NavItem {
 class _NavButton extends StatelessWidget {
   const new({
     required this.item,
+    required this.index,
     required this.selected,
     required this.activeFill,
     required this.activeIcon,
@@ -86,6 +88,7 @@ class _NavButton extends StatelessWidget {
   });
 
   final _NavItem item;
+  final int index;
   final bool selected;
   final Color activeFill;
   final Color activeIcon;
@@ -95,6 +98,9 @@ class _NavButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final iconColor = selected ? activeIcon : AppTokens.lightTextSecondary;
     return Semantics(
+      identifier: 'nav-$index',
+      container: true,
+      explicitChildNodes: true,
       button: true,
       selected: selected,
       label: item.label,

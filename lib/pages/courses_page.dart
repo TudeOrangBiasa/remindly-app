@@ -9,11 +9,12 @@ import 'package:remindly_app/pages/course_detail_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/choice_pill.dart';
 import 'package:remindly_app/widgets/delete_confirm_dialog.dart';
+import 'package:remindly_app/widgets/floating_dock.dart';
 import 'package:remindly_app/widgets/form_sheet.dart';
 import 'package:remindly_app/widgets/header_action_group.dart';
 import 'package:remindly_app/widgets/polished_snackbar.dart';
-import 'package:remindly_app/widgets/squircle_fab.dart';
 import 'package:remindly_app/widgets/stacked_course_card.dart';
+import 'package:remindly_app/widgets/stroke_icon.dart';
 import 'package:remindly_app/widgets/theme_toggle.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -40,9 +41,10 @@ class _Ringkasan {
 }
 
 class CoursesPage extends StatefulWidget {
-  const new({super.key, this.db});
+  const new({super.key, this.db, this.onPindahTab});
 
   final Database? db;
+  final ValueChanged<int>? onPindahTab;
 
   @override
   State<CoursesPage> createState() => _CoursesPageState();
@@ -165,6 +167,7 @@ class _CoursesPageState extends State<CoursesPage> {
     final daftar = _daftar;
     final brightness = Theme.of(context).brightness;
     return Scaffold(
+      extendBody: true,
       backgroundColor: AppTokens.background(brightness),
       body: SafeArea(
         child: FutureBuilder<List<_Ringkasan>>(
@@ -204,13 +207,12 @@ class _CoursesPageState extends State<CoursesPage> {
           },
         ),
       ),
-      floatingActionButton: Semantics(
-        identifier: 'tambah-matkul',
-        container: true,
-        explicitChildNodes: true,
-        child: Tooltip(
-          message: 'Tambah mata kuliah',
-          child: SquircleFAB(onPressed: () => unawaited(_tambahBaru())),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: FloatingDock(
+          selectedIndex: 2,
+          onSelected: (i) => widget.onPindahTab?.call(i),
+          onAdd: () => unawaited(_tambahBaru()),
         ),
       ),
     );
@@ -305,30 +307,21 @@ class _KartuTumpuk extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            InkWell(
-              onTap: m.id == null ? null : () => onDetail(m.id!),
-              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-              child: const Padding(
-                padding: EdgeInsets.all(AppTokens.spaceXS),
-                child: Text(
-                  '↗',
-                  style: TextStyle(
-                    color: AppTokens.courseMeta,
-                    fontSize: AppTokens.headerIconSize,
-                    height: 1,
-                  ),
-                ),
-              ),
-            ),
             Semantics(
-              identifier: 'hapus-matkul-${m.id}',
+              identifier: 'detail-matkul-${m.id}',
               container: true,
               explicitChildNodes: true,
-              child: IconButton(
-                tooltip: 'Hapus ${m.nama}',
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.delete_outlined),
-                onPressed: () => onHapus(m),
+              child: InkWell(
+                onTap: m.id == null ? null : () => onDetail(m.id!),
+                borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                child: const Padding(
+                  padding: EdgeInsets.all(AppTokens.spaceXS),
+                  child: StrokeIcon(
+                    icon: RemindlyGlyph.arrowUpRight,
+                    color: AppTokens.courseMeta,
+                    size: AppTokens.headerIconSize,
+                  ),
+                ),
               ),
             ),
           ],
@@ -447,6 +440,8 @@ class _FormMatkulState extends State<_FormMatkul> {
       _dosen.text = awal.dosen;
       _hari = awal.hari;
       _warna = awal.warna;
+    } else if (widget.ada.isNotEmpty) {
+      _warna = _warnaUrut[widget.ada.length % _warnaUrut.length];
     }
   }
 
@@ -630,10 +625,15 @@ class _FormMatkulState extends State<_FormMatkul> {
     return Row(
       children: [
         Expanded(
-          child: FilledButton(
-            onPressed: _menyimpan ? null : _hapus,
-            style: gayaHapus(),
-            child: const Text('Hapus'),
+          child: Semantics(
+            identifier: 'hapus-matkul',
+            container: true,
+            explicitChildNodes: true,
+            child: FilledButton(
+              onPressed: _menyimpan ? null : _hapus,
+              style: gayaHapus(),
+              child: const Text('Hapus'),
+            ),
           ),
         ),
         const SizedBox(width: AppTokens.spaceS),

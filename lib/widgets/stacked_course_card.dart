@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/stroke_icon.dart';
 
 Color aksenMatkul(String warna) {
   switch (warna) {
@@ -28,6 +29,21 @@ Color pastelMatkul(String warna) {
     default:
       return AppTokens.pastelOrange;
   }
+}
+
+Color latarMatkul(String warna, Brightness brightness) {
+  if (brightness == Brightness.dark) {
+    switch (warna) {
+      case 'blue':
+      case 'indigo':
+        return AppTokens.courseCoolDark;
+      case 'green':
+      case 'orange':
+      default:
+        return AppTokens.courseWarmDark;
+    }
+  }
+  return pastelMatkul(warna);
 }
 
 class StackedCourseCard extends StatelessWidget {
@@ -61,13 +77,14 @@ class StackedCourseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
     final persen = total == 0 ? 0.0 : selesai / total;
     return Container(
       width: lebar,
       height: tinggi,
       padding: const EdgeInsets.all(AppTokens.spaceM),
       decoration: BoxDecoration(
-        color: pastelMatkul(warna),
+        color: latarMatkul(warna, brightness),
         borderRadius: BorderRadius.circular(AppTokens.radiusHero),
         boxShadow: const [
           BoxShadow(
@@ -135,7 +152,12 @@ class StackedCourseCard extends StatelessWidget {
                       ),
                     ),
                   if (meta.isEmpty) const Spacer(),
-                  trailing ?? const Text('↗', style: _metaStyle),
+                  trailing ??
+                      const StrokeIcon(
+                        icon: RemindlyGlyph.arrowUpRight,
+                        color: AppTokens.courseMeta,
+                        size: AppTokens.headerIconSize,
+                      ),
                 ],
               ),
               const SizedBox(height: AppTokens.spaceS),
@@ -159,8 +181,8 @@ class StackedCourseCard extends StatelessWidget {
                   const SizedBox(width: AppTokens.spaceS),
                   Text(
                     '${(persen * 100).round()}%',
-                    style: const TextStyle(
-                      color: AppTokens.lightTextPrimary,
+                    style: TextStyle(
+                      color: aksenMatkul(warna),
                       fontSize: AppTokens.snackbarDetailSize,
                       fontWeight: FontWeight.w600,
                     ),

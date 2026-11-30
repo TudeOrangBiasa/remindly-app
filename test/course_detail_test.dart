@@ -132,12 +132,12 @@ void main() {
         expect(find.text('PR aktif'), findsOneWidget);
         expect(find.text('PR lunas'), findsNothing);
 
-        await tester.tap(find.text('Selesai'));
+        await tester.tap(find.text('Selesai (1)'));
         await tester.pump();
         expect(find.text('PR lunas'), findsOneWidget);
         expect(find.text('PR aktif'), findsNothing);
 
-        await tester.tap(find.text('Aktif'));
+        await tester.tap(find.text('Aktif (1)'));
         await tester.pump();
         expect(find.text('PR aktif'), findsOneWidget);
         expect(find.text('PR lunas'), findsNothing);
@@ -163,7 +163,7 @@ void main() {
         );
         await pumpDetail(tester, db, id);
 
-        await tester.tap(find.text('Selesai'));
+        await tester.tap(find.text('Selesai (0)'));
         await tester.pump();
         expect(find.text('Belum ada tugas selesai.'), findsOneWidget);
         await tutupDb(tester, db);
