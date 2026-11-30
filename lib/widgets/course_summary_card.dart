@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:remindly_app/theme/tokens.dart';
 
-/// Ringkasan matkul di halaman detail (spec 07): nama, X dari Y selesai,
-/// progress bar, pill Dosen & Hari. Radius 20.
 class CourseSummaryCard extends StatelessWidget {
   const new({
     required this.nama,

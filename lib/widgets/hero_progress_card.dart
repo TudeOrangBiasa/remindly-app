@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'package:remindly_app/theme/tokens.dart';
 
-/// Kartu hero progres Beranda (spec 01/06/21): donut 86 + angka + bar
-/// + pill N Belum / N Terlambat yang selalu tampil walau 0.
 class HeroProgressCard extends StatelessWidget {
   const new({
     required this.belum,

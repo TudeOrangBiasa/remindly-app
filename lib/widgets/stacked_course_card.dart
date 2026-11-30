@@ -30,9 +30,6 @@ Color pastelMatkul(String warna) {
   }
 }
 
-/// Kartu matkul pastel dipakai ulang di carousel Beranda dan tumpukan
-/// halaman Mata Kuliah (spec 01/03): nama + pill X Selesai, baris
-/// N Tugas · Dosen · Hari + ikon buka, progress bar 5px + persen.
 class StackedCourseCard extends StatelessWidget {
   const new({
     required this.nama,
