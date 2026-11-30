@@ -3,7 +3,8 @@ appId: com.remindly.app.remindly_app
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: Beranda
+    visible:
+      id: halaman-beranda
     timeout: 60000
 - tapOn: Matkul.*
 - extendedWaitUntil:
@@ -14,49 +15,48 @@ appId: com.remindly.app.remindly_app
 - assertVisible: Belum ada mata kuliah.*
 - tapOn:
     id: tambah-matkul
-- assertVisible: Mata kuliah baru
-- tapOn: Nama
+- assertVisible: Tambah Mata Kuliah
+- assertVisible: Simpan Mata Kuliah
 - runFlow:
     when:
       visible: Try out your stylus
     commands:
       - tapOn: Cancel
 - inputText: Fisika
-- tapOn: Dosen
+- tapOn: Nama dosen
 - inputText: Bu Ani
-- tapOn: Hari
-- inputText: Senin
-- tapOn: Simpan
+- tapOn: Senin(\s+Senin)?
+- tapOn: Simpan Mata Kuliah
 - assertVisible:
     id: baris-matkul-1
+- assertVisible: Fisika\s+Bu Ani · Senin
 - tapOn:
     id: tambah-matkul
-- assertVisible: Mata kuliah baru
-- tapOn: Nama
+- assertVisible: Simpan Mata Kuliah
 - runFlow:
     when:
       visible: Try out your stylus
     commands:
       - tapOn: Cancel
 - inputText: fisika
-- tapOn: Simpan
-- assertVisible: Nama sudah ada
-- tapOn: Batal
+- tapOn: Simpan Mata Kuliah
+- assertVisible: Mata kuliah "Fisika" sudah ada
+- tapOn: Tutup
 - tapOn:
     id: baris-matkul-1
-- assertVisible: Ubah mata kuliah
-- tapOn: Nama
+- assertVisible: Ubah Mata Kuliah
 - runFlow:
     when:
       visible: Try out your stylus
     commands:
       - tapOn: Cancel
 - inputText: ' Dasar'
-- tapOn: Simpan
+- tapOn: Simpan Perubahan
 - assertVisible:
     id: baris-matkul-1
+- assertVisible: Fisika Dasar.*
 - tapOn:
     id: hapus-matkul-1
-- assertVisible: Hapus Fisika Dasar?
+- assertVisible: Hapus Fisika Dasar\?.*
 - tapOn: Hapus
 - assertVisible: Belum ada mata kuliah.*

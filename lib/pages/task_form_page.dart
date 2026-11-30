@@ -292,14 +292,19 @@ class _TaskFormPageState extends State<TaskFormPage> {
             child: Row(
               children: [
                 for (final m in matkul) ...[
-                  ChoicePill(
-                    key: Key('matkul-${m.id}'),
-                    label: m.nama,
-                    selected: _matkulId == m.id,
-                    onTap: () => setState(() {
-                      _matkulId = m.id;
-                      _salahMatkul = false;
-                    }),
+                  Semantics(
+                    identifier: 'pilih-matkul-${m.id}',
+                    container: true,
+                    explicitChildNodes: true,
+                    child: ChoicePill(
+                      key: Key('matkul-${m.id}'),
+                      label: m.nama,
+                      selected: _matkulId == m.id,
+                      onTap: () => setState(() {
+                        _matkulId = m.id;
+                        _salahMatkul = false;
+                      }),
+                    ),
                   ),
                   const SizedBox(width: AppTokens.spaceS),
                 ],
@@ -633,28 +638,34 @@ class _KalenderDialogState extends State<_KalenderDialog> {
         : lewat || !diBulan
         ? AppTokens.lightMuted
         : AppTokens.textPrimary(brightness);
-    return InkWell(
-      key: ValueKey<String>('hari-${hari.year}-${hari.month}-${hari.day}'),
-      customBorder: const CircleBorder(),
-      onTap: lewat ? null : () => setState(() => _pilih = bersih),
-      child: Center(
-        child: Container(
-          width: AppTokens.spaceXL,
-          height: AppTokens.spaceXL,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: dipilih
-                ? AppTokens.primaryOrange
-                : hariIni
-                ? AppTokens.orangeTint
-                : Colors.transparent,
-          ),
-          child: Text(
-            '${hari.day}',
-            style: TextStyle(
-              color: warnaTeks,
-              fontWeight: dipilih ? FontWeight.w700 : FontWeight.w500,
+    final kunci = 'hari-${hari.year}-${hari.month}-${hari.day}';
+    return Semantics(
+      identifier: kunci,
+      container: true,
+      explicitChildNodes: true,
+      child: InkWell(
+        key: ValueKey<String>(kunci),
+        customBorder: const CircleBorder(),
+        onTap: lewat ? null : () => setState(() => _pilih = bersih),
+        child: Center(
+          child: Container(
+            width: AppTokens.spaceXL,
+            height: AppTokens.spaceXL,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: dipilih
+                  ? AppTokens.primaryOrange
+                  : hariIni
+                  ? AppTokens.orangeTint
+                  : Colors.transparent,
+            ),
+            child: Text(
+              '${hari.day}',
+              style: TextStyle(
+                color: warnaTeks,
+                fontWeight: dipilih ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
           ),
         ),

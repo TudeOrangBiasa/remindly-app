@@ -3,7 +3,8 @@ appId: com.remindly.app.remindly_app
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: Beranda
+    visible:
+      id: halaman-beranda
     timeout: 60000
 - tapOn: Matkul.*
 - extendedWaitUntil:
@@ -12,62 +13,106 @@ appId: com.remindly.app.remindly_app
     timeout: 60000
 - tapOn:
     id: tambah-matkul
-- assertVisible: Mata kuliah baru
-- tapOn: Nama
+- assertVisible: Tambah Mata Kuliah
+- assertVisible: Simpan Mata Kuliah
 - runFlow:
     when:
       visible: Try out your stylus
     commands:
       - tapOn: Cancel
 - inputText: Matematika
-- tapOn: Simpan
+- tapOn: Simpan Mata Kuliah
 - extendedWaitUntil:
     visible:
       id: baris-matkul-1
     timeout: 60000
+
 - tapOn: Tugas.*
-- assertVisible: Belum ada tugas.*
+- assertVisible: Belum ada tugas
+- assertVisible: Tekan tombol \+ untuk menambah.
 - tapOn: Tambah tugas
 - assertVisible: Tambah Tugas
-- tapOn: Mata kuliah
-- tapOn: Matematika
-- tapOn: Judul
+- assertVisible: Simpan Tugas
 - inputText: PR 1
-- tapOn: Batas waktu
-- tapOn: OK
-- tapOn: Simpan
+- tapOn:
+    id: pilih-matkul-1
+- tapOn: Hari ini(\s+Hari ini)?
+- tapOn: Simpan Tugas
 - assertVisible: Selesai PR 1
-- tapOn: Belum Selesai
-- assertVisible: PR 1.*
-- tapOn: Terlambat
-- assertVisible: Tidak ada tugas untuk filter ini.
-- tapOn: Semua
+
+- tapOn: Terlambat(\s+Terlambat)?
+- assertVisible: Tidak ada tugas terlambat
+- assertVisible: Semua tugasmu masih aman tepat waktu.
+- tapOn: Selesai(\s+Selesai)?
+- assertVisible: Belum ada tugas selesai
+- tapOn: Semua(\s+Semua)?
 - tapOn: Selesai PR 1
-- tapOn: Selesai
+- assertVisible:
+    text: Selesai PR 1
+    checked: true
+- tapOn: Selesai(\s+Selesai)?
 - assertVisible: PR 1.*
-- tapOn: Belum Selesai
-- assertVisible: Tidak ada tugas untuk filter ini.
-- tapOn: Semua
-- assertVisible: PR 1.*
+- tapOn: Aktif(\s+Aktif)?
+- assertVisible: Tidak ada tugas aktif
+- tapOn: Semua(\s+Semua)?
+- tapOn: Selesai PR 1
+- assertVisible:
+    text: Selesai PR 1
+    checked: false
+
+- swipe:
+    from:
+      text: Selesai PR 1
+    direction: RIGHT
+- assertVisible: Tugas ditandai selesai\s+Urungkan
+- takeScreenshot: geser-selesai-urungkan
+- tapOn:
+    text: Tugas ditandai selesai\s+Urungkan
+    point: 88%,50%
+- assertVisible:
+    text: Selesai PR 1
+    checked: false
+- extendedWaitUntil:
+    notVisible: Tugas ditandai selesai.*
+    timeout: 10000
+
 - tapOn: Tambah tugas
-- tapOn: Mata kuliah
-- tapOn: Matematika
-- tapOn: Judul
+- assertVisible: Simpan Tugas
 - inputText: PR 2
-- tapOn: Batas waktu
-- evalScript: ${output.besok = String(new Date(Date.now() + 86400000).getDate())}
-- tapOn: ${output.besok},.*
-- tapOn: OK
-- tapOn: Simpan
-- assertVisible: PR 2.*
-- assertVisible: .*H-1
-- takeScreenshot: badge-h1
-- tapOn: Hapus PR 2
-- assertVisible: Hapus PR 2?
+- tapOn:
+    id: pilih-matkul-1
+- tapOn: Hari ini(\s+Hari ini)?
+- evalScript: ${output.hariIni = new Date()}
+- evalScript: ${output.besok = new Date(output.hariIni.getFullYear(), output.hariIni.getMonth(), output.hariIni.getDate() + 1)}
+- evalScript: ${output.besokId = 'hari-' + output.besok.getFullYear() + '-' + (output.besok.getMonth() + 1) + '-' + output.besok.getDate()}
+- evalScript: ${output.besokBulanDepan = output.besok.getDate() === 1}
+- tapOn: Tanggal
+- assertVisible: Pilih Batas Waktu.*
+- runFlow:
+    when:
+      true: ${output.besokBulanDepan}
+    commands:
+      - tapOn: Bulan berikutnya
+- tapOn:
+    id: ${output.besokId}
+- tapOn: Pilih Tanggal
+- tapOn: Simpan Tugas
+- assertVisible: PR 2.*Matematika\s+Besok
+- takeScreenshot: badge-besok
+
+- swipe:
+    from:
+      text: PR 2.*
+    direction: LEFT
+- assertVisible: Hapus PR 2\?.*
 - tapOn: Batal
 - assertVisible: PR 2.*
-- tapOn: Hapus PR 2
-- assertVisible: Hapus PR 2?
-- tapOn: Hapus
-- assertVisible: PR 1.*
+- swipe:
+    from:
+      text: PR 2.*
+    direction: LEFT
+- assertVisible: Hapus PR 2\?.*
 - takeScreenshot: hapus-tugas-konfirmasi
+- tapOn: Hapus
+- assertNotVisible: PR 2.*
+- assertVisible: PR 1.*
