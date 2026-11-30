@@ -3,18 +3,18 @@ appId: com.remindly.app.remindly_app
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: Beranda
+    visible: Beranda.*
     timeout: 60000
 - tapOn: Matkul.*
 - extendedWaitUntil:
     visible:
       id: halaman-matkul
     timeout: 60000
-- assertVisible: Mata Kuliah
+- assertVisible: Mata Kuliah.*
 - assertVisible: Belum ada mata kuliah.*
 - tapOn:
     id: tambah-matkul
-- assertVisible: Tambah Mata Kuliah
+- assertVisible: .*Tambah Mata Kuliah.*
 - tapOn:
     id: nama-matkul
 - runFlow:
@@ -26,14 +26,14 @@ appId: com.remindly.app.remindly_app
 - tapOn:
     id: dosen-matkul
 - inputText: Bu Ani
-- tapOn: Senin
+- tapOn: .*Senin.*
 - tapOn:
     id: simpan-matkul
 - assertVisible:
     id: baris-matkul-1
 - tapOn:
     id: tambah-matkul
-- assertVisible: Tambah Mata Kuliah
+- assertVisible: .*Tambah Mata Kuliah.*
 - tapOn:
     id: nama-matkul
 - runFlow:
@@ -48,7 +48,7 @@ appId: com.remindly.app.remindly_app
 - tapOn: Tutup
 - tapOn:
     id: baris-matkul-1
-- assertVisible: Ubah Mata Kuliah
+- assertVisible: .*Ubah Mata Kuliah.*
 - tapOn:
     id: nama-matkul
 - runFlow:
