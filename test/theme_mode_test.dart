@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remindly_app/app.dart';
-import 'package:remindly_app/theme/branding.dart';
+import 'package:remindly_app/theme/tokens.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -21,7 +21,15 @@ void main() {
     expect(Theme.of(konteks('Beranda')).brightness, Brightness.light);
     expect(
       Theme.of(konteks('Beranda')).colorScheme.onSurface,
-      AppBranding.lightOnSurface,
+      AppTokens.lightTextPrimary,
+    );
+    expect(
+      Theme.of(konteks('Beranda')).colorScheme.surface,
+      AppTokens.lightBackground,
+    );
+    expect(
+      Theme.of(konteks('Beranda')).colorScheme.primary,
+      AppTokens.primaryOrange,
     );
 
     await tester.tap(find.byIcon(Icons.dark_mode_outlined));
@@ -31,11 +39,15 @@ void main() {
     expect(Theme.of(konteks('Beranda')).brightness, Brightness.dark);
     expect(
       Theme.of(konteks('Beranda')).colorScheme.onSurface,
-      AppBranding.darkOnSurface,
+      AppTokens.darkTextPrimary,
     );
     expect(
       Theme.of(konteks('Beranda')).colorScheme.primary,
-      AppBranding.darkPrimary,
+      AppTokens.primaryOrangeDark,
+    );
+    expect(
+      Theme.of(konteks('Beranda')).colorScheme.surface,
+      AppTokens.darkBackground,
     );
 
     await tester.tap(find.byIcon(Icons.list_outlined));
@@ -52,7 +64,7 @@ void main() {
     expect(Theme.of(konteks('Mata Kuliah')).brightness, Brightness.light);
     expect(
       Theme.of(konteks('Mata Kuliah')).colorScheme.onSurface,
-      AppBranding.lightOnSurface,
+      AppTokens.lightTextPrimary,
     );
   });
 }
