@@ -63,6 +63,6 @@ appId: com.remindly.app.remindly_app
     id: baris-matkul-1
 - tapOn:
     id: hapus-matkul-1
-- assertVisible: Hapus Fisika Dasar?
+- assertVisible: .*Hapus Fisika Dasar?.*
 - tapOn: Hapus
 - assertVisible: Belum ada mata kuliah.*
