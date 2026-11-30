@@ -9,6 +9,9 @@ enum RemindlyGlyph {
   home,
   tasks,
   book,
+  archive,
+  trash,
+  check,
 }
 
 class StrokeIcon extends StatelessWidget {
@@ -70,6 +73,12 @@ class _GlyphPainter extends CustomPainter {
         _tasks(canvas, paint);
       case RemindlyGlyph.book:
         _book(canvas, paint);
+      case RemindlyGlyph.archive:
+        _archive(canvas, paint);
+      case RemindlyGlyph.trash:
+        _trash(canvas, paint);
+      case RemindlyGlyph.check:
+        _check(canvas, paint);
     }
     canvas.restore();
   }
@@ -168,6 +177,42 @@ class _GlyphPainter extends CustomPainter {
       ..lineTo(18, 18.2)
       ..moveTo(8, 18.2)
       ..lineTo(8, 4);
+    canvas.drawPath(path, paint);
+  }
+
+  void _archive(Canvas canvas, Paint paint) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(4, 5, 16, 15),
+        const Radius.circular(2.5),
+      ),
+      paint,
+    );
+    _line(canvas, paint, 4, 9.5, 20, 9.5);
+    _line(canvas, paint, 10, 13.5, 14, 13.5);
+    _line(canvas, paint, 9, 5, 9, 2.5);
+    _line(canvas, paint, 15, 5, 15, 2.5);
+  }
+
+  void _trash(Canvas canvas, Paint paint) {
+    _line(canvas, paint, 4, 7, 20, 7);
+    _line(canvas, paint, 9, 4, 15, 4);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(6, 7, 12, 13),
+        const Radius.circular(2.5),
+      ),
+      paint,
+    );
+    _line(canvas, paint, 10, 11, 10, 16.5);
+    _line(canvas, paint, 14, 11, 14, 16.5);
+  }
+
+  void _check(Canvas canvas, Paint paint) {
+    final path = Path()
+      ..moveTo(5, 12.5)
+      ..lineTo(10, 17.5)
+      ..lineTo(19, 7);
     canvas.drawPath(path, paint);
   }
 

@@ -104,6 +104,33 @@ abstract final class AppTokens {
   static const Color headerDivider = Color(0xFFAEAEB2);
   static const Color snackbarError = Color(0xFFFF453A);
 
+  static const Color selectedSurface = Color(0xFFFFF9F0);
+  static const Color selectionTrack = Color(0xFFC7C7CC);
+  static const Color archivedCourseIcon = Color(0xFFFFE8C2);
+  static const Color archiveActionText = Color(0xFFCC7700);
+  static const Color dangerSurfaceDark = Color(0xFF3A1210);
+
+  static const double selectionBorderWidth = 1.5;
+  static const double selectionBoxSize = 22;
+  static const double selectionIconSize = 14;
+  static const double multiBarWidth = 320;
+  static const double multiBarHeight = 62;
+  static const double multiBarPaddingH = 8;
+  static const double multiBarPaddingV = 7;
+  static const double multiBarGap = 8;
+  static const double multiActionHeight = 48;
+  static const double multiActionFontSize = 13;
+  static const double multiHeaderFontSize = 24;
+  static const double pageTitleFontSize = 22;
+  static const double archiveCardRadius = 20;
+  static const double archiveInfoRadius = 16;
+  static const double archiveIconSize = 48;
+  static const double archiveGlyphSize = 22;
+  static const double pillTextSize = 13;
+  static const double cardBorderWidth = 1;
+  static const double restorePillPaddingH = 12;
+  static const double restorePillHeight = 36;
+
   static const double navWidth = 244;
   static const double navHeight = 62;
   static const double navPaddingH = 8;
@@ -179,5 +206,75 @@ abstract final class AppTokens {
 
   static Color border(Brightness brightness) {
     return brightness == Brightness.dark ? darkBorder : lightBorder;
+  }
+
+  static Color selectionAccent(Brightness brightness) {
+    return brightness == Brightness.dark ? primaryOrangeDark : primaryOrange;
+  }
+
+  static Color selectionFill(Brightness brightness) {
+    return brightness == Brightness.dark ? courseWarmDark : selectedSurface;
+  }
+
+  static Color selectionIdleBorder(Brightness brightness) {
+    return brightness == Brightness.dark ? darkBorder : lightBorder;
+  }
+
+  static Color cardSurface(Brightness brightness) {
+    return brightness == Brightness.dark ? darkCardSurface : lightBackground;
+  }
+
+  static Color solidPill(Brightness brightness) {
+    return brightness == Brightness.dark ? darkTextPrimary : lightTextPrimary;
+  }
+
+  static Color onSolidPill(Brightness brightness) {
+    return brightness == Brightness.dark ? darkBackground : lightBackground;
+  }
+
+  static Color actionPillSurface(Brightness brightness) {
+    return brightness == Brightness.dark ? darkElevated : lightBackground;
+  }
+
+  static Color archiveActionInk(Brightness brightness) {
+    return brightness == Brightness.dark
+        ? primaryOrangeDark
+        : archiveActionText;
+  }
+
+  static Color archivedTaskTile(Brightness brightness) {
+    return brightness == Brightness.dark ? darkElevated : lightSecondarySurface;
+  }
+
+  static Color archivedCourseTile(Brightness brightness) {
+    return brightness == Brightness.dark ? courseWarmDark : archivedCourseIcon;
+  }
+
+  static Color bannerSurface(Brightness brightness) {
+    return brightness == Brightness.dark ? darkElevated : lightSecondarySurface;
+  }
+
+  static Color restoreFill(Brightness brightness) {
+    return brightness == Brightness.dark ? courseWarmDark : orangeTint;
+  }
+
+  static Color restoreInk(Brightness brightness) {
+    return brightness == Brightness.dark ? primaryOrangeDark : orangeTintText;
+  }
+
+  static Color successFill(Brightness brightness) {
+    return brightness == Brightness.dark ? courseCoolDark : successSoftTint;
+  }
+
+  static Color successInk(Brightness brightness) {
+    return brightness == Brightness.dark ? successGreen : successText;
+  }
+
+  static Color dangerFill(Brightness brightness) {
+    return brightness == Brightness.dark ? dangerSurfaceDark : dangerSoftTint;
+  }
+
+  static Color dangerInk(Brightness brightness) {
+    return brightness == Brightness.dark ? dangerRed : dangerText;
   }
 }
