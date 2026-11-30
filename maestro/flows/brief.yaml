@@ -6,7 +6,6 @@ appId: com.remindly.app.remindly_app
     visible:
       id: halaman-beranda
     timeout: 60000
-- evalScript: ${output.kemarin = String(new Date(Date.now() - 86400000).getDate())}
 
 - tapOn: Matkul.*
 - extendedWaitUntil:
@@ -52,37 +51,45 @@ appId: com.remindly.app.remindly_app
 - assertVisible: Judul wajib diisi
 - takeScreenshot: 02a-judul-kosong-ditolak
 - hideKeyboard
-- tapOn: Tanggal
-- assertVisible:
-    text: ${output.kemarin}
-    enabled: false
-- takeScreenshot: 02b-deadline-kemarin-tidak-bisa-dipilih
+# Titik dan tanggal 15: alasan di calendar.yaml.
+- tapOn:
+    text: Tanggal
+    point: 70%,50%
+- copyTextFrom: (?s)Pilih Batas Waktu.*
+- evalScript: ${output.awal = maestro.copiedText.split('\n')}
+- tapOn: Bulan sebelumnya
+- tapOn: '15'
+- copyTextFrom: (?s)Pilih Batas Waktu.*
+- evalScript: ${output.lewat = maestro.copiedText.split('\n')}
+- assertTrue: ${output.lewat[2] != output.awal[2]}
+- assertTrue: ${output.lewat[1] == output.awal[1]}
+- takeScreenshot: 02b-deadline-lewat-tidak-bisa-dipilih
 - tapOn: Batal
 - tapOn: Besok
-- tapOn: Judul tugas
+- tapOn: Masukkan judul tugas.*
 - inputText: PR 1
 - hideKeyboard
 - tapOn: Tinggi
-- hideKeyboard
 - tapOn: Simpan Tugas
 - assertVisible: Selesai PR 1
 
 - tapOn: Tambah tugas
 - tapOn: Matematika
-- tapOn: Judul tugas
+- tapOn: Masukkan judul tugas.*
 - inputText: PR 2
 - hideKeyboard
-- tapOn: Besok
-- hideKeyboard
+- tapOn: Hari ini
 - tapOn: Simpan Tugas
 - assertVisible: Selesai PR 2
 
+- tapOn: Semua
 - tapOn: Selesai PR 2
 - assertVisible:
     text: Selesai PR 2
     checked: true
 - tapOn: Beranda.*
 - tapOn: Tugas.*
+- tapOn: Semua
 - assertVisible:
     text: Selesai PR 2
     checked: true
@@ -116,11 +123,14 @@ appId: com.remindly.app.remindly_app
 - tapOn: Matkul.*
 - tapOn:
     id: hapus-matkul-1
-- assertVisible: Hapus Matematika?
+- assertVisible: (?s)Hapus Matematika\?.*
 - tapOn: Hapus
-- assertVisible: Gagal hapus Matematika
-- assertVisible: Masih ada 2 tugas aktif
+- assertVisible: (?s).*Gagal hapus Matematika\nMasih ada 2 tugas aktif.*
 - takeScreenshot: 07a-hapus-bertugas-ditolak
+# Snackbar menutupi tombol tambah, tunggu sampai hilang.
+- extendedWaitUntil:
+    notVisible: (?s).*Gagal hapus Matematika.*
+    timeout: 15000
 - tapOn:
     id: tambah-matkul
 - runFlow:
@@ -136,7 +146,7 @@ appId: com.remindly.app.remindly_app
     timeout: 60000
 - tapOn:
     id: hapus-matkul-2
-- assertVisible: Hapus Fisika?
+- assertVisible: (?s)Hapus Fisika\?.*
 - takeScreenshot: 07b-hapus-kosong-minta-konfirmasi
 - tapOn: Batal
 - assertVisible:
@@ -154,6 +164,7 @@ appId: com.remindly.app.remindly_app
       id: halaman-beranda
     timeout: 60000
 - tapOn: Tugas.*
+- tapOn: Semua
 - assertVisible: PR 1.*
 - assertVisible:
     text: Selesai PR 2

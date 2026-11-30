@@ -1,0 +1,63 @@
+appId: com.remindly.app.remindly_app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: Beranda
+    timeout: 60000
+- tapOn: Matkul.*
+- extendedWaitUntil:
+    visible:
+      id: halaman-matkul
+    timeout: 60000
+- tapOn:
+    id: tambah-matkul
+- assertVisible: Tambah Mata Kuliah
+- runFlow:
+    when:
+      visible: Try out your stylus
+    commands:
+      - tapOn: Cancel
+- inputText: Matematika
+- tapOn: Simpan Mata Kuliah
+- extendedWaitUntil:
+    visible:
+      id: baris-matkul-1
+    timeout: 60000
+- tapOn: Tugas.*
+- tapOn: Tambah tugas
+- assertVisible: Tambah Tugas
+- runFlow:
+    when:
+      visible: Try out your stylus
+    commands:
+      - tapOn: Cancel
+- inputText: PR 1
+- hideKeyboard
+- tapOn: Matematika
+# Node Tanggal selebar baris Deadline, titik tengahnya jatuh di chip Besok.
+- tapOn:
+    text: Tanggal
+    point: 70%,50%
+- assertVisible: (?s)Pilih Batas Waktu.*
+- copyTextFrom: (?s)Pilih Batas Waktu.*
+- evalScript: ${output.awal = maestro.copiedText.split('\n')}
+# Tanggal 15 bulan sebelumnya selalu lewat dan hanya muncul sekali di grid.
+- tapOn: Bulan sebelumnya
+- tapOn: '15'
+- copyTextFrom: (?s)Pilih Batas Waktu.*
+- evalScript: ${output.lewat = maestro.copiedText.split('\n')}
+- assertTrue: ${output.lewat[2] != output.awal[2]}
+- assertTrue: ${output.lewat[1] == output.awal[1]}
+- takeScreenshot: kalender-tanggal-lewat-ditolak
+- tapOn: Bulan berikutnya
+- tapOn: Bulan berikutnya
+- tapOn: '15'
+- assertVisible: (?s)Pilih Batas Waktu\n..., 15 .*
+- takeScreenshot: kalender-tanggal-depan-dipilih
+- tapOn: Pilih Tanggal
+- assertNotVisible: (?s)Pilih Batas Waktu.*
+- tapOn: Simpan Tugas
+- assertVisible: Selesai PR 1
+- assertVisible: (?s)PR 1\n\d+ hari lagi.*
+- takeScreenshot: kalender-tugas-tersimpan

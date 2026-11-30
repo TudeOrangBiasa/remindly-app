@@ -10,4 +10,43 @@ appId: com.remindly.app.remindly_app
 - assertVisible:
     id: angka-terlambat
 - assertVisible: Tugas terdekat
-- assertVisible: Belum ada tugas.*
+- assertVisible: Belum ada tugas. Tekan tombol \+ untuk menambah.
+- takeScreenshot: beranda-kosong
+- tapOn: Matkul.*
+- extendedWaitUntil:
+    visible:
+      id: halaman-matkul
+    timeout: 60000
+- tapOn:
+    id: tambah-matkul
+- assertVisible: Tambah Mata Kuliah
+- runFlow:
+    when:
+      visible: Try out your stylus
+    commands:
+      - tapOn: Cancel
+- inputText: Matematika
+- tapOn: Simpan Mata Kuliah
+- extendedWaitUntil:
+    visible:
+      id: baris-matkul-1
+    timeout: 60000
+- tapOn: Beranda.*
+- tapOn: Tambah tugas
+- assertVisible: Tambah Tugas
+- runFlow:
+    when:
+      visible: Try out your stylus
+    commands:
+      - tapOn: Cancel
+- inputText: PR 1
+- hideKeyboard
+- tapOn: Matematika
+- tapOn: Simpan Tugas
+- extendedWaitUntil:
+    visible:
+      id: beranda-1
+    timeout: 60000
+- assertNotVisible: Belum ada tugas.*
+- assertVisible: (?s)PR 1.*Besok.*
+- takeScreenshot: beranda-badge-besok
