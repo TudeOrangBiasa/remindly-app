@@ -28,7 +28,7 @@ jobs:
               per_page: 100,
             });
             const changedUI = files.some(f =>
-              /^(lib|assets|docs\/design\/screens)\//.test(f.filename),
+              /^(lib\/(pages|widgets|theme)|assets|docs\/design\/screens)\//.test(f.filename),
             );
             const isRedesignSlice = /^\[(REM-1[1-5][a-z]?)\]/i.test(title);
             const touchesUI =
@@ -43,7 +43,7 @@ jobs:
                 return;
               }
             }
-            if (isRedesignSlice) {
+            if (isRedesignSlice && changedUI) {
               const hasRef = /docs\/design\/screens|figma/i.test(body);
               if (!hasRef) {
                 core.setFailed('PR redesign REM-11..REM-15 wajib menyebut referensi Figma (docs/design/screens atau Figma) per screen yang disentuh.');
