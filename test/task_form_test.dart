@@ -36,17 +36,12 @@ void main() {
       );
       await pumpForm(tester, db);
 
-      await tester.tap(find.byKey(const Key('matkul')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Matematika').last);
+      await tester.tap(find.text('Matematika'));
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byKey(const Key('judul')), 'PR 1');
-      await tester.tap(find.byKey(const Key('deadline')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
-
+      await tester.enterText(find.byKey(const Key('deskripsi')), 'Catatan');
+      await tester.ensureVisible(find.byKey(const Key('simpan')));
       await tester.tap(find.byKey(const Key('simpan')));
       await tester.pump();
       await biarDbSelesai(tester);
@@ -58,6 +53,10 @@ void main() {
       );
       expect(daftar, hasLength(1));
       expect(daftar.single.judul, 'PR 1');
+      expect(daftar.single.deskripsi, 'Catatan');
+      expect(daftar.single.prioritas, Prioritas.sedang);
+      final besok = DateTime.now().add(const Duration(days: 1));
+      expect(daftar.single.deadline.day, besok.day);
       expect(find.byKey(const Key('simpan')), findsNothing);
       await tutupDb(tester, db);
     });
@@ -70,12 +69,13 @@ void main() {
       );
       await pumpForm(tester, db);
 
+      await tester.ensureVisible(find.byKey(const Key('simpan')));
       await tester.tap(find.byKey(const Key('simpan')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Judul wajib diisi.'), findsOneWidget);
+      expect(find.text('Judul wajib diisi'), findsOneWidget);
       expect(find.text('Pilih mata kuliah.'), findsOneWidget);
-      expect(find.text('Pilih batas waktu.'), findsOneWidget);
+      expect(find.text('Pilih batas waktu.'), findsNothing);
       final daftar = await bacaDb(
         tester,
         () => TugasRepository(db).daftar(FilterTugas.semua),
@@ -113,6 +113,7 @@ void main() {
       expect(find.text('PR lama'), findsOneWidget);
 
       await tester.enterText(find.byKey(const Key('judul')), 'PR baru');
+      await tester.ensureVisible(find.byKey(const Key('simpan')));
       await tester.tap(find.byKey(const Key('simpan')));
       await tester.pump();
       await biarDbSelesai(tester);
@@ -122,6 +123,87 @@ void main() {
         (await bacaDb(tester, () => tugasRepo.perId(id)))?.judul,
         'PR baru',
       );
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('tanggal lewat ditolak saat simpan', (tester) async {
+      final db = await bukaDb(tester);
+      final matkul = await bacaDb(
+        tester,
+        () => MataKuliahRepository(db).tambah(const MataKuliah(nama: 'Kimia')),
+      );
+      final kini = DateTime.now();
+      final lampau = kini.subtract(const Duration(days: 10));
+      final id = await bacaDb(
+        tester,
+        () => TugasRepository(db).tambah(
+          Tugas(
+            matkulId: matkul,
+            judul: 'PR lama',
+            deadline: kini.subtract(const Duration(days: 1)),
+          ),
+          sekarang: lampau,
+        ),
+      );
+      final awal = await bacaDb(tester, () => TugasRepository(db).perId(id));
+      await pumpForm(tester, db, awal: awal);
+
+      await tester.ensureVisible(find.byKey(const Key('simpan')));
+      await tester.tap(find.byKey(const Key('simpan')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tanggal lewat ditolak.'), findsOneWidget);
+      expect(
+        (await bacaDb(tester, () => TugasRepository(db).perId(id)))?.judul,
+        'PR lama',
+      );
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('kalender menonaktifkan hari lewat', (tester) async {
+      final db = await bukaDb(tester);
+      await bacaDb(
+        tester,
+        () => MataKuliahRepository(db).tambah(const MataKuliah(nama: 'Fisika')),
+      );
+      await pumpForm(tester, db);
+
+      await tester.tap(find.text('Hari ini'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('deadline')));
+      await tester.pumpAndSettle();
+
+      final hariIni = DateTime.now();
+      final kemarin = DateTime(
+        hariIni.year,
+        hariIni.month,
+        hariIni.day,
+      ).subtract(const Duration(days: 1));
+      final kunci = ValueKey<String>(
+        'hari-${kemarin.year}-${kemarin.month}-${kemarin.day}',
+      );
+      if (find.byKey(kunci).evaluate().isEmpty) {
+        await tester.tap(find.byTooltip('Bulan sebelumnya'));
+        await tester.pumpAndSettle();
+      }
+      expect(tester.widget<InkWell>(find.byKey(kunci)).onTap, isNull);
+
+      await tester.tap(find.text('Pilih Tanggal'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fisika'));
+      await tester.enterText(find.byKey(const Key('judul')), 'PR hari ini');
+      await tester.ensureVisible(find.byKey(const Key('simpan')));
+      await tester.tap(find.byKey(const Key('simpan')));
+      await tester.pump();
+      await biarDbSelesai(tester);
+      await tester.pumpAndSettle();
+
+      final daftar = await bacaDb(
+        tester,
+        () => TugasRepository(db).daftar(FilterTugas.semua),
+      );
+      expect(daftar.single.deadline.day, hariIni.day);
+      expect(daftar.single.deadline.isBefore(kemarin), isFalse);
       await tutupDb(tester, db);
     });
   });
