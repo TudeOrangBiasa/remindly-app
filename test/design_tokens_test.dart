@@ -116,6 +116,10 @@ void main() {
     expect(dark.surfaceContainer, AppTokens.darkCardSurface);
     expect(dark.surfaceContainerHigh, AppTokens.darkElevated);
     expect(dark.onSurfaceVariant, AppTokens.darkTextSecondary);
+    expect(dark.error, AppTokens.dangerRed);
+    expect(dark.onError, AppTokens.lightTextPrimary);
+    expect(dark.errorContainer, AppTokens.dangerRed);
+    expect(dark.onErrorContainer, AppTokens.lightTextPrimary);
     expect(dark.outline, AppTokens.darkBorder);
     expect(dark.primaryContainer, AppTokens.courseWarmDark);
     expect(dark.tertiaryContainer, AppTokens.courseCoolDark);

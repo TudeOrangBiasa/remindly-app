@@ -130,6 +130,10 @@ void main() {
       contrast(AppTokens.lightTextSecondary, AppTokens.lightSecondarySurface),
       greaterThanOrEqualTo(3),
     );
+    expect(
+      contrast(AppTokens.lightTextPrimary, AppTokens.dangerRed),
+      greaterThanOrEqualTo(4.5),
+    );
   });
 
   test('pasangan spec di bawah AA tidak diubah diam-diam', () {

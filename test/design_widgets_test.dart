@@ -249,6 +249,23 @@ void main() {
     expect(kembali, 1);
   });
 
+  testWidgets('back gelap tetap chevron gelap di kaca terang', (tester) async {
+    await pompa(tester, BackBtn(onPressed: () {}), mode: ThemeMode.dark);
+    final ikon = tester.widget<StrokeIcon>(find.byType(StrokeIcon));
+    expect(ikon.color, AppTokens.lightTextPrimary);
+    final kaca = tester.widget<Container>(
+      find
+          .descendant(
+            of: find.byKey(BackBtn.backKey),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    final fill = (kaca.decoration! as BoxDecoration).color!;
+    expect(fill.a, closeTo(AppTokens.glassFillOpacity, 0.001));
+    expect(fill.r, closeTo(AppTokens.glassFill.r, 0.001));
+  });
+
   testWidgets('toggle gelap menukar bulan jadi matahari', (tester) async {
     final controller = ThemeModeController();
     await tester.pumpWidget(
