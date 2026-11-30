@@ -415,7 +415,7 @@ class _ArchiveHistoryPageState extends State<ArchiveHistoryPage> {
       selected: selected,
       showCheckmark: false,
       onSelected: (_) => onTap(),
-      backgroundColor: AppTokens.actionPillSurface(brightness),
+      backgroundColor: AppTokens.bannerSurface(brightness),
       selectedColor: AppTokens.restoreFill(brightness),
       side: BorderSide.none,
       shape: const StadiumBorder(),

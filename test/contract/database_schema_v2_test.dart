@@ -226,6 +226,22 @@ void main() {
       await db.close();
     });
 
+    test('hapus batch matkul catat judul', () async {
+      final db = await openV2();
+      final matkul = MataKuliahRepository(db);
+      final id = await tambahMatkul(db, 'Sejarah');
+
+      await matkul.hapusBatch([id]);
+
+      expect(await matkul.perId(id), isNull);
+      final riwayat = await RiwayatRepository(db).daftar();
+      expect(
+        riwayat.where((r) => r['aksi'] == 'Dihapus').map((r) => r['judul']),
+        contains('Sejarah'),
+      );
+      await db.close();
+    });
+
     test('hapus matkul bertugas arsip saja diizinkan', () async {
       final db = await openV2();
       final matkul = MataKuliahRepository(db);

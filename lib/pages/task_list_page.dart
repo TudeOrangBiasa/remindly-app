@@ -220,14 +220,17 @@ class _TaskListPageState extends State<TaskListPage> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: _selecting ? _judulPilih(context) : const Text('Tugas'),
+        centerTitle: _selecting ? false : null,
+        titleSpacing: _selecting ? AppTokens.spaceM : null,
+        title: _selecting
+            ? MultiSelectHeader(
+                count: _selected.length,
+                onSelectAll: _pilihSemua,
+                onCancel: _batalPilih,
+              )
+            : const Text('Tugas'),
         actions: _selecting
-            ? [
-                MultiSelectHeaderActions(
-                  onSelectAll: _pilihSemua,
-                  onCancel: _batalPilih,
-                ),
-              ]
+            ? null
             : [
                 HeaderActionGroup(
                   onOptions: _mulaiPilih,
@@ -256,17 +259,6 @@ class _TaskListPageState extends State<TaskListPage> {
               onDelete: _hapusTerpilih,
             )
           : null,
-    );
-  }
-
-  Widget _judulPilih(BuildContext context) {
-    return Text(
-      '${_selected.length} Dipilih',
-      style: TextStyle(
-        fontSize: AppTokens.multiHeaderFontSize,
-        fontWeight: FontWeight.w700,
-        color: AppTokens.textPrimary(Theme.of(context).brightness),
-      ),
     );
   }
 
@@ -336,7 +328,7 @@ class _TaskListPageState extends State<TaskListPage> {
       child: Material(
         color: terpilih
             ? AppTokens.selectionFill(brightness)
-            : Theme.of(context).scaffoldBackgroundColor,
+            : AppTokens.bannerSurface(brightness),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTokens.archiveCardRadius),
           side: BorderSide(

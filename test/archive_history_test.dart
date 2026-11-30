@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
+import 'package:remindly_app/database/riwayat_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/pages/archive_history_page.dart';
+import 'package:remindly_app/theme/tokens.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'test_helpers.dart';
@@ -82,6 +84,19 @@ void main() {
     expect(find.text('Mata Kuliah (1)'), findsOneWidget);
     expect(find.text('Resume Bab 4'), findsOneWidget);
     expect(find.text('Jarkom'), findsOneWidget);
+    expect(
+      tester
+          .widget<ChoiceChip>(find.byKey(const Key('arsip-filter-tugas')))
+          .backgroundColor,
+      AppTokens.bannerSurface(Brightness.light),
+    );
+
+    await tester.tap(find.byKey(const Key('arsip-filter-tugas')));
+    await tester.pump();
+    expect(find.text('Jarkom'), findsNothing);
+    expect(find.text('Resume Bab 4'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('arsip-filter-semua')));
+    await tester.pump();
 
     await tester.tap(find.byKey(Key('pulihkan-tugas-$tugasArsip')));
     await pompaSampai(tester, find.text('Arsip (1)'));
@@ -93,6 +108,14 @@ void main() {
       () => TugasRepository(db).daftar(FilterTugas.semua),
     );
     expect(aktif.map((t) => t.judul), contains('Resume Bab 4'));
+
+    await tester.tap(find.byKey(Key('pulihkan-matkul-$matkul')));
+    await pompaSampai(tester, find.text('Arsip (0)'));
+    final aktifMatkul = await bacaDb(
+      tester,
+      () => MataKuliahRepository(db).semua(),
+    );
+    expect(aktifMatkul.map((m) => m.nama), contains('Jarkom'));
     await tutupDb(tester, db);
   });
 
@@ -124,6 +147,14 @@ void main() {
     );
     await bacaDb(tester, () => TugasRepository(db).toggleSelesai(selesai));
     await bacaDb(tester, () => TugasRepository(db).hapus(hapus));
+    await bacaDb(
+      tester,
+      () => RiwayatRepository(db).catat(
+        aksi: 'Selesai',
+        judul: 'Tugas Kadaluwarsa',
+        waktu: DateTime.now().subtract(const Duration(days: 40)),
+      ),
+    );
 
     await tester.pumpWidget(MaterialApp(home: ArchiveHistoryPage(db: db)));
     await pompaSampai(tester, find.text('Riwayat (2)'));
@@ -135,6 +166,7 @@ void main() {
     expect(find.text('Dihapus (1)'), findsOneWidget);
     expect(find.text('PR 2 Kalkulus'), findsOneWidget);
     expect(find.text('Tugas Dibuang'), findsOneWidget);
+    expect(find.text('Tugas Kadaluwarsa'), findsNothing);
     expect(find.textContaining('Selesai hari ini'), findsOneWidget);
     expect(find.textContaining('Dihapus hari ini'), findsOneWidget);
 

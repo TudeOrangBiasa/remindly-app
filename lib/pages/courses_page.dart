@@ -250,14 +250,17 @@ class _CoursesPageState extends State<CoursesPage> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: _selecting ? _judulPilih(context) : const Text('Mata Kuliah'),
+        centerTitle: _selecting ? false : null,
+        titleSpacing: _selecting ? AppTokens.spaceM : null,
+        title: _selecting
+            ? MultiSelectHeader(
+                count: _selected.length,
+                onSelectAll: _pilihSemua,
+                onCancel: _batalPilih,
+              )
+            : const Text('Mata Kuliah'),
         actions: _selecting
-            ? [
-                MultiSelectHeaderActions(
-                  onSelectAll: _pilihSemua,
-                  onCancel: _batalPilih,
-                ),
-              ]
+            ? null
             : [
                 HeaderActionGroup(
                   onOptions: _mulaiPilih,
@@ -286,17 +289,6 @@ class _CoursesPageState extends State<CoursesPage> {
               onDelete: _hapusTerpilih,
             )
           : null,
-    );
-  }
-
-  Widget _judulPilih(BuildContext context) {
-    return Text(
-      '${_selected.length} Dipilih',
-      style: TextStyle(
-        fontSize: AppTokens.multiHeaderFontSize,
-        fontWeight: FontWeight.w700,
-        color: AppTokens.textPrimary(Theme.of(context).brightness),
-      ),
     );
   }
 

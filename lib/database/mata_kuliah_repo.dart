@@ -105,6 +105,11 @@ class MataKuliahRepository {
       final aktif = await _jumlahTugasAktif(id);
       if (aktif > 0) throw MatkulHasTugasException(aktif);
     }
+    final judul = <int, String>{};
+    for (final id in ids) {
+      final matkul = await perId(id);
+      if (matkul != null) judul[id] = matkul.nama;
+    }
     final batch = db.batch();
     for (final id in ids) {
       batch
@@ -121,12 +126,9 @@ class MataKuliahRepository {
     }
     await batch.commit();
     for (final id in ids) {
-      final matkul = await perId(id);
-      await _riwayat.catat(
-        aksi: 'Dihapus',
-        judul: matkul?.nama ?? '',
-        matkulId: id,
-      );
+      final nama = judul[id];
+      if (nama == null) continue;
+      await _riwayat.catat(aksi: 'Dihapus', judul: nama, matkulId: id);
     }
   }
 

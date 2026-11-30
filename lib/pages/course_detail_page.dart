@@ -155,16 +155,17 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !_selecting,
+        centerTitle: _selecting ? false : null,
+        titleSpacing: _selecting ? AppTokens.spaceM : null,
         title: _selecting
-            ? _judulPilih(context)
+            ? MultiSelectHeader(
+                count: _selected.length,
+                onSelectAll: _pilihSemua,
+                onCancel: _batalPilih,
+              )
             : const Text('Detail Mata Kuliah'),
         actions: _selecting
-            ? [
-                MultiSelectHeaderActions(
-                  onSelectAll: _pilihSemua,
-                  onCancel: _batalPilih,
-                ),
-              ]
+            ? null
             : [
                 HeaderActionGroup(
                   onOptions: _mulaiPilih,
@@ -181,17 +182,6 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               onDelete: _hapusTerpilih,
             )
           : null,
-    );
-  }
-
-  Widget _judulPilih(BuildContext context) {
-    return Text(
-      '${_selected.length} Dipilih',
-      style: TextStyle(
-        fontSize: AppTokens.multiHeaderFontSize,
-        fontWeight: FontWeight.w700,
-        color: AppTokens.textPrimary(Theme.of(context).brightness),
-      ),
     );
   }
 
@@ -255,7 +245,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       child: Material(
         color: terpilih
             ? AppTokens.selectionFill(brightness)
-            : Theme.of(context).scaffoldBackgroundColor,
+            : AppTokens.bannerSurface(brightness),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTokens.archiveCardRadius),
           side: BorderSide(

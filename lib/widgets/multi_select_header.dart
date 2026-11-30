@@ -3,6 +3,54 @@ import 'package:flutter/material.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/liquid_glass.dart';
 
+class MultiSelectHeader extends StatelessWidget {
+  const new({
+    required this.count,
+    required this.onSelectAll,
+    required this.onCancel,
+    super.key,
+  });
+
+  final int count;
+  final VoidCallback onSelectAll;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    return SizedBox(
+      width: double.infinity,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '$count Dipilih',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: AppTokens.textPrimary(brightness),
+                fontSize: AppTokens.multiHeaderFontSize,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppTokens.headerGap),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: MultiSelectHeaderActions(
+                onSelectAll: onSelectAll,
+                onCancel: onCancel,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class MultiSelectHeaderActions extends StatelessWidget {
   const new({required this.onSelectAll, required this.onCancel, super.key});
 
@@ -32,7 +80,7 @@ class MultiSelectHeaderActions extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppTokens.radiusPill),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.spaceM,
+                    horizontal: AppTokens.spaceS,
                   ),
                   child: Center(
                     child: Text(
@@ -64,7 +112,7 @@ class MultiSelectHeaderActions extends StatelessWidget {
                 height: AppTokens.headerControlSize,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.spaceM,
+                    horizontal: AppTokens.spaceS,
                   ),
                   child: Center(
                     child: Text(

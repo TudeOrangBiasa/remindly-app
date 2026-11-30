@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/liquid_glass.dart';
+import 'package:remindly_app/widgets/shell_chrome.dart';
 import 'package:remindly_app/widgets/stroke_icon.dart';
 
-class MultiSelectActionBar extends StatelessWidget {
+class MultiSelectActionBar extends StatefulWidget {
   const new({
     required this.selectedCount,
     required this.onArchive,
@@ -21,6 +22,36 @@ class MultiSelectActionBar extends StatelessWidget {
   static const deleteKey = Key('multi-select-delete');
 
   @override
+  State<MultiSelectActionBar> createState() => _MultiSelectActionBarState();
+}
+
+class _MultiSelectActionBarState extends State<MultiSelectActionBar> {
+  ShellChrome? _chrome;
+  var _navDisembunyikan = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final chrome = ShellChrome.maybeOf(context);
+    _chrome = chrome;
+    if (chrome == null || _navDisembunyikan) return;
+    _navDisembunyikan = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      chrome.setNavigationHidden(true);
+    });
+  }
+
+  @override
+  void dispose() {
+    final atur = _chrome?.setNavigationHidden;
+    if (atur != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => atur(false));
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
     return SafeArea(
@@ -32,44 +63,50 @@ class MultiSelectActionBar extends StatelessWidget {
           AppTokens.spaceM,
           AppTokens.spaceM,
         ),
-        child: Center(
-          child: SizedBox(
-            width: AppTokens.multiBarWidth,
-            height: AppTokens.multiBarHeight,
-            child: LiquidGlass(
-              key: barKey,
-              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppTokens.multiBarPaddingH,
-                  vertical: AppTokens.multiBarPaddingV,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _BarButton(
-                        buttonKey: archiveKey,
-                        label: 'Arsipkan',
-                        semanticsLabel: 'Arsipkan',
-                        icon: RemindlyGlyph.archive,
-                        background: AppTokens.actionPillSurface(brightness),
-                        foreground: AppTokens.archiveActionInk(brightness),
-                        onTap: onArchive,
+        child: Align(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppTokens.multiBarWidth,
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              height: AppTokens.multiBarHeight,
+              child: LiquidGlass(
+                key: MultiSelectActionBar.barKey,
+                borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.multiBarPaddingH,
+                    vertical: AppTokens.multiBarPaddingV,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _BarButton(
+                          buttonKey: MultiSelectActionBar.archiveKey,
+                          label: 'Arsipkan',
+                          semanticsLabel: 'Arsipkan',
+                          icon: RemindlyGlyph.archive,
+                          background: AppTokens.actionPillSurface(brightness),
+                          foreground: AppTokens.archiveActionInk(brightness),
+                          onTap: widget.onArchive,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppTokens.multiBarGap),
-                    Expanded(
-                      child: _BarButton(
-                        buttonKey: deleteKey,
-                        label: 'Hapus ($selectedCount)',
-                        semanticsLabel: 'Hapus ($selectedCount)',
-                        icon: RemindlyGlyph.trash,
-                        background: AppTokens.dangerRed,
-                        foreground: AppTokens.onPrimary,
-                        onTap: onDelete,
+                      const SizedBox(width: AppTokens.multiBarGap),
+                      Expanded(
+                        child: _BarButton(
+                          buttonKey: MultiSelectActionBar.deleteKey,
+                          label: 'Hapus (${widget.selectedCount})',
+                          semanticsLabel: 'Hapus (${widget.selectedCount})',
+                          icon: RemindlyGlyph.trash,
+                          background: AppTokens.dangerRed,
+                          foreground: AppTokens.onPrimary,
+                          onTap: widget.onDelete,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
