@@ -50,10 +50,11 @@ DateTime _hariSaja(DateTime tanggal) {
 enum _PilihCepat { hariIni, besok }
 
 class TaskFormPage extends StatefulWidget {
-  const new({required this.db, super.key, this.awal});
+  const new({required this.db, super.key, this.awal, this.matkulId});
 
   final Database db;
   final Tugas? awal;
+  final int? matkulId;
 
   @override
   State<TaskFormPage> createState() => _TaskFormPageState();
@@ -74,6 +75,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
   bool _pernahCoba = false;
 
   bool get _ubah => widget.awal != null;
+  bool get _matkulTerkunci => !_ubah && widget.matkulId != null;
 
   @override
   void initState() {
@@ -89,6 +91,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
       _prioritas = awal.prioritas;
     } else {
       _tanggal = besok;
+      _matkulId = widget.matkulId;
     }
   }
 
@@ -291,18 +294,21 @@ class _TaskFormPageState extends State<TaskFormPage> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final m in matkul) ...[
-                  ChoicePill(
-                    key: Key('matkul-${m.id}'),
-                    label: m.nama,
-                    selected: _matkulId == m.id,
-                    onTap: () => setState(() {
-                      _matkulId = m.id;
-                      _salahMatkul = false;
-                    }),
-                  ),
-                  const SizedBox(width: AppTokens.spaceS),
-                ],
+                for (final m in matkul)
+                  if (!_matkulTerkunci || m.id == _matkulId) ...[
+                    ChoicePill(
+                      key: Key('matkul-${m.id}'),
+                      label: m.nama,
+                      selected: _matkulId == m.id,
+                      onTap: _matkulTerkunci
+                          ? () {}
+                          : () => setState(() {
+                              _matkulId = m.id;
+                              _salahMatkul = false;
+                            }),
+                    ),
+                    const SizedBox(width: AppTokens.spaceS),
+                  ],
               ],
             ),
           ),
