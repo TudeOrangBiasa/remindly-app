@@ -44,6 +44,7 @@ abstract final class AppTokens {
   static const Color dangerRed = Color(0xFFFF3B30);
   static const Color dangerSoftTint = Color(0xFFFFECEB);
   static const Color dangerText = Color(0xFFD92B26);
+  static const Color darkOnDanger = Color(0xFF1C1C1E);
 
   static const Color successGreen = Color(0xFF34C759);
   static const Color successSoftTint = Color(0xFFE8F9EE);
