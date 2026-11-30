@@ -7,17 +7,20 @@ flow `maestro/flows/tasks.yaml`.
 ## Form tambah dan ubah
 
 1. `Form` plus `TextFormField` validator untuk judul. Judul trim non kosong.
-2. Pilih mata kuliah dari dropdown. Pilih deadline via `showDatePicker`.
-   Deadline hari lewat ditolak, hari ini boleh.
-3. Prioritas pilihan Rendah, Sedang, Tinggi. Default Sedang.
-4. Selesai via Checkbox di daftar, bukan di form.
+2. Pilih mata kuliah dari dropdown. Pilih deadline via `showDatePicker`
+   plus chip cepat Hari ini dan Besok. Deadline hari lewat ditolak
+   dengan pesan Tanggal lewat ditolak, hari ini boleh.
+3. Bidang Deskripsi opsional, tanpa validator wajib.
+4. Prioritas pilihan Rendah, Sedang, Tinggi. Default Sedang.
+5. Selesai via Checkbox di daftar, bukan di form.
 
 ## Daftar
 
 1. Urut deadline menaik. Seri deadline urut id menaik.
-2. Filter 4 mode: Semua, Belum Selesai, Selesai, Terlambat. Terlambat
+2. Filter 4 mode: Semua, Aktif, Selesai, Terlambat. Terlambat
    berarti deadline lewat dan belum selesai, ikut `isTerlambat`.
-3. H-1 belum selesai pakai `StatusBadge.hampir` oranye. Lewat belum
+   Tab default Aktif.
+3. Besok belum selesai pakai `StatusBadge.hampir` oranye. Lewat belum
    selesai pakai `StatusBadge.terlambat` merah. Selalu ada label teks.
 4. Hapus selalu dialog konfirmasi.
 
@@ -25,4 +28,4 @@ flow `maestro/flows/tasks.yaml`.
 
 1. `flutter analyze` nol issue, `flutter test` hijau termasuk property test.
 2. Flow Maestro tambah valid, tolak judul kosong, tolak deadline lewat,
-   filter 4 mode, badge oranye dan merah tampil.
+   filter Semua Aktif Selesai Terlambat, badge Besok dan Terlambat tampil.

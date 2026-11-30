@@ -18,7 +18,7 @@ Acuan SRS 2.6 dan skill lokal `material-design-3-expressive`.
 
 1. Pill button untuk aksi utama tambah dan simpan.
 2. Floating label textfield untuk semua form.
-3. Badge oranye H-1 dan merah terlambat, jangan hanya warna, sertakan label teks.
+3. Badge oranye Besok dan merah terlambat, jangan hanya warna, sertakan label teks.
 4. Mode gelap wajib bisa toggle dan tidak merusak kontras badge.
 
 ## Bukti selesai

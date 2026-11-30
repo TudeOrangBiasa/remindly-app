@@ -37,7 +37,7 @@ appId: com.remindly.app.remindly_app
 - tapOn: OK
 - tapOn: Simpan
 - assertVisible: Selesai PR 1
-- tapOn: Belum Selesai
+- tapOn: Aktif
 - assertVisible: PR 1.*
 - tapOn: Terlambat
 - assertVisible: Tidak ada tugas untuk filter ini.
@@ -45,7 +45,7 @@ appId: com.remindly.app.remindly_app
 - tapOn: Selesai PR 1
 - tapOn: Selesai
 - assertVisible: PR 1.*
-- tapOn: Belum Selesai
+- tapOn: Aktif
 - assertVisible: Tidak ada tugas untuk filter ini.
 - tapOn: Semua
 - assertVisible: PR 1.*
@@ -60,8 +60,8 @@ appId: com.remindly.app.remindly_app
 - tapOn: OK
 - tapOn: Simpan
 - assertVisible: PR 2.*
-- assertVisible: .*H-1
-- takeScreenshot: badge-h1
+- assertVisible: .*Besok
+- takeScreenshot: badge-besok
 - tapOn: Hapus PR 2
 - assertVisible: Hapus PR 2?
 - tapOn: Batal
