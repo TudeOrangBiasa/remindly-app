@@ -540,32 +540,42 @@ class _FormMatkulState extends State<_FormMatkul> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             LabelBidang('Nama mata kuliah', salah: salahNama),
-            KeyedSubtree(
-              key: const Key('nama-matkul'),
-              child: TextFormField(
-                key: _namaKey,
-                controller: _nama,
-                autofocus: true,
-                textCapitalization: TextCapitalization.words,
-                autovalidateMode: mode,
-                decoration: hiasanBidang(
-                  brightness: brightness,
-                  petunjuk: 'Nama mata kuliah',
-                  salah: salahNama,
+            Semantics(
+              identifier: 'nama-matkul',
+              container: true,
+              explicitChildNodes: true,
+              child: KeyedSubtree(
+                key: const Key('nama-matkul'),
+                child: TextFormField(
+                  key: _namaKey,
+                  controller: _nama,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.words,
+                  autovalidateMode: mode,
+                  decoration: hiasanBidang(
+                    brightness: brightness,
+                    petunjuk: 'Nama mata kuliah',
+                    salah: salahNama,
+                  ),
+                  validator: _cekNama,
+                  onChanged: (_) => setState(() {}),
                 ),
-                validator: _cekNama,
-                onChanged: (_) => setState(() {}),
               ),
             ),
             const SizedBox(height: AppTokens.spaceM),
             const LabelBidang('Dosen pengampu (opsional)'),
-            TextFormField(
-              key: const Key('dosen-matkul'),
-              controller: _dosen,
-              decoration: hiasanBidang(
-                brightness: brightness,
-                petunjuk: 'Nama dosen',
-                salah: false,
+            Semantics(
+              identifier: 'dosen-matkul',
+              container: true,
+              explicitChildNodes: true,
+              child: TextFormField(
+                key: const Key('dosen-matkul'),
+                controller: _dosen,
+                decoration: hiasanBidang(
+                  brightness: brightness,
+                  petunjuk: 'Nama dosen',
+                  salah: false,
+                ),
               ),
             ),
             const SizedBox(height: AppTokens.spaceM),
@@ -605,11 +615,16 @@ class _FormMatkulState extends State<_FormMatkul> {
   }
 
   Widget _aksi() {
-    final simpan = FilledButton(
-      key: const Key('simpan-matkul'),
-      onPressed: _menyimpan ? null : _simpan,
-      style: gayaUtama(),
-      child: Text(_ubah ? 'Simpan Perubahan' : 'Simpan Mata Kuliah'),
+    final simpan = Semantics(
+      identifier: 'simpan-matkul',
+      container: true,
+      explicitChildNodes: true,
+      child: FilledButton(
+        key: const Key('simpan-matkul'),
+        onPressed: _menyimpan ? null : _simpan,
+        style: gayaUtama(),
+        child: Text(_ubah ? 'Simpan Perubahan' : 'Simpan Mata Kuliah'),
+      ),
     );
     if (!_ubah) return simpan;
     return Row(
