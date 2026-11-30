@@ -59,6 +59,11 @@ jobs:
       - name: Contract tests hijau
         if: hashFiles('pubspec.yaml') != ''
         run: flutter test
+      - name: Gate paritas desain Figma
+        if: hashFiles('pubspec.yaml') != ''
+        run: |
+          chmod +x scripts/verify_design_parity.sh
+          ./scripts/verify_design_parity.sh
       - name: Gate tanpa komentar di baris baru
         if: github.event_name == 'pull_request'
         run: |
