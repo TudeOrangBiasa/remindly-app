@@ -204,9 +204,13 @@ class _CoursesPageState extends State<CoursesPage> {
           },
         ),
       ),
-      floatingActionButton: Tooltip(
-        message: 'Tambah mata kuliah',
-        child: SquircleFAB(onPressed: () => unawaited(_tambahBaru())),
+      floatingActionButton: Semantics(
+        identifier: 'tambah-matkul',
+        button: true,
+        child: Tooltip(
+          message: 'Tambah mata kuliah',
+          child: SquircleFAB(onPressed: () => unawaited(_tambahBaru())),
+        ),
       ),
     );
   }

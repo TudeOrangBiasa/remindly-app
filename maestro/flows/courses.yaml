@@ -14,45 +14,51 @@ appId: com.remindly.app.remindly_app
 - assertVisible: Belum ada mata kuliah.*
 - tapOn:
     id: tambah-matkul
-- assertVisible: Mata kuliah baru
-- tapOn: Nama
+- assertVisible: Tambah Mata Kuliah
+- tapOn:
+    id: nama-matkul
 - runFlow:
     when:
       visible: Try out your stylus
     commands:
       - tapOn: Cancel
 - inputText: Fisika
-- tapOn: Dosen
+- tapOn:
+    id: dosen-matkul
 - inputText: Bu Ani
-- tapOn: Hari
-- inputText: Senin
-- tapOn: Simpan
+- tapOn: Senin
+- tapOn:
+    id: simpan-matkul
 - assertVisible:
     id: baris-matkul-1
 - tapOn:
     id: tambah-matkul
-- assertVisible: Mata kuliah baru
-- tapOn: Nama
+- assertVisible: Tambah Mata Kuliah
+- tapOn:
+    id: nama-matkul
 - runFlow:
     when:
       visible: Try out your stylus
     commands:
       - tapOn: Cancel
 - inputText: fisika
-- tapOn: Simpan
-- assertVisible: Nama sudah ada
-- tapOn: Batal
+- tapOn:
+    id: simpan-matkul
+- assertVisible: .*sudah ada
+- tapOn: Tutup
 - tapOn:
     id: baris-matkul-1
-- assertVisible: Ubah mata kuliah
-- tapOn: Nama
+- assertVisible: Ubah Mata Kuliah
+- tapOn:
+    id: nama-matkul
 - runFlow:
     when:
       visible: Try out your stylus
     commands:
       - tapOn: Cancel
 - inputText: ' Dasar'
-- tapOn: Simpan
+- tapOn:
+    id: simpan-matkul
 - assertVisible:
     id: baris-matkul-1
 - tapOn:
