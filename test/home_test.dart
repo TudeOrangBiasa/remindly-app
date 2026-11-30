@@ -149,4 +149,38 @@ void main() {
       await tutupDb(tester, db);
     });
   });
+  group('Beranda REM-12 pill nol', () {
+    testWidgets('pill Belum dan Terlambat tampil saat kosong', (tester) async {
+      final db = await bukaDb(tester);
+      await pumpBeranda(tester, db);
+
+      expect(angka(tester, 'angka-belum'), '0');
+      expect(angka(tester, 'angka-terlambat'), '0');
+      expect(find.text(' Belum'), findsOneWidget);
+      expect(find.text(' Terlambat'), findsOneWidget);
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('pill tampil dengan hitungan saat ada tugas', (tester) async {
+      final db = await bukaDb(tester);
+      final matkul = await bacaDb(
+        tester,
+        () => MataKuliahRepository(db).tambah(const MataKuliah(nama: 'M')),
+      );
+      await tanamTugas(
+        tester,
+        db,
+        matkul,
+        'Lewat',
+        DateTime.now().subtract(const Duration(days: 1)),
+      );
+      await pumpBeranda(tester, db);
+
+      expect(angka(tester, 'angka-belum'), '1');
+      expect(angka(tester, 'angka-terlambat'), '1');
+      expect(find.text(' Belum'), findsOneWidget);
+      expect(find.text(' Terlambat'), findsOneWidget);
+      await tutupDb(tester, db);
+    });
+  });
 }

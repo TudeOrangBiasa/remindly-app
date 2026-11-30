@@ -1,26 +1,71 @@
 import 'package:flutter/material.dart';
 
 import 'package:remindly_app/database/app_database.dart';
+import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
+import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/pages/course_detail_page.dart';
+import 'package:remindly_app/pages/courses_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
-import 'package:remindly_app/theme/theme_mode_scope.dart';
+import 'package:remindly_app/pages/task_list_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
-import 'package:remindly_app/widgets/empty_state.dart';
+import 'package:remindly_app/widgets/hero_progress_card.dart';
+import 'package:remindly_app/widgets/squircle_fab.dart';
+import 'package:remindly_app/widgets/stacked_course_card.dart';
 import 'package:remindly_app/widgets/status_badge.dart';
+import 'package:remindly_app/widgets/theme_toggle.dart';
 import 'package:sqflite/sqflite.dart';
+
+const _namaHari = <String>[
+  'Senin',
+  'Selasa',
+  'Rabu',
+  'Kamis',
+  'Jumat',
+  'Sabtu',
+  'Minggu',
+];
+
+const _namaBulan = <String>[
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+
+class _MatkulHitung {
+  const new({required this.matkul, required this.total, required this.selesai});
+
+  final MataKuliah matkul;
+  final int total;
+  final int selesai;
+}
 
 class _Ringkas {
   const new({
     required this.belum,
     required this.terlambat,
     required this.terdekat,
+    required this.selesai,
+    required this.total,
+    required this.matkul,
   });
 
   final int belum;
   final int terlambat;
   final List<Tugas> terdekat;
+  final int selesai;
+  final int total;
+  final List<_MatkulHitung> matkul;
 }
 
 class HomePage extends StatefulWidget {
@@ -48,10 +93,29 @@ class _HomePageState extends State<HomePage> {
     for (final t in semua) {
       if (t.isTerlambat(sekarang)) terlambat++;
     }
+    final terbuka = semua.where((t) => !t.selesai).take(3).toList();
+    final daftarMatkul = await MataKuliahRepository(db).semua();
+    final hitung = <int, _MatkulHitung>{};
+    for (final m in daftarMatkul) {
+      final id = m.id;
+      if (id == null) continue;
+      final milik = semua.where((t) => t.matkulId == id).toList();
+      hitung[id] = _MatkulHitung(
+        matkul: m,
+        total: milik.length,
+        selesai: milik.where((t) => t.selesai).length,
+      );
+    }
     return _Ringkas(
       belum: semua.where((t) => !t.selesai).length,
       terlambat: terlambat,
-      terdekat: semua.where((t) => !t.selesai).take(3).toList(),
+      terdekat: terbuka,
+      selesai: semua.where((t) => t.selesai).length,
+      total: semua.length,
+      matkul: [
+        for (final m in daftarMatkul)
+          if (m.id != null) hitung[m.id]!,
+      ],
     );
   }
 
@@ -64,123 +128,353 @@ class _HomePageState extends State<HomePage> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _bukaDetail(int id) async {
+    final db = await _db;
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CourseDetailPage(courseId: id, db: db),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _bukaMatkul() async {
+    final db = await _db;
+    if (!mounted) return;
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => CoursesPage(db: db)));
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _lihatSemua() async {
+    final db = await _db;
+    if (!mounted) return;
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => TaskListPage(db: db)));
+    if (mounted) setState(() {});
+  }
+
   String _tampil(DateTime d) => '${d.day}/${d.month}/${d.year}';
+
+  String _kepalaTanggal(DateTime d) {
+    return '${_namaHari[d.weekday - 1]}, ${d.day} ${_namaBulan[d.month - 1]}'
+        ' ${d.year}';
+  }
 
   @override
   Widget build(BuildContext context) {
     final sekarang = DateTime.now();
+    final brightness = Theme.of(context).brightness;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Beranda'),
-        actions: const [ThemeModeButton()],
-      ),
-      body: FutureBuilder<_Ringkas>(
-        future: _muat(sekarang),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final data = snapshot.data!;
-          return ListView(
-            padding: const EdgeInsets.all(AppTokens.spaceM),
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _Angka(
-                      kunci: 'angka-belum',
-                      label: 'Belum selesai',
-                      nilai: data.belum,
-                    ),
+      backgroundColor: AppTokens.background(brightness),
+      body: SafeArea(
+        child: FutureBuilder<_Ringkas>(
+          future: _muat(sekarang),
+          builder: (context, snapshot) {
+            final data = snapshot.data;
+            return ListView(
+              padding: const EdgeInsets.all(AppTokens.spaceM),
+              children: [
+                _Kepala(
+                  tanggal: _kepalaTanggal(sekarang),
+                  aktif: data?.belum ?? 0,
+                ),
+                if (data == null)
+                  const Padding(
+                    padding: EdgeInsets.all(AppTokens.spaceL),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else ...[
+                  const SizedBox(height: AppTokens.spaceM),
+                  HeroProgressCard(
+                    belum: data.belum,
+                    terlambat: data.terlambat,
+                    selesai: data.selesai,
+                    total: data.total,
                   ),
-                  const SizedBox(width: AppTokens.spaceM),
-                  Expanded(
-                    child: _Angka(
-                      kunci: 'angka-terlambat',
-                      label: 'Terlambat',
-                      nilai: data.terlambat,
-                    ),
+                  const SizedBox(height: AppTokens.spaceL),
+                  _JudulSeksi(
+                    judul: 'Mata Kuliah',
+                    aksi: '+ Baru',
+                    onAksi: _bukaMatkul,
                   ),
+                  const SizedBox(height: AppTokens.spaceS),
+                  _KorselMatkul(
+                    matkul: data.matkul,
+                    onBuka: _bukaDetail,
+                    onTambah: _bukaMatkul,
+                  ),
+                  const SizedBox(height: AppTokens.spaceL),
+                  _JudulSeksi(
+                    judul: 'Tugas Terdekat',
+                    aksi: 'Lihat semua ›',
+                    onAksi: _lihatSemua,
+                  ),
+                  const SizedBox(height: AppTokens.spaceS),
+                  if (data.terdekat.isEmpty)
+                    _KotakKosong(onTambah: _bukaForm)
+                  else
+                    for (final t in data.terdekat)
+                      Semantics(
+                        identifier: 'beranda-${t.id}',
+                        container: true,
+                        explicitChildNodes: true,
+                        child: ListTile(
+                          key: Key('beranda-${t.id}'),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(t.judul),
+                          subtitle: Text(_tampil(t.deadline)),
+                          trailing: t.isTerlambat(sekarang)
+                              ? const StatusBadge.terlambat()
+                              : t.isHampir(sekarang)
+                              ? const StatusBadge.hampir()
+                              : null,
+                          onTap: () => _bukaDetail(t.matkulId),
+                        ),
+                      ),
                 ],
-              ),
-              const SizedBox(height: AppTokens.spaceL),
-              Text(
-                'Tugas terdekat',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: AppTokens.spaceS),
-              if (data.terdekat.isEmpty)
-                EmptyState(
-                  message: 'Belum ada tugas. Tekan tombol + untuk menambah.',
-                  onAdd: _bukaForm,
-                )
-              else
-                for (final t in data.terdekat)
-                  Semantics(
-                    identifier: 'beranda-${t.id}',
-                    container: true,
-                    explicitChildNodes: true,
-                    child: ListTile(
-                      key: Key('beranda-${t.id}'),
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.judul),
-                      subtitle: Text(_tampil(t.deadline)),
-                      trailing: t.isTerlambat(sekarang)
-                          ? const StatusBadge.terlambat()
-                          : t.isHampir(sekarang)
-                          ? const StatusBadge.hampir()
-                          : null,
-                      onTap: () async {
-                        final db = await _db;
-                        if (!context.mounted) return;
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                CourseDetailPage(courseId: t.matkulId, db: db),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Tambah tugas',
-        onPressed: _bukaForm,
-        child: const Icon(Icons.add),
+      floatingActionButton: Tooltip(
+        message: 'Tambah tugas',
+        child: SquircleFAB(onPressed: _bukaForm),
       ),
     );
   }
 }
 
-class _Angka extends StatelessWidget {
-  const new({required this.kunci, required this.label, required this.nilai});
+class _Kepala extends StatelessWidget {
+  const new({required this.tanggal, required this.aktif});
 
-  final String kunci;
-  final String label;
-  final int nilai;
+  final String tanggal;
+  final int aktif;
+
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      identifier: kunci,
-      container: true,
-      explicitChildNodes: true,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(AppTokens.spaceM),
+    final brightness = Theme.of(context).brightness;
+    return Row(
+      children: [
+        Expanded(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '$nilai',
-                key: Key(kunci),
-                style: Theme.of(context).textTheme.headlineMedium,
+                'Beranda',
+                style: TextStyle(
+                  color: AppTokens.textPrimary(brightness),
+                  fontSize: AppTokens.judulHalaman,
+                  fontWeight: FontWeight.w700,
+                  height: 1.1,
+                ),
               ),
-              Text(label),
+              const SizedBox(height: AppTokens.spaceXS),
+              Text(
+                '$tanggal · $aktif tugas aktif',
+                style: TextStyle(
+                  color: AppTokens.textSecondary(brightness),
+                  fontSize: AppTokens.segmentFontSize,
+                ),
+              ),
             ],
           ),
         ),
+        const ThemeToggle(),
+      ],
+    );
+  }
+}
+
+class _JudulSeksi extends StatelessWidget {
+  const new({required this.judul, required this.aksi, required this.onAksi});
+
+  final String judul;
+  final String aksi;
+  final VoidCallback onAksi;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    return Row(
+      children: [
+        Text(
+          judul,
+          style: TextStyle(
+            color: AppTokens.textPrimary(brightness),
+            fontSize: AppTokens.judulKartu,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const Spacer(),
+        InkWell(
+          onTap: onAksi,
+          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.spaceS,
+              vertical: AppTokens.spaceXS,
+            ),
+            child: Text(
+              aksi,
+              style: const TextStyle(
+                color: AppTokens.primaryOrange,
+                fontSize: AppTokens.teksMeta,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _KorselMatkul extends StatelessWidget {
+  const new({
+    required this.matkul,
+    required this.onBuka,
+    required this.onTambah,
+  });
+
+  final List<_MatkulHitung> matkul;
+  final ValueChanged<int> onBuka;
+  final VoidCallback onTambah;
+
+  @override
+  Widget build(BuildContext context) {
+    if (matkul.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return SizedBox(
+      height: AppTokens.courseCardHeight,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: matkul.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppTokens.spaceS),
+        itemBuilder: (context, i) {
+          final hitung = matkul[i];
+          final m = hitung.matkul;
+          final meta = [
+            m.dosen,
+            m.hari,
+          ].where((s) => s.trim().isNotEmpty).join(' · ');
+          return StackedCourseCard(
+            key: Key('korsel-${m.id}'),
+            nama: m.nama,
+            meta: meta,
+            total: hitung.total,
+            selesai: hitung.selesai,
+            warna: m.warna,
+            lebar: AppTokens.courseCardWidth,
+            tinggi: AppTokens.courseCardHeight,
+            onTap: m.id == null ? null : () => onBuka(m.id!),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _KotakKosong extends StatelessWidget {
+  const new({required this.onTambah});
+
+  final VoidCallback onTambah;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    return Container(
+      padding: const EdgeInsets.all(AppTokens.spaceL),
+      decoration: BoxDecoration(
+        color: AppTokens.secondary(brightness),
+        borderRadius: BorderRadius.circular(AppTokens.radiusHero),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: AppTokens.touchTarget,
+            height: AppTokens.touchTarget,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppTokens.orangeTint,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.inbox_outlined,
+              color: AppTokens.orangeTintText,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceM),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: 'Belum ada tugas',
+                  style: TextStyle(
+                    color: AppTokens.textPrimary(brightness),
+                    fontSize: AppTokens.judulKartu,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                TextSpan(
+                  text: '. Tekan tombol + untuk menambah.',
+                  style: TextStyle(
+                    color: AppTokens.textSecondary(brightness),
+                    fontSize: AppTokens.teksMeta,
+                  ),
+                ),
+              ],
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppTokens.spaceM),
+          Material(
+            color: AppTokens.primaryOrange,
+            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+            child: InkWell(
+              onTap: onTambah,
+              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppTokens.spaceM,
+                  vertical: AppTokens.spaceS,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '+ ',
+                      style: TextStyle(
+                        color: AppTokens.onPrimary,
+                        fontSize: AppTokens.teksMeta,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      'Tambah',
+                      style: TextStyle(
+                        color: AppTokens.onPrimary,
+                        fontSize: AppTokens.teksMeta,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      ' Tugas',
+                      style: TextStyle(
+                        color: AppTokens.onPrimary,
+                        fontSize: AppTokens.teksMeta,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
