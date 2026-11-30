@@ -3,15 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:remindly_app/database/app_database.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
+import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/pages/course_detail_page.dart';
-import 'package:remindly_app/theme/theme_mode_scope.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/choice_pill.dart';
 import 'package:remindly_app/widgets/delete_confirm_dialog.dart';
-import 'package:remindly_app/widgets/empty_state.dart';
 import 'package:remindly_app/widgets/form_sheet.dart';
+import 'package:remindly_app/widgets/header_action_group.dart';
 import 'package:remindly_app/widgets/polished_snackbar.dart';
+import 'package:remindly_app/widgets/squircle_fab.dart';
+import 'package:remindly_app/widgets/stacked_course_card.dart';
+import 'package:remindly_app/widgets/theme_toggle.dart';
 import 'package:sqflite/sqflite.dart';
 
 const _hariKuliah = <String>[
@@ -28,6 +31,14 @@ const _warnaUrut = <String>['orange', 'blue', 'green', 'indigo'];
 
 enum _TutupMatkul { simpan, hapus }
 
+class _Ringkasan {
+  const new({required this.matkul, required this.total, required this.selesai});
+
+  final MataKuliah matkul;
+  final int total;
+  final int selesai;
+}
+
 class CoursesPage extends StatefulWidget {
   const new({super.key, this.db});
 
@@ -39,7 +50,7 @@ class CoursesPage extends StatefulWidget {
 
 class _CoursesPageState extends State<CoursesPage> {
   late Future<Database> _db;
-  Future<List<MataKuliah>>? _daftar;
+  Future<List<_Ringkasan>>? _daftar;
 
   @override
   void initState() {
@@ -48,12 +59,27 @@ class _CoursesPageState extends State<CoursesPage> {
     unawaited(_muat());
   }
 
+  static void _nihil() {}
+
   Future<void> _muat() async {
     final db = await _db;
     if (!mounted) return;
     setState(() {
-      _daftar = MataKuliahRepository(db).semua();
+      _daftar = _baca(db);
     });
+  }
+
+  Future<List<_Ringkasan>> _baca(Database db) async {
+    final semua = await TugasRepository(db).daftar(FilterTugas.semua);
+    final matkul = await MataKuliahRepository(db).semua();
+    return [
+      for (final m in matkul)
+        _Ringkasan(
+          matkul: m,
+          total: semua.where((t) => t.matkulId == m.id).length,
+          selesai: semua.where((t) => t.matkulId == m.id && t.selesai).length,
+        ),
+    ];
   }
 
   Future<void> _bukaForm(List<MataKuliah> ada, {MataKuliah? awal}) async {
@@ -123,6 +149,7 @@ class _CoursesPageState extends State<CoursesPage> {
         builder: (_) => CourseDetailPage(courseId: id, db: db),
       ),
     );
+    if (mounted) unawaited(_muat());
   }
 
   Future<void> _tambahBaru() async {
@@ -136,69 +163,248 @@ class _CoursesPageState extends State<CoursesPage> {
   @override
   Widget build(BuildContext context) {
     final daftar = _daftar;
+    final brightness = Theme.of(context).brightness;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mata Kuliah'),
-        actions: const [ThemeModeButton()],
-      ),
-      body: daftar == null
-          ? const Center(child: CircularProgressIndicator())
-          : FutureBuilder<List<MataKuliah>>(
-              future: daftar,
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final data = snapshot.data!;
-                if (data.isEmpty) {
-                  return EmptyState(
-                    message:
-                        'Belum ada mata kuliah. Tekan tombol + untuk menambah.',
-                    onAdd: () => unawaited(_bukaForm(data)),
-                  );
-                }
-                return ListView(
-                  children: [
-                    for (final m in data)
-                      Semantics(
-                        identifier: 'baris-matkul-${m.id}',
-                        container: true,
-                        explicitChildNodes: true,
-                        child: ListTile(
-                          key: Key('matkul-${m.id}'),
-                          title: Text(m.nama),
-                          subtitle: Text(
-                            [
-                              m.dosen,
-                              m.hari,
-                            ].where((s) => s.trim().isNotEmpty).join(' · '),
-                          ),
-                          onTap: () => unawaited(_bukaForm(data, awal: m)),
-                          trailing: Semantics(
-                            identifier: 'hapus-matkul-${m.id}',
-                            container: true,
-                            explicitChildNodes: true,
-                            child: IconButton(
-                              tooltip: 'Hapus ${m.nama}',
-                              icon: const Icon(Icons.delete_outlined),
-                              onPressed: () => unawaited(_hapus(m)),
-                            ),
-                          ),
-                        ),
+      backgroundColor: AppTokens.background(brightness),
+      body: SafeArea(
+        child: FutureBuilder<List<_Ringkasan>>(
+          future: daftar,
+          builder: (context, snapshot) {
+            final data = snapshot.data;
+            return ListView(
+              padding: const EdgeInsets.all(AppTokens.spaceM),
+              children: [
+                _Kepala(
+                  kosong: data == null || data.isEmpty,
+                  onOptions: _nihil,
+                  onHistory: _nihil,
+                ),
+                const SizedBox(height: AppTokens.spaceM),
+                if (data == null)
+                  const Padding(
+                    padding: EdgeInsets.all(AppTokens.spaceL),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (data.isEmpty)
+                  _Kosong(onTambah: () => unawaited(_tambahBaru()))
+                else
+                  for (var i = 0; i < data.length; i++)
+                    Transform.translate(
+                      offset: Offset(0, i == 0 ? 0 : -AppTokens.stackedOverlap),
+                      child: _KartuTumpuk(
+                        ringkasan: data[i],
+                        ada: [for (final r in data) r.matkul],
+                        onUbah: _bukaForm,
+                        onHapus: _hapus,
+                        onDetail: _bukaDetail,
                       ),
-                  ],
-                );
-              },
-            ),
-      floatingActionButton: Semantics(
-        identifier: 'tambah-matkul',
-        container: true,
-        explicitChildNodes: true,
-        child: FloatingActionButton(
-          tooltip: 'Tambah mata kuliah',
-          onPressed: () => unawaited(_tambahBaru()),
-          child: const Icon(Icons.add),
+                    ),
+              ],
+            );
+          },
         ),
+      ),
+      floatingActionButton: Tooltip(
+        message: 'Tambah mata kuliah',
+        child: SquircleFAB(onPressed: () => unawaited(_tambahBaru())),
+      ),
+    );
+  }
+}
+
+class _Kepala extends StatelessWidget {
+  const new({
+    required this.kosong,
+    required this.onOptions,
+    required this.onHistory,
+  });
+
+  final bool kosong;
+  final VoidCallback onOptions;
+  final VoidCallback onHistory;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Mata Kuliah',
+                style: TextStyle(
+                  color: AppTokens.textPrimary(brightness),
+                  fontSize: AppTokens.judulHalaman,
+                  fontWeight: FontWeight.w700,
+                  height: 1.1,
+                ),
+              ),
+              if (kosong)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppTokens.spaceXS),
+                  child: Text(
+                    '0 mata kuliah terdaftar',
+                    style: TextStyle(
+                      color: AppTokens.textSecondary(brightness),
+                      fontSize: AppTokens.segmentFontSize,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        HeaderActionGroup(onOptions: onOptions, onHistory: onHistory),
+        const SizedBox(width: AppTokens.headerGap),
+        const ThemeToggle(),
+      ],
+    );
+  }
+}
+
+class _KartuTumpuk extends StatelessWidget {
+  const new({
+    required this.ringkasan,
+    required this.ada,
+    required this.onUbah,
+    required this.onHapus,
+    required this.onDetail,
+  });
+
+  final _Ringkasan ringkasan;
+  final List<MataKuliah> ada;
+  final void Function(List<MataKuliah>, {MataKuliah? awal}) onUbah;
+  final ValueChanged<MataKuliah> onHapus;
+  final ValueChanged<int> onDetail;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = ringkasan.matkul;
+    final meta = [
+      m.dosen,
+      m.hari,
+    ].where((s) => s.trim().isNotEmpty).join(' · ');
+    return Semantics(
+      identifier: 'baris-matkul-${m.id}',
+      container: true,
+      explicitChildNodes: true,
+      child: StackedCourseCard(
+        key: Key('matkul-${m.id}'),
+        nama: m.nama,
+        meta: meta,
+        total: ringkasan.total,
+        selesai: ringkasan.selesai,
+        warna: m.warna,
+        onTap: () => onUbah(ada, awal: m),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            InkWell(
+              onTap: m.id == null ? null : () => onDetail(m.id!),
+              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+              child: const Padding(
+                padding: EdgeInsets.all(AppTokens.spaceXS),
+                child: Text(
+                  '↗',
+                  style: TextStyle(
+                    color: AppTokens.courseMeta,
+                    fontSize: AppTokens.headerIconSize,
+                    height: 1,
+                  ),
+                ),
+              ),
+            ),
+            Semantics(
+              identifier: 'hapus-matkul-${m.id}',
+              container: true,
+              explicitChildNodes: true,
+              child: IconButton(
+                tooltip: 'Hapus ${m.nama}',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.delete_outlined),
+                onPressed: () => onHapus(m),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Kosong extends StatelessWidget {
+  const new({required this.onTambah});
+
+  final VoidCallback onTambah;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    return Container(
+      padding: const EdgeInsets.all(AppTokens.spaceL),
+      decoration: BoxDecoration(
+        color: AppTokens.secondary(brightness),
+        borderRadius: BorderRadius.circular(AppTokens.radiusHero),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: AppTokens.touchTarget,
+            height: AppTokens.touchTarget,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppTokens.orangeTint,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.inbox_outlined,
+              color: AppTokens.orangeTintText,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceM),
+          Text(
+            'Belum ada mata kuliah',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppTokens.textPrimary(brightness),
+              fontSize: AppTokens.judulKartu,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceXS),
+          Text(
+            'Tekan tombol + untuk menambah.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppTokens.textSecondary(brightness),
+              fontSize: AppTokens.teksMeta,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceM),
+          Material(
+            color: AppTokens.primaryOrange,
+            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+            child: InkWell(
+              onTap: onTambah,
+              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppTokens.spaceM,
+                  vertical: AppTokens.spaceS,
+                ),
+                child: Text(
+                  '+ Tambah Mata Kuliah',
+                  style: TextStyle(
+                    color: AppTokens.onPrimary,
+                    fontSize: AppTokens.teksMeta,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -418,16 +624,8 @@ class _FormMatkulState extends State<_FormMatkul> {
 }
 
 Color _swatchWarna(String warna) {
-  switch (warna) {
-    case 'blue':
-      return AppTokens.infoBlue;
-    case 'green':
-      return AppTokens.successGreen;
-    case 'indigo':
-      return AppTokens.pastelIndigo;
-    default:
-      return AppTokens.primaryOrange;
-  }
+  if (warna == 'indigo') return AppTokens.pastelIndigo;
+  return aksenMatkul(warna);
 }
 
 class _Swatch extends StatelessWidget {
@@ -445,23 +643,16 @@ class _Swatch extends StatelessWidget {
       selected: dipilih,
       label: warna,
       child: GestureDetector(
-        key: Key('warna-$warna'),
         onTap: onTap,
         child: Container(
-          width: AppTokens.swatch + AppTokens.spaceS,
-          height: AppTokens.swatch + AppTokens.spaceS,
-          alignment: Alignment.center,
+          width: AppTokens.swatch,
+          height: AppTokens.swatch,
           decoration: BoxDecoration(
+            color: tinta,
             shape: BoxShape.circle,
-            border: Border.all(
-              color: dipilih ? tinta : Colors.transparent,
-              width: 2,
-            ),
-          ),
-          child: Container(
-            width: AppTokens.swatch,
-            height: AppTokens.swatch,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: tinta),
+            border: dipilih
+                ? Border.all(color: AppTokens.lightTextPrimary, width: 2)
+                : null,
           ),
         ),
       ),
