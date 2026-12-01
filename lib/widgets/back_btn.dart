@@ -13,6 +13,7 @@ class BackBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
     return LiquidGlass(
       key: backKey,
       width: AppTokens.headerControlSize,
@@ -26,10 +27,10 @@ class BackBtn extends StatelessWidget {
           child: InkWell(
             onTap: onPressed,
             customBorder: const CircleBorder(),
-            child: const Center(
+            child: Center(
               child: StrokeIcon(
                 icon: RemindlyGlyph.chevronLeft,
-                color: AppTokens.lightTextPrimary,
+                color: AppTokens.textPrimary(brightness),
                 size: AppTokens.headerIconSize,
               ),
             ),

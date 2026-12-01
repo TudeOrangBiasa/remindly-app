@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/pill_scrub_bar.dart';
 
 class SegmentedPillTrack extends StatelessWidget {
   const new({
@@ -38,20 +39,44 @@ class SegmentedPillTrack extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppTokens.segmentPadding),
-          child: Row(
-            children: [
-              for (var i = 0; i < labels.length; i++)
-                Expanded(
-                  child: _Segment(
+          child: PillScrubBar(
+            itemCount: labels.length,
+            selectedIndex: selectedIndex,
+            onSelected: onSelected,
+            pillBuilder: (context, {required scrubbing}) {
+              return SizedBox.expand(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: active,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTokens.segmentShadow,
+                        offset: Offset(
+                          0,
+                          scrubbing ? 4 : AppTokens.segmentShadowY,
+                        ),
+                        blurRadius: scrubbing
+                            ? 10
+                            : AppTokens.segmentShadowBlur,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+            itemBuilder:
+                (context, i, {required activeVisual, required showSlotPill}) {
+                  return _Segment(
                     label: labels[i],
-                    selected: i == selectedIndex,
+                    selected: activeVisual,
+                    showSlotPill: showSlotPill,
                     active: active,
                     activeText: activeText,
                     idleText: idleText,
                     onTap: () => onSelected(i),
-                  ),
-                ),
-            ],
+                  );
+                },
           ),
         ),
       ),
@@ -63,6 +88,7 @@ class _Segment extends StatelessWidget {
   const new({
     required this.label,
     required this.selected,
+    required this.showSlotPill,
     required this.active,
     required this.activeText,
     required this.idleText,
@@ -71,6 +97,7 @@ class _Segment extends StatelessWidget {
 
   final String label;
   final bool selected;
+  final bool showSlotPill;
   final Color active;
   final Color activeText;
   final Color idleText;
@@ -89,11 +116,11 @@ class _Segment extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppTokens.radiusPill),
           child: DecoratedBox(
-            key: selected ? SegmentedPillTrack.activeKey : null,
+            key: showSlotPill ? SegmentedPillTrack.activeKey : null,
             decoration: BoxDecoration(
-              color: selected ? active : null,
+              color: showSlotPill ? active : null,
               borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-              boxShadow: selected
+              boxShadow: showSlotPill
                   ? const [
                       BoxShadow(
                         color: AppTokens.segmentShadow,

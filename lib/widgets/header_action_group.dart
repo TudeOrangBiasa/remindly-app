@@ -15,6 +15,7 @@ class HeaderActionGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return LiquidGlass(
       key: groupKey,
       height: AppTokens.headerControlSize,
@@ -27,11 +28,15 @@ class HeaderActionGroup extends StatelessWidget {
             icon: RemindlyGlyph.sliders,
             onTap: onOptions,
           ),
-          const SizedBox(
-            key: Key('header-divider'),
+          SizedBox(
+            key: const Key('header-divider'),
             width: 1,
             height: AppTokens.headerIconSize,
-            child: ColoredBox(color: AppTokens.headerDivider),
+            child: ColoredBox(
+              color: dark
+                  ? AppTokens.darkHeaderDivider
+                  : AppTokens.headerDivider,
+            ),
           ),
           _HeaderHit(
             label: 'Riwayat',
@@ -85,7 +90,7 @@ class _HeaderHit extends StatelessWidget {
             child: Center(
               child: StrokeIcon(
                 icon: icon,
-                color: AppTokens.lightTextPrimary,
+                color: AppTokens.textPrimary(Theme.of(context).brightness),
                 size: AppTokens.headerIconSize,
               ),
             ),

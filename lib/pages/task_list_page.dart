@@ -251,7 +251,7 @@ class _TaskListPageState extends State<TaskListPage> {
             if (!_memilih) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppTokens.spaceM,
+                  horizontal: AppTokens.headerEdge,
                 ),
                 child: SegmentedPillTrack(
                   labels: _labelFilter,
@@ -273,7 +273,7 @@ class _TaskListPageState extends State<TaskListPage> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        minimum: const EdgeInsets.fromLTRB(AppTokens.headerEdge, 0, 0, 12),
         child: _memilih
             ? MultiSelectActionBar(
                 selectedCount: _terpilih.length,
@@ -334,9 +334,9 @@ class _TaskListPageState extends State<TaskListPage> {
     }
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceXS,
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceXL * 3,
       ),
       itemCount: terlihat.length,
@@ -415,9 +415,9 @@ class _Kepala extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceS,
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceM,
       ),
       child: memilih
@@ -534,59 +534,65 @@ class _KotakKosong extends StatelessWidget {
     return Align(
       alignment: Alignment.topCenter,
       child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceM),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppTokens.secondary(brightness),
-            borderRadius: BorderRadius.circular(AppTokens.radiusCalendar),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppTokens.spaceL),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: AppTokens.spaceXL * 2,
-                  height: AppTokens.spaceXL * 2,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: latarIkon,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(ikon, color: warnaIkon),
-                ),
-                const SizedBox(height: AppTokens.spaceM),
-                Text(
-                  judul,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppTokens.textPrimary(brightness),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppTokens.spaceXS),
-                Text(
-                  pesan,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppTokens.textSecondary(brightness),
-                    fontSize: AppTokens.teksMeta,
-                  ),
-                ),
-                if (tombol != null && onTap != null) ...[
-                  const SizedBox(height: AppTokens.spaceM),
-                  FilledButton(
-                    onPressed: onTap,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppTokens.primaryOrange,
-                      foregroundColor: AppTokens.onPrimary,
-                      shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.headerEdge,
+          vertical: AppTokens.spaceM,
+        ),
+        child: SizedBox(
+          width: double.infinity,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppTokens.secondary(brightness),
+              borderRadius: BorderRadius.circular(AppTokens.radiusCalendar),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(AppTokens.spaceL),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: AppTokens.spaceXL * 2,
+                    height: AppTokens.spaceXL * 2,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: latarIkon,
+                      shape: BoxShape.circle,
                     ),
-                    child: Text(tombol!),
+                    child: Icon(ikon, color: warnaIkon),
                   ),
+                  const SizedBox(height: AppTokens.spaceM),
+                  Text(
+                    judul,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppTokens.textPrimary(brightness),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.spaceXS),
+                  Text(
+                    pesan,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppTokens.textSecondary(brightness),
+                      fontSize: AppTokens.teksMeta,
+                    ),
+                  ),
+                  if (tombol != null && onTap != null) ...[
+                    const SizedBox(height: AppTokens.spaceM),
+                    FilledButton(
+                      onPressed: onTap,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTokens.primaryOrange,
+                        foregroundColor: AppTokens.onPrimary,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(tombol!),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
