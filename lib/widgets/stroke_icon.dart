@@ -103,19 +103,19 @@ class _GlyphPainter extends CustomPainter {
 
   void _history(Canvas canvas, Paint paint) {
     canvas.drawArc(
-      Rect.fromCircle(center: const Offset(12.5, 13), radius: 7.2),
-      0.7,
-      5,
+      Rect.fromCircle(center: const Offset(12, 12), radius: 8.2),
+      -2.68,
+      5.15,
       false,
       paint,
     );
     final arrow = Path()
-      ..moveTo(7.2, 4.2)
-      ..lineTo(3.2, 4.2)
-      ..lineTo(3.2, 8.2);
+      ..moveTo(4.7, 4.2)
+      ..lineTo(4.7, 8.4)
+      ..lineTo(8.9, 8.4);
     canvas.drawPath(arrow, paint);
-    _line(canvas, paint, 12.2, 13, 12.2, 9.2);
-    _line(canvas, paint, 12.2, 13, 15.2, 14.6);
+    _line(canvas, paint, 12, 7.5, 12, 12);
+    _line(canvas, paint, 12, 12, 15.2, 13.8);
   }
 
   void _sun(Canvas canvas, Paint paint) {
