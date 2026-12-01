@@ -278,20 +278,25 @@ class _TaskListPageState extends State<TaskListPage> {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(AppTokens.headerEdge, 0, 0, 12),
-        child: _memilih
-            ? MultiSelectActionBar(
-                selectedCount: _terpilih.length,
-                onArchive: () => unawaited(_arsipkan()),
-                onDelete: () => unawaited(_hapusTerpilih()),
-              )
-            : FloatingDock(
+      bottomNavigationBar: _memilih
+          ? MultiSelectActionBar(
+              selectedCount: _terpilih.length,
+              onArchive: () => unawaited(_arsipkan()),
+              onDelete: () => unawaited(_hapusTerpilih()),
+            )
+          : SafeArea(
+              minimum: const EdgeInsets.fromLTRB(
+                AppTokens.headerEdge,
+                0,
+                0,
+                12,
+              ),
+              child: FloatingDock(
                 selectedIndex: 1,
                 onSelected: (i) => widget.onPindahTab?.call(i),
                 onAdd: () => unawaited(_bukaForm()),
               ),
-      ),
+            ),
     );
   }
 
