@@ -58,12 +58,12 @@ appId: com.remindly.app.remindly_app
 - tapOn:
     text: Tanggal
     point: 70%,50%
-- copyTextFrom: \w+, \d+ \w+ \d+
-- evalScript: ${output.awal = maestro.copiedText}
+- copyTextFrom: (?s)Pilih Batas Waktu\n\w+, \d+ \w+ \d+\n.*
+- evalScript: ${output.awal = maestro.copiedText.split('\n')[1]}
 - tapOn: Bulan sebelumnya
 - tapOn: '15'
-- copyTextFrom: \w+, \d+ \w+ \d+
-- evalScript: ${output.lewat = maestro.copiedText}
+- copyTextFrom: (?s)Pilih Batas Waktu\n\w+, \d+ \w+ \d+\n.*
+- evalScript: ${output.lewat = maestro.copiedText.split('\n')[1]}
 - assertTrue: ${output.lewat == output.awal}
 - takeScreenshot: 02b-deadline-lewat-tidak-bisa-dipilih
 - tapOn: Batal

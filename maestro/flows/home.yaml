@@ -3,16 +3,18 @@ appId: com.remindly.app.remindly_app
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: Beranda
+    visible:
+      id: halaman-beranda
     timeout: 60000
 - assertVisible:
     id: angka-belum
 - assertVisible:
     id: angka-terlambat
-- assertVisible: Tugas Terdekat
-- assertVisible: Belum ada tugas. Tekan tombol \+ untuk menambah.
+- assertVisible: (?s)Tugas Terdekat.*
+- assertVisible: (?s)Belum ada tugas\. Tekan tombol \+ untuk menambah\..*
 - takeScreenshot: beranda-kosong
-- tapOn: Matkul.*
+- tapOn:
+    id: nav-2
 - extendedWaitUntil:
     visible:
       id: halaman-matkul
@@ -32,7 +34,8 @@ appId: com.remindly.app.remindly_app
     visible:
       id: baris-matkul-1
     timeout: 60000
-- tapOn: Beranda.*
+- tapOn:
+    id: nav-0
 - tapOn:
     id: tambah-dock
 - assertVisible: Tambah Tugas
@@ -50,6 +53,5 @@ appId: com.remindly.app.remindly_app
       id: beranda-1
     timeout: 60000
 - assertNotVisible: Belum ada tugas.*
-- assertVisible: PR 1
-- assertVisible: Besok
+- assertVisible: (?s)PR 1\nBesok.*
 - takeScreenshot: beranda-badge-besok

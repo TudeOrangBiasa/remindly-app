@@ -3,15 +3,17 @@ appId: com.remindly.app.remindly_app
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: Beranda
+    visible:
+      id: halaman-beranda
     timeout: 60000
-- tapOn: Matkul.*
+- tapOn:
+    id: nav-2
 - extendedWaitUntil:
     visible:
       id: halaman-matkul
     timeout: 60000
-- assertVisible: Mata Kuliah
-- assertVisible: Belum ada mata kuliah. Tekan tombol \+ untuk menambah.
+- assertVisible: (?s)Mata Kuliah\n0 mata kuliah terdaftar
+- assertVisible: (?s)Belum ada mata kuliah\nTekan tombol \+ untuk menambah\..*
 - takeScreenshot: matkul-kosong
 - tapOn:
     id: tambah-dock
@@ -35,6 +37,7 @@ appId: com.remindly.app.remindly_app
       id: baris-matkul-1
     timeout: 60000
 - assertVisible: (?s).*Bu Ani · Senin.*
+- takeScreenshot: matkul-daftar
 - tapOn:
     id: tambah-dock
 - assertVisible: Tambah Mata Kuliah
@@ -52,6 +55,7 @@ appId: com.remindly.app.remindly_app
 - tapOn:
     id: baris-matkul-1
 - assertVisible: Ubah Mata Kuliah
+- takeScreenshot: matkul-form-ubah
 - runFlow:
     when:
       visible: Try out your stylus
@@ -60,9 +64,11 @@ appId: com.remindly.app.remindly_app
 - inputText: ' Dasar'
 - tapOn:
     id: simpan-matkul
-- assertVisible: (?s)Fisika Dasar.*
+- assertVisible: (?s).*Fisika Dasar.*
+- tapOn:
+    id: baris-matkul-1
 - tapOn:
     id: hapus-matkul
 - assertVisible: (?s).*Hapus Fisika Dasar\?.*
 - tapOn: Hapus
-- assertVisible: Belum ada mata kuliah. Tekan tombol \+ untuk menambah.
+- assertVisible: (?s)Belum ada mata kuliah\nTekan tombol \+ untuk menambah\..*

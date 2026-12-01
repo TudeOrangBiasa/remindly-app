@@ -3,17 +3,14 @@ appId: com.remindly.app.remindly_app
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: Beranda.*
+    visible:
+      id: halaman-beranda
     timeout: 60000
 - tapOn:
     id: nav-2
 - extendedWaitUntil:
     visible:
       id: halaman-matkul
-    timeout: 60000
-- tapOn: Tambah mata kuliah
-- extendedWaitUntil:
-    visible: .*Tambah Mata Kuliah.*
     timeout: 60000
 - tapOn:
     id: tambah-dock
@@ -36,14 +33,17 @@ appId: com.remindly.app.remindly_app
     visible:
       id: baris-matkul-1
     timeout: 60000
-- tapOn: Tugas.*
+- tapOn:
+    id: nav-1
 - assertVisible: Belum ada tugas.*
+- takeScreenshot: tugas-kosong
 - tapOn:
     id: tambah-dock
 - assertVisible: Tambah Tugas
 - inputText: PR 1
 - hideKeyboard
 - tapOn: Matematika.*
+- takeScreenshot: tugas-form-tambah
 - tapOn: Simpan Tugas
 - extendedWaitUntil:
     visible: PR 1.*
@@ -66,19 +66,37 @@ appId: com.remindly.app.remindly_app
     visible: PR 2.*
     timeout: 60000
 - assertVisible: .*Besok.*
-- takeScreenshot: badge-h1
+- takeScreenshot: tugas-badge-besok
+- tapOn: (?s)PR 2\n.*
+- assertVisible: Ubah Tugas
+- assertVisible: Simpan Perubahan
+- takeScreenshot: tugas-form-ubah
+- tapOn: Tutup
+# Geser dari tengah kartu tidak mencapai ambang selesai.
+- swipe:
+    start: 25%,27%
+    end: 95%,27%
+- takeScreenshot: tugas-geser-selesai
+# Snackbar satu node dan hilang setelah 4 detik, Urungkan di sisi kanannya.
+- tapOn:
+    text: (?s).*Tugas ditandai selesai.*
+    point: 85%,50%
+- assertVisible:
+    text: Selesai PR 2
+    checked: false
 - swipe:
     direction: LEFT
     from:
       text: PR 2.*
-- assertVisible: .*Hapus PR 2?.*
+- assertVisible: (?s).*Hapus PR 2\?.*
+- takeScreenshot: tugas-hapus-konfirmasi
 - tapOn: .*Batal.*
 - assertVisible: PR 2.*
 - swipe:
     direction: LEFT
     from:
       text: PR 2.*
-- assertVisible: .*Hapus PR 2?.*
+- assertVisible: (?s).*Hapus PR 2\?.*
 - tapOn: Hapus
+- assertNotVisible: (?s).*PR 2.*
 - assertVisible: PR 1.*
-- takeScreenshot: hapus-tugas-konfirmasi

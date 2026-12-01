@@ -12,14 +12,16 @@ appId: com.remindly.app.remindly_app
 - assertVisible: Mode terang
 - assertNotVisible: Mode gelap
 - takeScreenshot: tema-gelap-beranda
-- tapOn: Tugas.*
+- tapOn:
+    id: nav-1
 - extendedWaitUntil:
     visible:
       id: halaman-tugas
     timeout: 60000
 - assertVisible: Mode terang
 - takeScreenshot: tema-gelap-tugas
-- tapOn: Matkul.*
+- tapOn:
+    id: nav-2
 - extendedWaitUntil:
     visible:
       id: halaman-matkul

@@ -26,15 +26,27 @@ HP tersambung via `adb devices`.
 3. `calendar.yaml`: tanggal lewat ditolak di CalendarModal, tanggal depan
    tersimpan.
 4. `dark_mode.yaml`: toggle tema di Beranda, Tugas, dan Matkul.
+5. `home.yaml`, `courses.yaml`, `tasks.yaml`: Beranda, CRUD matkul, dan
+   CRUD tugas termasuk geser dan Urungkan.
+6. `multi_select.yaml`: pilih, batal, arsipkan, dan hapus tugas. Hapus
+   matkul bertugas ditolak, matkul kosong terhapus.
+7. `archive_history.yaml`: arsip hilang dari daftar dan Beranda,
+   Pulihkan tugas dan matkul, Riwayat Selesai dan Dihapus.
+
+Jalankan semua dengan `maestro test maestro/flows`. Folder `bersama/`
+berisi subflow dan tidak ikut dijalankan sendiri.
 
 ## Jebakan yang sudah terbukti
 
 1. Flutter mematikan semantics tree. `main.dart` menyalakan via
    `ensureSemantics` khusus debug. Jangan hapus.
-2. Matcher Maestro exact. Desc tab ada suffix `Tab x of 3`, jadi tap
-   pakai wildcard contoh `Tugas.*`.
+2. Matcher Maestro exact. Pindah tab pakai id `nav-0`, `nav-1`, `nav-2`,
+   karena `Tugas.*` juga cocok dengan judul Tugas Terdekat di Beranda.
 3. Frame pertama debug lambat. Flow mulai dengan `extendedWaitUntil`
    60 detik, bukan `assertVisible` langsung.
+4. Kartu, snackbar, dan judul kalender terbaca sebagai satu node
+   multi-baris. Pakai `(?s)` di awal regex, dan `point` relatif untuk
+   tombol di dalamnya.
 
 ## Aturan bukti PR
 
