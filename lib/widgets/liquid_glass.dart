@@ -18,12 +18,14 @@ class LiquidGlass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = AppTokens.glassFill.withValues(
-      alpha: AppTokens.glassFillOpacity,
-    );
-    final stroke = AppTokens.glassStroke.withValues(
-      alpha: AppTokens.glassStrokeOpacity,
-    );
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final fill = (dark ? AppTokens.darkGlassFill : AppTokens.glassFill)
+        .withValues(alpha: AppTokens.glassFillOpacity);
+    final stroke = (dark ? AppTokens.darkGlassStroke : AppTokens.glassStroke)
+        .withValues(alpha: AppTokens.glassStrokeOpacity);
+    final highlight = dark
+        ? AppTokens.darkGlassInnerHighlight
+        : AppTokens.glassInnerHighlight;
     return Container(
       width: width,
       height: height,
@@ -47,7 +49,7 @@ class LiquidGlass extends StatelessWidget {
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
-                  painter: _InnerHighlightPainter(borderRadius),
+                  painter: _InnerHighlightPainter(borderRadius, highlight),
                 ),
               ),
             ),
@@ -59,15 +61,16 @@ class LiquidGlass extends StatelessWidget {
 }
 
 class _InnerHighlightPainter extends CustomPainter {
-  const new(this.borderRadius);
+  const new(this.borderRadius, this.highlight);
 
   final BorderRadius borderRadius;
+  final Color highlight;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final paint = Paint()
-      ..color = AppTokens.glassInnerHighlight
+      ..color = highlight
       ..maskFilter = const MaskFilter.blur(
         BlurStyle.normal,
         AppTokens.glassHighlightBlur,
@@ -84,6 +87,7 @@ class _InnerHighlightPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _InnerHighlightPainter oldDelegate) {
-    return oldDelegate.borderRadius != borderRadius;
+    return oldDelegate.borderRadius != borderRadius ||
+        oldDelegate.highlight != highlight;
   }
 }
