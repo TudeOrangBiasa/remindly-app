@@ -176,12 +176,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Hapus Kimia?'), findsOneWidget);
       await tester.tap(find.byKey(const Key('konfirmasi-hapus')));
-      await tester.pump();
-      await biarDbSelesai(tester);
       await tester.pumpAndSettle();
-      await biarDbSelesai(tester);
-      await tester.pump();
-      await tester.pump();
+      for (var i = 0; i < 20 && find.text('Kimia').evaluate().isNotEmpty; i++) {
+        await biarDbSelesai(tester);
+        await tester.pump();
+      }
 
       expect(find.text('Kimia'), findsNothing);
       expect(

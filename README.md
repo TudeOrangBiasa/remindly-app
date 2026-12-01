@@ -1,75 +1,61 @@
-![Remindly](assets/images/remindly_logo_horizontal.svg)
+![Remindly](assets/images/remindly_logo_horizontal.png)
 
 # Remindly
 
-Aplikasi Flutter untuk mencatat mata kuliah, tugas kuliah, dan batas waktunya secara lokal di perangkat Android menggunakan `sqflite`. Mahasiswa dapat memantau tugas yang belum selesai, tugas dengan batas waktu H-1, dan tugas yang sudah terlambat tanpa backend atau koneksi internet.
+**Remindly** adalah aplikasi pengingat tugas kuliah offline-first untuk Android yang membantu mahasiswa mencatat mata kuliah, memantau tenggat waktu tugas, dan menjaga progres belajar harian tanpa koneksi internet atau akun cloud.
 
-Status pengembangan saat ini berada pada tahap pengerjaan fitur secara vertikal setelah fondasi proyek (`REM-01`) dan verifikasi tanggal (`REM-08`) selesai. Rincian tiket dan urutan pengerjaan tersedia di [docs/peta-jalan.md](docs/peta-jalan.md).
+Seluruh data tersimpan aman secara lokal di perangkat menggunakan SQLite (`sqflite`) dengan antarmuka bersih bergaya Liquid Glass, dukungan tema terang dan gelap (OKLCH), serta gestur cepat untuk produktivitas harian.
 
-## Fitur utama
+## Tampilan Aplikasi
 
-1. **Beranda.** Menampilkan jumlah tugas yang belum selesai, 3 tugas dengan batas waktu terdekat, dan jumlah tugas yang terlambat.
-2. **Mata kuliah.** Mendukung tambah, lihat, ubah, dan hapus mata kuliah dengan atribut nama, dosen, dan hari kuliah. Nama mata kuliah bersifat unik, dan penghapusan ditolak dengan pesan alasan jika masih ada tugas yang mengacu ke mata kuliah tersebut.
-3. **Tugas dan daftar tugas.** Mendukung tambah, lihat, ubah, dan hapus tugas dengan pilihan mata kuliah, judul wajib isi, batas waktu melalui `showDatePicker` (tidak boleh tanggal lewat), prioritas (`Rendah`, `Sedang`, `Tinggi`), dan checkbox status selesai. Daftar tugas diurutkan dari batas waktu terdekat, memiliki 4 mode filter (`Semua`, `Belum Selesai`, `Selesai`, `Terlambat`), serta menandai batas waktu H-1 dengan warna oranye dan tugas terlambat dengan warna merah.
-4. **Detail mata kuliah.** Menampilkan seluruh tugas pada satu mata kuliah beserta ringkasan progres, misalnya `3 dari 5 tugas selesai`.
+| Beranda | Daftar Tugas | Mata Kuliah |
+| :---: | :---: | :---: |
+| ![Beranda](.github/screenshots/pr-rem18/after-01-beranda.png) | ![Daftar Tugas](.github/screenshots/pr-rem18/after-02-daftar-tugas.png) | ![Mata Kuliah](.github/screenshots/pr-rem18/after-03-matkul-stacked.png) |
 
-## Teknologi dan struktur proyek
+## Fitur Produk
 
-Aplikasi ini memakai Flutter `3.47.0` (dikunci di [.fvmrc](.fvmrc)) dan Dart SDK `^3.13.0` dengan dependensi utama dari [pubspec.yaml](pubspec.yaml): `sqflite` untuk basis data lokal, `material_3_expressive` untuk komponen antarmuka, `intl` untuk pemformatan tanggal, serta `very_good_analysis` dan `glados` untuk analisis statis dan property test.
+1. **Beranda & Progres Hari Ini.** Menampilkan ringkasan progres tugas harian dalam kartu donat, carousel mata kuliah aktif, dan 3 tugas terdekat agar prioritas hari ini langsung terlihat.
+2. **Manajemen Tugas Lengkap.** Tambah, ubah, dan pantau tugas berdasarkan mata kuliah, tanggal deadline, serta tingkat prioritas (`Rendah`, `Sedang`, `Tinggi`). Tugas H-1 ditandai badge oranye (`Besok`) dan tugas lewat tenggat ditandai badge merah (`Terlambat`).
+3. **Filter Cepat & Detail Mata Kuliah.** Saring daftar tugas lewat tab `Semua`, `Aktif`, `Selesai`, dan `Terlambat`, atau buka halaman detail tiap mata kuliah untuk melihat progres khusus per kelas.
+4. **Arsip & Riwayat 30 Hari.** Tugas dan mata kuliah yang diarsipkan dapat dipulihkan kapan saja, dan aktivitas selesai atau hapus tercatat di halaman `Arsip & Riwayat`.
+5. **Tema Terang & Gelap.** Beralih cepat antara mode terang dan mode gelap dari tombol tema di header.
 
-Struktur direktori utama proyek ini terbagi sebagai berikut.
+## Gestur & Interaksi
 
-1. `lib/models/`: model data `MataKuliah` dan `Tugas`.
-2. `lib/database/`: konfigurasi dan akses `sqflite` (`app_database.dart`).
-3. `lib/pages/`: 5 halaman aplikasi (beranda, daftar mata kuliah, detail mata kuliah, daftar tugas, dan form tugas).
-4. `lib/widgets/`: komponen UI bersama seperti `StatusBadge` dan `EmptyState`.
-5. `lib/theme/`: token desain, tema aplikasi, dan branding.
-6. `test/contract/`: pengujian kontrak dan property test tanggal.
-7. `maestro/flows/`: skenario E2E Maestro yang dijalankan secara lokal.
-8. `docs/`: dokumen spesifikasi, kontrak, peta jalan, dan panduan verifikasi.
+1. **iOS-style Tab Scrubbing.** Tahan dan geser horizontal pada dock navigasi bawah atau segmented filter untuk berpindah tab secara halus dengan umpan balik haptik, lalu lepas untuk membuka halaman tujuan.
+2. **Swipe Kartu Tugas & Arsip.** Geser kanan untuk menandai tugas selesai (atau mengembalikan tugas selesai ke daftar aktif), dan geser kiri untuk menghapus dengan konfirmasi aman. Pada halaman Arsip, geser kanan memulihkan item secara instan.
+3. **Hold Kontekstual.** Tahan kartu mata kuliah untuk membuka form ubah mata kuliah (ketuk biasa untuk masuk ke detail), dan tahan kartu tugas untuk langsung masuk ke mode multi-select.
+4. **Drag-to-Dismiss Sheet.** Tarik handle atau header form ke bawah untuk menutup lembar tambah/ubah dengan cepat.
 
-## Mulai cepat (setup lokal)
+## Unduh Aplikasi
 
-Pastikan prasyarat berikut tersedia di sistem operasi Anda: Flutter `3.47.0` melalui FVM, Android SDK beserta emulator atau perangkat fisik, Java 17+, dan Maestro CLI jika ingin menjalankan pengujian E2E.
+Unduh berkas APK rilis terbaru langsung dari halaman [GitHub Releases](https://github.com/TudeOrangBiasa/remindly-app/releases), lalu instal di perangkat Android Anda.
 
-1. Aktifkan versi Flutter proyek dan samakan `PATH` ke biner FVM:
+## Pengembangan Lokal
+
+Aplikasi ini dibangun menggunakan Flutter `3.47.0` (dikunci di [.fvmrc](.fvmrc)) dan Dart SDK `^3.13.0` dengan `sqflite`, `material_3_expressive`, dan `intl`.
+
+1. Aktifkan Flutter `3.47.0` melalui FVM dan pasang dependensi:
    ```bash
    fvm use 3.47.0
    export PATH="$HOME/fvm/versions/3.47.0/bin:$PATH"
-   ```
-2. Pasang dependensi dan jalankan pemeriksaan awal:
-   ```bash
    flutter pub get
+   ```
+2. Verifikasi format, analisis statis, dan seluruh test suite:
+   ```bash
    dart format --set-exit-if-changed .
    flutter analyze --fatal-infos --fatal-warnings
    flutter test
    ```
-3. Jalankan emulator atau sambungkan perangkat Android, lalu jalankan aplikasi:
+3. Bangun APK rilis atau jalankan langsung di perangkat:
    ```bash
-   flutter run
+   flutter build apk --release
    ```
 
-## Pengujian dan verifikasi
+## Dokumentasi Teknis
 
-Proyek ini membagi verifikasi menjadi 3 lapisan agar kualitas kode tetap terjaga sebelum pull request digabung.
-
-1. **Analisis statis dan format kode.** Jalankan `dart format --set-exit-if-changed .` dan `flutter analyze --fatal-infos --fatal-warnings`. Target repo adalah nol error dan nol warning.
-2. **Contract test dan property test.** Jalankan `flutter test` untuk memverifikasi kontrak data dan properti tanggal di `test/contract/`. Detail properti yang dijaga tercatat di [docs/verification.md](docs/verification.md).
-3. **E2E lokal dengan Maestro.** Pengujian antarmuka tidak dijalankan di CI karena CI tidak menyalakan emulator. Jalankan flow Maestro secara lokal pada emulator atau perangkat dengan perintah `maestro test maestro/flows/smoke.yaml`. Panduan lengkap dan daftar jebakan Maestro tersedia di [docs/e2e-local.md](docs/e2e-local.md).
-
-## Alur kontribusi dan aturan merge
-
-Branch `main` dikunci dan seluruh perubahan wajib masuk melalui pull request. Satu pull request hanya mengerjakan satu tiket (`REM-xx`) dengan nama branch berpola `rem-02a-deskripsi-singkat` untuk slice, `chore/deskripsi` atau `docs/deskripsi` untuk non-slice.
-
-1. **Tiga gerbang CI wajib hijau.** Pull request diperiksa oleh workflow `Static Analysis` (kelengkapan berkas, format, `flutter analyze`, `flutter test`, dan larangan komentar baru di `lib/` dan `test/`), `Security` (pemindaian rahasia dan larangan commit biner seperti `.apk` atau `.log`), serta `PR Format` (format judul PR, bagian Checklist, dan kewajiban screenshot untuk perubahan UI).
-2. **Aturan PR UI.** Pull request yang menyentuh UI atau memakai label UI wajib menyertakan gambar screenshot pada deskripsi PR sesuai [.github/pull_request_template.md](.github/pull_request_template.md).
-3. **Panduan kontributor.** Aturan lengkap mengenai penamaan judul PR, pembagian tugas, dan pemeriksaan lokal sebelum push dijelaskan di [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Peta dokumentasi
-
-1. [docs/srs.md](docs/srs.md): batasan ruang lingkup aplikasi v1, fitur wajib, dan non-scope.
-2. [docs/peta-jalan.md](docs/peta-jalan.md): status tiket `REM-01` sampai `REM-09` dan urutan bundel pengerjaan.
-3. [docs/kontrak.md](docs/kontrak.md): daftar skenario wajib E2E dari fitur hingga persistensi data.
-4. `docs/specs/`: kontrak teknis per modul (`01-database.md`, `02-navigation.md`, `03-design-system.md`, `04-matkul.md`, `05-tugas.md`, `06-beranda-detail.md`).
-5. [docs/e2e-local.md](docs/e2e-local.md): panduan instalasi Maestro dan alur pengujian E2E lokal per slice.
-6. [docs/verification.md](docs/verification.md): daftar properti yang dijaga dan perintah verifikasi ringan lokal.
+1. [docs/srs.md](docs/srs.md): spesifikasi kebutuhan dan cakupan produk v1.
+2. [docs/peta-jalan.md](docs/peta-jalan.md): peta jalan pengembangan dan riwayat tiket `REM-xx`.
+3. [docs/specs/](docs/specs/): kontrak teknis database, navigasi, sistem desain, mata kuliah, tugas, dan beranda.
+4. [docs/e2e-local.md](docs/e2e-local.md): panduan pengujian E2E lokal menggunakan Maestro.
+5. [CONTRIBUTING.md](CONTRIBUTING.md): aturan kontribusi dan gerbang CI pull request.
