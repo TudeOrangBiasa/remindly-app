@@ -23,6 +23,9 @@ HP tersambung via `adb devices`.
 2. `brief.yaml`: run penuh 9 langkah `AGENT_BRIEF.md` plus screenshot
    per langkah. Jalankan `maestro test maestro/flows/brief.yaml`,
    screenshot tersimpan di folder kerja, lampirkan ke PR, jangan commit.
+3. `calendar.yaml`: tanggal lewat ditolak di CalendarModal, tanggal depan
+   tersimpan.
+4. `dark_mode.yaml`: toggle tema di Beranda, Tugas, dan Matkul.
 
 ## Jebakan yang sudah terbukti
 

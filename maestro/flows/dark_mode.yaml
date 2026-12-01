@@ -1,0 +1,31 @@
+appId: com.remindly.app.remindly_app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: halaman-beranda
+    timeout: 120000
+- assertVisible: Mode gelap
+- takeScreenshot: tema-terang-beranda
+- tapOn: Mode gelap
+- assertVisible: Mode terang
+- assertNotVisible: Mode gelap
+- takeScreenshot: tema-gelap-beranda
+- tapOn: Tugas.*
+- extendedWaitUntil:
+    visible:
+      id: halaman-tugas
+    timeout: 60000
+- assertVisible: Mode terang
+- takeScreenshot: tema-gelap-tugas
+- tapOn: Matkul.*
+- extendedWaitUntil:
+    visible:
+      id: halaman-matkul
+    timeout: 60000
+- assertVisible: Mode terang
+- takeScreenshot: tema-gelap-matkul
+- tapOn: Mode terang
+- assertVisible: Mode gelap
+- assertNotVisible: Mode terang
