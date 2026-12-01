@@ -23,8 +23,9 @@ class FloatingDock extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: AppTokens.fabEdge),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
+          Flexible(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: AppTokens.navWidth),
               child: FloatingNavIcons(

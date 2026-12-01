@@ -345,7 +345,7 @@ class _CoursesPageState extends State<CoursesPage> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        minimum: const EdgeInsets.fromLTRB(AppTokens.headerEdge, 0, 0, 12),
         child: _memilih
             ? MultiSelectActionBar(
                 selectedCount: _terpilih.length,

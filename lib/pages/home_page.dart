@@ -253,7 +253,7 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        minimum: const EdgeInsets.fromLTRB(AppTokens.headerEdge, 0, 0, 12),
         child: FloatingDock(
           selectedIndex: 0,
           onSelected: (i) => widget.onPindahTab?.call(i),

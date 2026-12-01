@@ -45,9 +45,9 @@ void main() {
     expect(AppTokens.glassStroke, const Color(0xFFD1D1D6));
     expect(AppTokens.glassStrokeOpacity, 0.85);
     expect(AppTokens.glassStrokeWidth, 1);
-    expect(AppTokens.glassShadowY, 4);
-    expect(AppTokens.glassShadowBlur, 12);
-    expect(AppTokens.glassDropShadow.a, closeTo(0.14, 0.001));
+    expect(AppTokens.glassShadowY, 2);
+    expect(AppTokens.glassShadowBlur, 8);
+    expect(AppTokens.glassDropShadow.a, closeTo(0.05, 0.001));
     expect(AppTokens.glassHighlightY, 1.5);
     expect(AppTokens.glassHighlightBlur, 2);
     expect(AppTokens.glassInnerHighlight.a, closeTo(0.95, 0.001));

@@ -96,10 +96,10 @@ abstract final class AppTokens {
   static const Color glassStroke = Color(0xFFD1D1D6);
   static const double glassStrokeOpacity = 0.85;
   static const double glassStrokeWidth = 1;
-  static const double glassShadowY = 4;
-  static const double glassShadowBlur = 12;
+  static const double glassShadowY = 2;
+  static const double glassShadowBlur = 8;
   static const Color glassDropShadow = Color.from(
-    alpha: 0.14,
+    alpha: 0.05,
     red: 0,
     green: 0,
     blue: 0,

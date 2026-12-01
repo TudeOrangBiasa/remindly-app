@@ -86,8 +86,13 @@ class FormSheet extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(AppTokens.spaceM),
-                child: aksi,
+                padding: const EdgeInsets.fromLTRB(
+                  AppTokens.headerEdge,
+                  AppTokens.spaceM,
+                  AppTokens.headerEdge,
+                  AppTokens.spaceM,
+                ),
+                child: SizedBox(width: double.infinity, child: aksi),
               ),
             ],
           ),
@@ -166,7 +171,7 @@ ButtonStyle gayaUtama() {
     backgroundColor: AppTokens.primaryOrange,
     foregroundColor: AppTokens.onPrimary,
     shape: const StadiumBorder(),
-    minimumSize: const Size(AppTokens.touchTarget, AppTokens.touchTarget),
+    minimumSize: const Size.fromHeight(52),
     textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
   );
 }
@@ -176,7 +181,7 @@ ButtonStyle gayaHapus() {
     backgroundColor: AppTokens.dangerSoftTint,
     foregroundColor: AppTokens.dangerText,
     shape: const StadiumBorder(),
-    minimumSize: const Size(AppTokens.touchTarget, AppTokens.touchTarget),
+    minimumSize: const Size.fromHeight(52),
     textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
   );
 }
