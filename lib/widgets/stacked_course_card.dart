@@ -57,6 +57,7 @@ class StackedCourseCard extends StatelessWidget {
     this.tinggi,
     this.stacked = false,
     this.onTap,
+    this.onLongPress,
     this.trailing,
     super.key,
   });
@@ -70,6 +71,7 @@ class StackedCourseCard extends StatelessWidget {
   final double? tinggi;
   final bool stacked;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final Widget? trailing;
 
   @override
@@ -87,11 +89,16 @@ class StackedCourseCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: latarMatkul(warna, brightness),
         borderRadius: BorderRadius.circular(AppTokens.radiusHero),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppTokens.segmentShadow,
-            offset: Offset(0, AppTokens.stackedShadowY),
-            blurRadius: AppTokens.stackedShadowBlur,
+            offset: Offset(
+              0,
+              stacked ? AppTokens.stackedShadowY : AppTokens.glassShadowY,
+            ),
+            blurRadius: stacked
+                ? AppTokens.stackedShadowBlur
+                : AppTokens.glassShadowBlur,
           ),
         ],
       ),
@@ -99,6 +106,7 @@ class StackedCourseCard extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           borderRadius: BorderRadius.circular(AppTokens.radiusHero),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

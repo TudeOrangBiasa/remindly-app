@@ -95,10 +95,12 @@ class _TaskListPageState extends State<TaskListPage> {
     if (!mounted) return;
     final hasil = await TugasRepository(db).toggleSelesai(id);
     if (!mounted) return;
-    if (snackbar && hasil != null && hasil.selesai) {
+    if (snackbar && hasil != null) {
       PolishedSnackbar.show(
         context,
-        title: 'Tugas ditandai selesai',
+        title: hasil.selesai
+            ? 'Tugas ditandai selesai'
+            : 'Tugas dikembalikan ke aktif',
         actionLabel: 'Urungkan',
         onAction: () => unawaited(_urungkan(id)),
       );
@@ -366,21 +368,28 @@ class _TaskListPageState extends State<TaskListPage> {
             borderRadius: BorderRadius.circular(AppTokens.radiusCard),
             child: Dismissible(
               key: ValueKey<int>(tugas.id ?? i),
-              direction: tugas.selesai
-                  ? DismissDirection.endToStart
-                  : DismissDirection.horizontal,
               confirmDismiss: (arah) => _konfirmasiGeser(arah, tugas),
-              background: _LatarGeser(
-                warna: dark
-                    ? AppTokens.darkSwipeDoneFill
-                    : AppTokens.orangeTint,
-                tinta: dark
-                    ? AppTokens.primaryOrangeDark
-                    : AppTokens.orangeTintText,
-                ikon: Icons.check_circle_outline,
-                label: 'Selesai',
-                kiri: true,
-              ),
+              background: tugas.selesai
+                  ? _LatarGeser(
+                      warna: dark
+                          ? AppTokens.courseCoolDark
+                          : AppTokens.infoSoftTint,
+                      tinta: AppTokens.infoBlue,
+                      ikon: Icons.undo_rounded,
+                      label: 'Kembalikan',
+                      kiri: true,
+                    )
+                  : _LatarGeser(
+                      warna: dark
+                          ? AppTokens.darkSwipeDoneFill
+                          : AppTokens.orangeTint,
+                      tinta: dark
+                          ? AppTokens.primaryOrangeDark
+                          : AppTokens.orangeTintText,
+                      ikon: Icons.check_circle_outline,
+                      label: 'Selesai',
+                      kiri: true,
+                    ),
               secondaryBackground: _LatarGeser(
                 warna: dark
                     ? AppTokens.darkSwipeDeleteFill
@@ -486,19 +495,19 @@ class _LatarGeser extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final atas = Color.lerp(warna, Colors.black, dark ? 0.28 : 0.08) ?? warna;
     return Container(
       alignment: kiri ? Alignment.centerLeft : Alignment.centerRight,
       padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceL),
       decoration: BoxDecoration(
-        color: warna,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [atas, warna],
+        ),
         borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-        boxShadow: const [
-          BoxShadow(
-            color: AppTokens.glassDropShadow,
-            offset: Offset(0, AppTokens.glassShadowY),
-            blurRadius: AppTokens.glassShadowBlur,
-          ),
-        ],
+        border: Border.all(color: tinta.withValues(alpha: dark ? 0.28 : 0.16)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

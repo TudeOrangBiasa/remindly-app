@@ -294,9 +294,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                         key: Key('tugas-${t.id}'),
                                         confirmDismiss: (arah) =>
                                             _geser(t, arah),
-                                        background: _LatarGeser.selesai(),
-                                        secondaryBackground:
-                                            _LatarGeser.hapus(),
+                                        background: t.selesai
+                                            ? _LatarGeser.kembalikan(context)
+                                            : _LatarGeser.selesai(context),
+                                        secondaryBackground: _LatarGeser.hapus(
+                                          context,
+                                        ),
                                         child: kartu,
                                       ),
                                     ),
@@ -364,29 +367,83 @@ class _Kepala extends StatelessWidget {
 }
 
 class _LatarGeser extends StatelessWidget {
-  const new({required this.selesai});
+  const new({
+    required this.warna,
+    required this.tinta,
+    required this.ikon,
+    required this.label,
+    required this.kiri,
+  });
 
-  factory selesai() => const _LatarGeser(selesai: true);
-  factory hapus() => const _LatarGeser(selesai: false);
+  factory selesai(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return _LatarGeser(
+      warna: dark ? AppTokens.darkSwipeDoneFill : AppTokens.orangeTint,
+      tinta: dark ? AppTokens.primaryOrangeDark : AppTokens.orangeTintText,
+      ikon: Icons.check_circle_outline,
+      label: 'Selesai',
+      kiri: true,
+    );
+  }
 
-  final bool selesai;
+  factory kembalikan(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return _LatarGeser(
+      warna: dark ? AppTokens.courseCoolDark : AppTokens.infoSoftTint,
+      tinta: AppTokens.infoBlue,
+      ikon: Icons.undo_rounded,
+      label: 'Kembalikan',
+      kiri: true,
+    );
+  }
+
+  factory hapus(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return _LatarGeser(
+      warna: dark ? AppTokens.darkSwipeDeleteFill : AppTokens.dangerSoftTint,
+      tinta: dark ? AppTokens.dangerRed : AppTokens.dangerText,
+      ikon: Icons.delete_outline,
+      label: 'Hapus',
+      kiri: false,
+    );
+  }
+
+  final Color warna;
+  final Color tinta;
+  final IconData ikon;
+  final String label;
+  final bool kiri;
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final atas = Color.lerp(warna, Colors.black, dark ? 0.28 : 0.08) ?? warna;
     return Container(
-      alignment: selesai ? Alignment.centerLeft : Alignment.centerRight,
-      padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceM),
+      alignment: kiri ? Alignment.centerLeft : Alignment.centerRight,
+      padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceL),
       decoration: BoxDecoration(
-        color: selesai ? AppTokens.successGreen : AppTokens.dangerRed,
-        borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-      ),
-      child: Text(
-        selesai ? 'Selesai' : 'Hapus',
-        style: const TextStyle(
-          color: AppTokens.onPrimary,
-          fontSize: AppTokens.teksMeta,
-          fontWeight: FontWeight.w600,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [atas, warna],
         ),
+        borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+        border: Border.all(color: tinta.withValues(alpha: dark ? 0.28 : 0.16)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(ikon, color: tinta),
+          const SizedBox(height: AppTokens.spaceXS),
+          Text(
+            label,
+            style: TextStyle(
+              color: tinta,
+              fontSize: AppTokens.teksKecil,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }

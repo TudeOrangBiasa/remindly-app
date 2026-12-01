@@ -128,7 +128,7 @@ appId: com.remindly.app.remindly_app
 
 - tapOn:
     id: nav-2
-- tapOn:
+- longPressOn:
     id: baris-matkul-1
 - tapOn:
     id: hapus-matkul

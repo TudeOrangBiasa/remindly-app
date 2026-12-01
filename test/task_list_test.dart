@@ -426,5 +426,46 @@ void main() {
       expect(find.textContaining('Belum ada tugas'), findsOneWidget);
       await tutupDb(tester, db);
     });
+
+    testWidgets('tab selesai geser kanan kembalikan tugas ke aktif', (
+      tester,
+    ) async {
+      final db = await bukaDb(tester);
+      final matkul = await bacaDb(
+        tester,
+        () => MataKuliahRepository(db).tambah(const MataKuliah(nama: 'Kimia')),
+      );
+      await bacaDb(
+        tester,
+        () => TugasRepository(db).tambah(
+          Tugas(
+            matkulId: matkul,
+            judul: 'PR 1',
+            deadline: DateTime.now().add(const Duration(days: 1)),
+            selesai: true,
+          ),
+        ),
+      );
+      await pumpDaftar(tester, db);
+
+      await tester.tap(find.text('Selesai'));
+      await tester.pumpAndSettle();
+      expect(find.text('PR 1'), findsOneWidget);
+
+      await geser(tester, const Offset(600, 0));
+      await tester.pump(AppTokens.motionMedium);
+      await biarDbSelesai(tester);
+      await tester.pump();
+      expect(find.text('Tugas dikembalikan ke aktif'), findsOneWidget);
+
+      final hasil = await bacaDb(
+        tester,
+        () => TugasRepository(db).daftar(FilterTugas.semua),
+      );
+      expect(hasil.single.selesai, isFalse);
+      await tester.pump(AppTokens.motionMedium);
+      await biarDbSelesai(tester);
+      await tutupDb(tester, db);
+    });
   });
 }

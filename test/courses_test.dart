@@ -137,7 +137,7 @@ void main() {
       );
       await pumpAda(tester, db);
 
-      await tester.tap(find.text('Fisika'));
+      await tester.longPress(find.text('Fisika'));
       await biarDbSelesai(tester);
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -170,7 +170,7 @@ void main() {
       );
       await pumpAda(tester, db);
 
-      await tester.tap(find.text('Kimia'));
+      await tester.longPress(find.text('Kimia'));
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsIdentifier('hapus-matkul'));
       await tester.pumpAndSettle();
@@ -210,7 +210,7 @@ void main() {
       );
       await pumpAda(tester, db);
 
-      await tester.tap(find.text('Biologi'));
+      await tester.longPress(find.text('Biologi'));
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsIdentifier('hapus-matkul'));
       await tester.pumpAndSettle();
@@ -226,6 +226,26 @@ void main() {
         await bacaDb(tester, () => MataKuliahRepository(db).perId(id)),
         isNotNull,
       );
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('ketuk kartu matkul membuka detail mata kuliah', (
+      tester,
+    ) async {
+      final db = await bukaDb(tester);
+      await bacaDb(
+        tester,
+        () => MataKuliahRepository(db).tambah(const MataKuliah(nama: 'Fisika')),
+      );
+      await pumpAda(tester, db);
+
+      await tester.tap(find.text('Fisika'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      await biarDbSelesai(tester);
+      await tester.pump();
+
+      expect(find.text('Detail Mata Kuliah'), findsOneWidget);
       await tutupDb(tester, db);
     });
   });

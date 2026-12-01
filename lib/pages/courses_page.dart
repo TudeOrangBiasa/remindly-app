@@ -454,7 +454,8 @@ class _KartuTumpuk extends StatelessWidget {
         warna: m.warna,
         tinggi: 136,
         stacked: true,
-        onTap: onTap ?? () => onUbah(ada, awal: m),
+        onTap: onTap ?? (m.id == null ? null : () => onDetail(m.id!)),
+        onLongPress: onTap == null ? () => onUbah(ada, awal: m) : null,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

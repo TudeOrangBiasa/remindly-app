@@ -381,8 +381,10 @@ class _KorselMatkul extends StatelessWidget {
       return const SizedBox.shrink();
     }
     return SizedBox(
-      height: AppTokens.courseCardHeight,
+      height: AppTokens.courseCardHeight + AppTokens.spaceS,
       child: ListView.separated(
+        clipBehavior: Clip.none,
+        padding: const EdgeInsets.symmetric(vertical: AppTokens.spaceXS),
         scrollDirection: Axis.horizontal,
         itemCount: matkul.length,
         separatorBuilder: (_, _) => const SizedBox(width: AppTokens.spaceS),
