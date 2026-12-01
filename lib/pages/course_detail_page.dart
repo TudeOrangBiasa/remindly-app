@@ -222,7 +222,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       else
                         _Kepala(onKembali: () => Navigator.of(context).pop()),
                       Padding(
-                        padding: const EdgeInsets.all(AppTokens.spaceM),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppTokens.headerEdge,
+                          vertical: AppTokens.spaceM,
+                        ),
                         child: CourseSummaryCard(
                           nama: data.matkul.nama,
                           selesai: selesai,
@@ -233,7 +236,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppTokens.spaceM,
+                          horizontal: AppTokens.headerEdge,
                         ),
                         child: SegmentedPillTrack(
                           labels: ['Aktif ($aktif)', 'Selesai ($selesai)'],
@@ -254,7 +257,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                               )
                             : ListView.builder(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: AppTokens.spaceM,
+                                  horizontal: AppTokens.headerEdge,
                                 ),
                                 itemCount: tampil.length,
                                 itemBuilder: (context, i) {
@@ -320,9 +323,9 @@ class _Kepala extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceS,
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceS,
       ),
       child: Row(

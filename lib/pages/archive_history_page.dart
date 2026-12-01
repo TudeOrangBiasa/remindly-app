@@ -261,9 +261,9 @@ class _ArchiveHistoryPageState extends State<ArchiveHistoryPage> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppTokens.spaceM,
+            AppTokens.headerEdge,
             AppTokens.spaceS,
-            AppTokens.spaceM,
+            AppTokens.headerEdge,
             0,
           ),
           child: Column(
