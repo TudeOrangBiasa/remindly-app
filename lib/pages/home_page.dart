@@ -218,7 +218,9 @@ class _HomePageState extends State<HomePage> {
                     const SizedBox(height: AppTokens.spaceL),
                     _JudulSeksi(
                       judul: 'Mata Kuliah',
-                      aksi: '+ Baru',
+                      aksi: 'Baru',
+                      ikon: Icons.add_rounded,
+                      ikonDiDepan: true,
                       onAksi: _bukaMatkul,
                     ),
                     const SizedBox(height: AppTokens.spaceS),
@@ -234,7 +236,9 @@ class _HomePageState extends State<HomePage> {
                   else ...[
                     _JudulSeksi(
                       judul: 'Tugas Terdekat',
-                      aksi: 'Lihat semua ›',
+                      aksi: 'Lihat semua',
+                      ikon: Icons.chevron_right_rounded,
+                      ikonDiDepan: false,
                       onAksi: _lihatSemua,
                     ),
                     const SizedBox(height: AppTokens.spaceS),
@@ -321,15 +325,33 @@ class _Kepala extends StatelessWidget {
 }
 
 class _JudulSeksi extends StatelessWidget {
-  const new({required this.judul, required this.aksi, required this.onAksi});
+  const new({
+    required this.judul,
+    required this.aksi,
+    required this.ikon,
+    required this.ikonDiDepan,
+    required this.onAksi,
+  });
 
   final String judul;
   final String aksi;
+  final IconData ikon;
+  final bool ikonDiDepan;
   final VoidCallback onAksi;
 
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
+    final ikonWidget = Icon(
+      ikon,
+      size: ikonDiDepan ? 16 : 18,
+      color: AppTokens.primaryOrange,
+    );
+    const teksWidget = TextStyle(
+      color: AppTokens.primaryOrange,
+      fontSize: AppTokens.teksMeta,
+      fontWeight: FontWeight.w600,
+    );
     return Row(
       children: [
         Text(
@@ -345,17 +367,24 @@ class _JudulSeksi extends StatelessWidget {
           onTap: onAksi,
           borderRadius: BorderRadius.circular(AppTokens.radiusPill),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.spaceS,
-              vertical: AppTokens.spaceXS,
+            padding: const EdgeInsets.only(
+              left: AppTokens.spaceS,
+              top: AppTokens.spaceXS,
+              bottom: AppTokens.spaceXS,
             ),
-            child: Text(
-              aksi,
-              style: const TextStyle(
-                color: AppTokens.primaryOrange,
-                fontSize: AppTokens.teksMeta,
-                fontWeight: FontWeight.w600,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (ikonDiDepan) ...[
+                  ikonWidget,
+                  const SizedBox(width: 2),
+                  Text(aksi, style: teksWidget),
+                ] else ...[
+                  Text(aksi, style: teksWidget),
+                  const SizedBox(width: 2),
+                  ikonWidget,
+                ],
+              ],
             ),
           ),
         ),
