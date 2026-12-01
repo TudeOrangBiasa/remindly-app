@@ -11,6 +11,10 @@ appId: com.remindly.app.remindly_app
     visible:
       id: halaman-matkul
     timeout: 60000
+- tapOn: Tambah mata kuliah
+- extendedWaitUntil:
+    visible: .*Tambah Mata Kuliah.*
+    timeout: 60000
 - tapOn:
     id: tambah-dock
 - extendedWaitUntil:

@@ -5,6 +5,7 @@ import 'package:remindly_app/database/app_database.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
+import 'package:remindly_app/pages/archive_history_page.dart';
 import 'package:remindly_app/pages/course_detail_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/choice_pill.dart';
@@ -12,7 +13,10 @@ import 'package:remindly_app/widgets/delete_confirm_dialog.dart';
 import 'package:remindly_app/widgets/floating_dock.dart';
 import 'package:remindly_app/widgets/form_sheet.dart';
 import 'package:remindly_app/widgets/header_action_group.dart';
+import 'package:remindly_app/widgets/multi_select_action_bar.dart';
+import 'package:remindly_app/widgets/multi_select_header.dart';
 import 'package:remindly_app/widgets/polished_snackbar.dart';
+import 'package:remindly_app/widgets/selection_checkbox.dart';
 import 'package:remindly_app/widgets/stacked_course_card.dart';
 import 'package:remindly_app/widgets/stroke_icon.dart';
 import 'package:remindly_app/widgets/theme_toggle.dart';
@@ -53,6 +57,9 @@ class CoursesPage extends StatefulWidget {
 class _CoursesPageState extends State<CoursesPage> {
   late Future<Database> _db;
   Future<List<_Ringkasan>>? _daftar;
+  List<_Ringkasan> _terlihat = const <_Ringkasan>[];
+  bool _memilih = false;
+  final Set<int> _terpilih = <int>{};
 
   @override
   void initState() {
@@ -61,14 +68,103 @@ class _CoursesPageState extends State<CoursesPage> {
     unawaited(_muat());
   }
 
-  static void _nihil() {}
-
   Future<void> _muat() async {
     final db = await _db;
     if (!mounted) return;
+    final data = await _baca(db);
+    if (!mounted) return;
     setState(() {
-      _daftar = _baca(db);
+      _daftar = Future<List<_Ringkasan>>.value(data);
+      _terlihat = data;
+      final ids = data.map((r) => r.matkul.id).whereType<int>().toSet();
+      _terpilih.removeWhere((id) => !ids.contains(id));
     });
+  }
+
+  void _mulaiPilih() {
+    setState(() {
+      _memilih = true;
+      _terpilih.clear();
+    });
+  }
+
+  void _batalPilih() {
+    setState(() {
+      _memilih = false;
+      _terpilih.clear();
+    });
+  }
+
+  void _pilihSemua() {
+    setState(() {
+      _terpilih
+        ..clear()
+        ..addAll(_terlihat.map((r) => r.matkul.id).whereType<int>());
+    });
+  }
+
+  void _togglePilih(int id) {
+    setState(() {
+      if (!_terpilih.add(id)) _terpilih.remove(id);
+    });
+  }
+
+  Future<void> _arsipkan() async {
+    final ids = _terpilih.toList();
+    if (ids.isEmpty) return;
+    final db = await _db;
+    if (!mounted) return;
+    await MataKuliahRepository(db).arsipkanBatch(ids);
+    if (!mounted) return;
+    _batalPilih();
+    unawaited(_muat());
+  }
+
+  Future<void> _hapusTerpilih() async {
+    final ids = _terpilih.toList();
+    if (ids.isEmpty || !mounted) return;
+    final yakin = await mintaKonfirmasiHapus(
+      context,
+      nama: '${ids.length} mata kuliah',
+      pesan: 'Mata kuliah yang dihapus tidak bisa dikembalikan.',
+    );
+    if (!yakin || !mounted) return;
+    final db = await _db;
+    if (!mounted) return;
+    try {
+      await MataKuliahRepository(db).hapusBatch(ids);
+    } on MatkulHasTugasException catch (e) {
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('Tidak bisa hapus'),
+          content: Text(
+            'Masih ada ${e.jumlah} tugas aktif pada mata kuliah terpilih.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(),
+              child: const Text('Mengerti'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+    _batalPilih();
+    unawaited(_muat());
+  }
+
+  Future<void> _bukaArsip() async {
+    final db = await _db;
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => ArchiveHistoryPage(db: db)),
+    );
+    if (!mounted) return;
+    unawaited(_muat());
   }
 
   Future<List<_Ringkasan>> _baca(Database db) async {
@@ -177,11 +273,18 @@ class _CoursesPageState extends State<CoursesPage> {
             return ListView(
               padding: const EdgeInsets.all(AppTokens.spaceM),
               children: [
-                _Kepala(
-                  kosong: data == null || data.isEmpty,
-                  onOptions: _nihil,
-                  onHistory: _nihil,
-                ),
+                if (_memilih)
+                  MultiSelectHeader(
+                    count: _terpilih.length,
+                    onSelectAll: _pilihSemua,
+                    onCancel: _batalPilih,
+                  )
+                else
+                  _Kepala(
+                    kosong: data == null || data.isEmpty,
+                    onOptions: _mulaiPilih,
+                    onHistory: () => unawaited(_bukaArsip()),
+                  ),
                 const SizedBox(height: AppTokens.spaceM),
                 if (data == null)
                   const Padding(
@@ -192,16 +295,50 @@ class _CoursesPageState extends State<CoursesPage> {
                   _Kosong(onTambah: () => unawaited(_tambahBaru()))
                 else
                   for (var i = 0; i < data.length; i++)
-                    Transform.translate(
-                      offset: Offset(0, i == 0 ? 0 : -AppTokens.stackedOverlap),
-                      child: _KartuTumpuk(
-                        ringkasan: data[i],
-                        ada: [for (final r in data) r.matkul],
-                        onUbah: _bukaForm,
-                        onHapus: _hapus,
-                        onDetail: _bukaDetail,
+                    if (_memilih)
+                      Transform.translate(
+                        offset: Offset(
+                          0,
+                          i == 0 ? 0 : -AppTokens.stackedOverlap,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SelectionCheckbox(
+                              selected: _terpilih.contains(data[i].matkul.id),
+                              label: 'Pilih ${data[i].matkul.nama}',
+                            ),
+                            const SizedBox(width: AppTokens.spaceS),
+                            Expanded(
+                              child: _KartuTumpuk(
+                                ringkasan: data[i],
+                                ada: [for (final r in data) r.matkul],
+                                onUbah: _bukaForm,
+                                onHapus: _hapus,
+                                onDetail: _bukaDetail,
+                                onTap: () {
+                                  final id = data[i].matkul.id;
+                                  if (id != null) _togglePilih(id);
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      Transform.translate(
+                        offset: Offset(
+                          0,
+                          i == 0 ? 0 : -AppTokens.stackedOverlap,
+                        ),
+                        child: _KartuTumpuk(
+                          ringkasan: data[i],
+                          ada: [for (final r in data) r.matkul],
+                          onUbah: _bukaForm,
+                          onHapus: _hapus,
+                          onDetail: _bukaDetail,
+                        ),
                       ),
-                    ),
               ],
             );
           },
@@ -209,11 +346,17 @@ class _CoursesPageState extends State<CoursesPage> {
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: FloatingDock(
-          selectedIndex: 2,
-          onSelected: (i) => widget.onPindahTab?.call(i),
-          onAdd: () => unawaited(_tambahBaru()),
-        ),
+        child: _memilih
+            ? MultiSelectActionBar(
+                selectedCount: _terpilih.length,
+                onArchive: () => unawaited(_arsipkan()),
+                onDelete: () => unawaited(_hapusTerpilih()),
+              )
+            : FloatingDock(
+                selectedIndex: 2,
+                onSelected: (i) => widget.onPindahTab?.call(i),
+                onAdd: () => unawaited(_tambahBaru()),
+              ),
       ),
     );
   }
@@ -277,6 +420,7 @@ class _KartuTumpuk extends StatelessWidget {
     required this.onUbah,
     required this.onHapus,
     required this.onDetail,
+    this.onTap,
   });
 
   final _Ringkasan ringkasan;
@@ -284,6 +428,7 @@ class _KartuTumpuk extends StatelessWidget {
   final void Function(List<MataKuliah>, {MataKuliah? awal}) onUbah;
   final ValueChanged<MataKuliah> onHapus;
   final ValueChanged<int> onDetail;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -303,7 +448,7 @@ class _KartuTumpuk extends StatelessWidget {
         total: ringkasan.total,
         selesai: ringkasan.selesai,
         warna: m.warna,
-        onTap: () => onUbah(ada, awal: m),
+        onTap: onTap ?? () => onUbah(ada, awal: m),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

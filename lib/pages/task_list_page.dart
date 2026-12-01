@@ -6,11 +6,14 @@ import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
+import 'package:remindly_app/pages/archive_history_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/delete_confirm_dialog.dart';
 import 'package:remindly_app/widgets/floating_dock.dart';
 import 'package:remindly_app/widgets/header_action_group.dart';
+import 'package:remindly_app/widgets/multi_select_action_bar.dart';
+import 'package:remindly_app/widgets/multi_select_header.dart';
 import 'package:remindly_app/widgets/polished_snackbar.dart';
 import 'package:remindly_app/widgets/segmented_pill_track.dart';
 import 'package:remindly_app/widgets/task_card.dart';
@@ -44,6 +47,8 @@ class _TaskListPageState extends State<TaskListPage> {
   late Future<Database> _db;
   _Daftar? _data;
   FilterTugas _filter = FilterTugas.belumSelesai;
+  bool _memilih = false;
+  final Set<int> _terpilih = <int>{};
 
   @override
   void initState() {
@@ -65,6 +70,8 @@ class _TaskListPageState extends State<TaskListPage> {
             if (m.id != null) m.id!: m,
         },
       );
+      final ids = tugas.map((t) => t.id).whereType<int>().toSet();
+      _terpilih.removeWhere((id) => !ids.contains(id));
     });
   }
 
@@ -138,6 +145,72 @@ class _TaskListPageState extends State<TaskListPage> {
     return false;
   }
 
+  void _mulaiPilih() {
+    setState(() {
+      _memilih = true;
+      _terpilih.clear();
+    });
+  }
+
+  void _batalPilih() {
+    setState(() {
+      _memilih = false;
+      _terpilih.clear();
+    });
+  }
+
+  void _pilihSemua() {
+    final data = _data;
+    if (data == null) return;
+    final terlihat = _saring(data.tugas, DateTime.now());
+    setState(() {
+      _terpilih
+        ..clear()
+        ..addAll(terlihat.map((t) => t.id).whereType<int>());
+    });
+  }
+
+  void _togglePilih(int id) {
+    setState(() {
+      if (!_terpilih.add(id)) _terpilih.remove(id);
+    });
+  }
+
+  Future<void> _arsipkan() async {
+    final ids = _terpilih.toList();
+    if (ids.isEmpty) return;
+    final db = await _db;
+    await TugasRepository(db).arsipkanBatch(ids);
+    if (!mounted) return;
+    _batalPilih();
+    unawaited(_muat());
+  }
+
+  Future<void> _hapusTerpilih() async {
+    final ids = _terpilih.toList();
+    if (ids.isEmpty || !mounted) return;
+    final yakin = await mintaKonfirmasiHapus(
+      context,
+      nama: '${ids.length} tugas',
+      pesan: 'Tugas yang dihapus tidak bisa dikembalikan lagi.',
+    );
+    if (!yakin || !mounted) return;
+    final db = await _db;
+    await TugasRepository(db).hapusBatch(ids);
+    if (!mounted) return;
+    _batalPilih();
+    unawaited(_muat());
+  }
+
+  Future<void> _bukaArsip() async {
+    final db = await _db;
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => ArchiveHistoryPage(db: db)),
+    );
+    if (mounted) unawaited(_muat());
+  }
+
   List<Tugas> _saring(List<Tugas> semua, DateTime sekarang) {
     switch (_filter) {
       case FilterTugas.semua:
@@ -168,31 +241,50 @@ class _TaskListPageState extends State<TaskListPage> {
             _Kepala(
               aktif: aktif,
               tampilHitungan: data != null && semua.isEmpty,
+              memilih: _memilih,
+              jumlahPilih: _terpilih.length,
+              onOptions: _mulaiPilih,
+              onHistory: () => unawaited(_bukaArsip()),
+              onSelectAll: _pilihSemua,
+              onCancel: _batalPilih,
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceM),
-              child: SegmentedPillTrack(
-                labels: _labelFilter,
-                selectedIndex: _filter.index,
-                onSelected: (i) {
-                  final filter = FilterTugas.values[i];
-                  if (filter == _filter) return;
-                  setState(() => _filter = filter);
-                },
+            if (!_memilih) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTokens.spaceM,
+                ),
+                child: SegmentedPillTrack(
+                  labels: _labelFilter,
+                  selectedIndex: _filter.index,
+                  onSelected: (i) {
+                    final filter = FilterTugas.values[i];
+                    if (filter == _filter) return;
+                    setState(() {
+                      _filter = filter;
+                      _terpilih.clear();
+                    });
+                  },
+                ),
               ),
-            ),
-            const SizedBox(height: AppTokens.spaceS),
+              const SizedBox(height: AppTokens.spaceS),
+            ],
             Expanded(child: _isi(data, sekarang)),
           ],
         ),
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: FloatingDock(
-          selectedIndex: 1,
-          onSelected: (i) => widget.onPindahTab?.call(i),
-          onAdd: () => unawaited(_bukaForm()),
-        ),
+        child: _memilih
+            ? MultiSelectActionBar(
+                selectedCount: _terpilih.length,
+                onArchive: () => unawaited(_arsipkan()),
+                onDelete: () => unawaited(_hapusTerpilih()),
+              )
+            : FloatingDock(
+                selectedIndex: 1,
+                onSelected: (i) => widget.onPindahTab?.call(i),
+                onAdd: () => unawaited(_bukaForm()),
+              ),
       ),
     );
   }
@@ -250,6 +342,23 @@ class _TaskListPageState extends State<TaskListPage> {
       itemCount: terlihat.length,
       itemBuilder: (context, i) {
         final tugas = terlihat[i];
+        final id = tugas.id;
+        final kartu = TaskCard(
+          tugas: tugas,
+          matkul: data.matkul[tugas.matkulId],
+          sekarang: sekarang,
+          memilih: _memilih,
+          terpilih: id != null && _terpilih.contains(id),
+          onToggle: () => unawaited(_toggle(tugas)),
+          onBuka: () => unawaited(_bukaForm(awal: tugas)),
+          onPilih: id == null ? () {} : () => _togglePilih(id),
+        );
+        if (_memilih) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppTokens.spaceS),
+            child: kartu,
+          );
+        }
         return Padding(
           padding: const EdgeInsets.only(bottom: AppTokens.spaceS),
           child: Dismissible(
@@ -272,13 +381,7 @@ class _TaskListPageState extends State<TaskListPage> {
               label: 'Hapus',
               kiri: false,
             ),
-            child: TaskCard(
-              tugas: tugas,
-              matkul: data.matkul[tugas.matkulId],
-              sekarang: sekarang,
-              onToggle: () => unawaited(_toggle(tugas)),
-              onBuka: () => unawaited(_bukaForm(awal: tugas)),
-            ),
+            child: kartu,
           ),
         );
       },
@@ -287,10 +390,25 @@ class _TaskListPageState extends State<TaskListPage> {
 }
 
 class _Kepala extends StatelessWidget {
-  const new({required this.aktif, required this.tampilHitungan});
+  const new({
+    required this.aktif,
+    required this.tampilHitungan,
+    required this.memilih,
+    required this.jumlahPilih,
+    required this.onOptions,
+    required this.onHistory,
+    required this.onSelectAll,
+    required this.onCancel,
+  });
 
   final int aktif;
   final bool tampilHitungan;
+  final bool memilih;
+  final int jumlahPilih;
+  final VoidCallback onOptions;
+  final VoidCallback onHistory;
+  final VoidCallback onSelectAll;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -302,35 +420,41 @@ class _Kepala extends StatelessWidget {
         AppTokens.spaceM,
         AppTokens.spaceM,
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: memilih
+          ? MultiSelectHeader(
+              count: jumlahPilih,
+              onSelectAll: onSelectAll,
+              onCancel: onCancel,
+            )
+          : Row(
               children: [
-                Text(
-                  'Tugas',
-                  style: TextStyle(
-                    color: AppTokens.textPrimary(brightness),
-                    fontSize: AppTokens.judulHalaman,
-                    fontWeight: FontWeight.w700,
-                    height: 1.1,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Tugas',
+                        style: TextStyle(
+                          color: AppTokens.textPrimary(brightness),
+                          fontSize: AppTokens.judulHalaman,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                        ),
+                      ),
+                      if (tampilHitungan)
+                        Text(
+                          '$aktif tugas aktif',
+                          style: TextStyle(
+                            color: AppTokens.textSecondary(brightness),
+                            fontSize: AppTokens.teksKecil,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-                if (tampilHitungan)
-                  Text(
-                    '$aktif tugas aktif',
-                    style: TextStyle(
-                      color: AppTokens.textSecondary(brightness),
-                      fontSize: AppTokens.teksKecil,
-                    ),
-                  ),
+                HeaderTrailing(onOptions: onOptions, onHistory: onHistory),
               ],
             ),
-          ),
-          const HeaderTrailing(onOptions: _tanpaAksi, onHistory: _tanpaAksi),
-        ],
-      ),
     );
   }
 }
@@ -470,5 +594,3 @@ class _KotakKosong extends StatelessWidget {
     );
   }
 }
-
-void _tanpaAksi() {}

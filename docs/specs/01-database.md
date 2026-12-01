@@ -22,7 +22,7 @@ Acuan SRS 2.3 dan 4.3, SRS 2.1.3, 3.1, 3.2, 5 (REM-10). Fondasi paling berisiko,
 9. Daftar default (`semua()`, `daftar()`, `daftarPerMatkul()`) menyembunyikan arsip; tambah `termasukArsip: true` untuk menampilkan. `daftarArsip()` untuk halaman `18 · Arsip & Riwayat`.
 10. `completed_at` diisi saat tugas menjadi selesai (`tambah`/`ubah`/`toggleSelesai`), dikosongkan saat dibuka kembali.
 11. Setiap `Selesai`, `Dihapus`, `Diarsipkan`, `Dipulihkan` tercatat di `riwayat_aktivitas`; `riwayat()` default 30 hari terakhir untuk halaman `19 · Riwayat Aktivitas`. `riwayat.matkul_id` tanpa FK agar baris selamat saat matkul/tugas dihapus.
-12. Batch `arsipkanBatch(ids)` / `hapusBatch(ids)` atomik per batch; `hapusBatch` matkul validasi semua dulu sebelum mutasi. `pulihkan(id)` = `restoreItem` tiket, false bila tidak ada / tidak diarsip.
+12. Batch `arsipkanBatch(ids)` / `hapusBatch(ids)` atomik per batch; `hapusBatch` matkul validasi semua dulu sebelum mutasi. `hapusBatch` matkul snapshot `judul` sebelum mutasi agar baris riwayat tetap bernama. `pulihkan(id)` = `restoreItem` tiket, false bila tidak ada / tidak diarsip.
 
 ## Migrasi
 

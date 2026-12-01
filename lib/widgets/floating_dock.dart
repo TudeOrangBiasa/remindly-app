@@ -24,11 +24,16 @@ class FloatingDock extends StatelessWidget {
       padding: const EdgeInsets.only(right: AppTokens.fabEdge),
       child: Row(
         children: [
-          FloatingNavIcons(
-            selectedIndex: selectedIndex,
-            onSelected: onSelected,
+          Expanded(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: AppTokens.navWidth),
+              child: FloatingNavIcons(
+                selectedIndex: selectedIndex,
+                onSelected: onSelected,
+              ),
+            ),
           ),
-          const Spacer(),
+          const SizedBox(width: AppTokens.headerGap),
           Semantics(
             identifier: addIdentifier ?? 'tambah-dock',
             container: true,
