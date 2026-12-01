@@ -1,9 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/pill_scrub_bar.dart';
 import 'package:remindly_app/widgets/stroke_icon.dart';
 
 class FloatingNavIcons extends StatelessWidget {
@@ -26,18 +24,6 @@ class FloatingNavIcons extends StatelessWidget {
     _NavItem(RemindlyGlyph.tasks, 'Tugas'),
     _NavItem(RemindlyGlyph.book, 'Mata Kuliah'),
   ];
-
-  void _scrubTo(double dx, double width) {
-    if (width <= 0) return;
-    final target = ((dx / width) * _destinations.length).floor().clamp(
-      0,
-      _destinations.length - 1,
-    );
-    if (target != selectedIndex) {
-      unawaited(HapticFeedback.selectionClick());
-      onSelected(target);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,38 +59,47 @@ class FloatingNavIcons extends StatelessWidget {
               horizontal: AppTokens.navPaddingH,
               vertical: AppTokens.navPaddingV,
             ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final width = constraints.maxWidth;
-                return GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onLongPressStart: (details) {
-                    unawaited(HapticFeedback.selectionClick());
-                    _scrubTo(details.localPosition.dx, width);
-                  },
-                  onLongPressMoveUpdate: (details) =>
-                      _scrubTo(details.localPosition.dx, width),
-                  onHorizontalDragStart: (details) =>
-                      _scrubTo(details.localPosition.dx, width),
-                  onHorizontalDragUpdate: (details) =>
-                      _scrubTo(details.localPosition.dx, width),
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < _destinations.length; i++)
-                        Expanded(
-                          child: _NavButton(
-                            item: _destinations[i],
-                            index: i,
-                            selected: i == selectedIndex,
-                            activeFill: activeFill,
-                            activeIcon: activeIcon,
-                            onTap: () => onSelected(i),
-                          ),
-                        ),
-                    ],
+            child: PillScrubBar(
+              itemCount: _destinations.length,
+              selectedIndex: selectedIndex,
+              onSelected: onSelected,
+              pillBuilder: (context, {required scrubbing}) {
+                return Center(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: activeFill,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                      boxShadow: scrubbing
+                          ? [
+                              BoxShadow(
+                                color: activeIcon.withValues(
+                                  alpha: dark ? 0.28 : 0.22,
+                                ),
+                                blurRadius: 10,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: const SizedBox(
+                      width: AppTokens.navActiveWidth,
+                      height: AppTokens.navActiveHeight,
+                    ),
                   ),
                 );
               },
+              itemBuilder:
+                  (context, i, {required activeVisual, required showSlotPill}) {
+                    return _NavButton(
+                      item: _destinations[i],
+                      index: i,
+                      selected: activeVisual,
+                      showSlotPill: showSlotPill,
+                      activeFill: activeFill,
+                      activeIcon: activeIcon,
+                      onTap: () => onSelected(i),
+                    );
+                  },
             ),
           ),
         ),
@@ -125,6 +120,7 @@ class _NavButton extends StatelessWidget {
     required this.item,
     required this.index,
     required this.selected,
+    required this.showSlotPill,
     required this.activeFill,
     required this.activeIcon,
     required this.onTap,
@@ -133,6 +129,7 @@ class _NavButton extends StatelessWidget {
   final _NavItem item;
   final int index;
   final bool selected;
+  final bool showSlotPill;
   final Color activeFill;
   final Color activeIcon;
   final VoidCallback onTap;
@@ -154,9 +151,9 @@ class _NavButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppTokens.radiusPill),
           child: Center(
             child: DecoratedBox(
-              key: selected ? FloatingNavIcons.activeKey : null,
+              key: showSlotPill ? FloatingNavIcons.activeKey : null,
               decoration: BoxDecoration(
-                color: selected ? activeFill : null,
+                color: showSlotPill ? activeFill : null,
                 borderRadius: BorderRadius.circular(AppTokens.radiusPill),
               ),
               child: SizedBox(
