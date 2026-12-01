@@ -251,12 +251,14 @@ abstract final class AppTokens {
   }
 
   static Color actionPillSurface(Brightness brightness) {
-    return brightness == Brightness.dark ? darkElevated : lightBackground;
+    return brightness == Brightness.dark
+        ? const Color(0xFF4E3419)
+        : lightBackground;
   }
 
   static Color archiveActionInk(Brightness brightness) {
     return brightness == Brightness.dark
-        ? primaryOrangeDark
+        ? const Color(0xFFFFB040)
         : archiveActionText;
   }
 
