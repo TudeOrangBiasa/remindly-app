@@ -21,7 +21,7 @@ class FloatingDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: AppTokens.fabEdge),
+      padding: const EdgeInsets.only(right: AppTokens.fabEdge, bottom: 12),
       child: Row(
         children: [
           Expanded(
