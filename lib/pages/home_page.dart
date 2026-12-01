@@ -229,34 +229,38 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ],
                   const SizedBox(height: AppTokens.spaceL),
-                  _JudulSeksi(
-                    judul: 'Tugas Terdekat',
-                    aksi: 'Lihat semua ›',
-                    onAksi: _lihatSemua,
-                  ),
-                  const SizedBox(height: AppTokens.spaceS),
-                  if (data.terdekat.isEmpty)
+                  if (data.matkul.isEmpty && data.terdekat.isEmpty)
                     _KotakKosong(onTambah: _bukaForm)
-                  else
-                    for (final t in data.terdekat)
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: AppTokens.spaceS,
-                        ),
-                        child: Semantics(
-                          identifier: 'beranda-${t.id}',
-                          container: true,
-                          explicitChildNodes: true,
-                          child: TaskCard(
-                            tugas: t,
-                            sekarang: sekarang,
-                            matkul: _matkulOf(data.matkul, t.matkulId),
-                            showChevron: true,
-                            onToggle: () => unawaited(_toggle(t)),
-                            onBuka: () => _bukaDetail(t.matkulId),
+                  else ...[
+                    _JudulSeksi(
+                      judul: 'Tugas Terdekat',
+                      aksi: 'Lihat semua ›',
+                      onAksi: _lihatSemua,
+                    ),
+                    const SizedBox(height: AppTokens.spaceS),
+                    if (data.terdekat.isEmpty)
+                      _KotakKosong(onTambah: _bukaForm)
+                    else
+                      for (final t in data.terdekat)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: AppTokens.spaceS,
+                          ),
+                          child: Semantics(
+                            identifier: 'beranda-${t.id}',
+                            container: true,
+                            explicitChildNodes: true,
+                            child: TaskCard(
+                              tugas: t,
+                              sekarang: sekarang,
+                              matkul: _matkulOf(data.matkul, t.matkulId),
+                              showChevron: true,
+                              onToggle: () => unawaited(_toggle(t)),
+                              onBuka: () => _bukaDetail(t.matkulId),
+                            ),
                           ),
                         ),
-                      ),
+                  ],
                 ],
               ],
             );
@@ -436,27 +440,23 @@ class _KotakKosong extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppTokens.spaceM),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: 'Belum ada tugas',
-                  style: TextStyle(
-                    color: AppTokens.textPrimary(brightness),
-                    fontSize: AppTokens.judulKartu,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                TextSpan(
-                  text: '. Tekan tombol + untuk menambah.',
-                  style: TextStyle(
-                    color: AppTokens.textSecondary(brightness),
-                    fontSize: AppTokens.teksMeta,
-                  ),
-                ),
-              ],
-            ),
+          Text(
+            'Belum ada tugas',
             textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppTokens.textPrimary(brightness),
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceXS),
+          Text(
+            'Tekan tombol di bawah untuk mulai mencatat deadline kuliahmu.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppTokens.textSecondary(brightness),
+              fontSize: AppTokens.teksMeta,
+            ),
           ),
           const SizedBox(height: AppTokens.spaceM),
           Material(

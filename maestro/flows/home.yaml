@@ -9,8 +9,7 @@ appId: com.remindly.app.remindly_app
     id: angka-belum
 - assertVisible:
     id: angka-terlambat
-- assertVisible: Tugas Terdekat
-- assertVisible: Belum ada tugas. Tekan tombol \+ untuk menambah.
+- assertVisible: Belum ada tugas
 - takeScreenshot: beranda-kosong
 - tapOn: Matkul.*
 - extendedWaitUntil:

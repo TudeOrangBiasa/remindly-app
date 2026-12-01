@@ -125,15 +125,9 @@ void main() {
       expect(find.byType(TaskFormPage), findsOneWidget);
 
       await tester.tap(find.byTooltip('Back'));
-      await tunggu(
-        tester,
-        find.text('Belum ada tugas. Tekan tombol + untuk menambah.'),
-      );
+      await tunggu(tester, find.text('Belum ada tugas'));
       expect(find.byType(HomePage), findsOneWidget);
-      expect(
-        find.text('Belum ada tugas. Tekan tombol + untuk menambah.'),
-        findsOneWidget,
-      );
+      expect(find.text('Belum ada tugas'), findsOneWidget);
       await tutupDb(tester, db);
     });
   });

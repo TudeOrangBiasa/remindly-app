@@ -86,15 +86,24 @@ class HeroProgressCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppTokens.spaceS),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                  child: LinearProgressIndicator(
-                    value: persen,
-                    minHeight: AppTokens.courseBarHeight,
-                    backgroundColor: tinta.withValues(alpha: 0.25),
-                    valueColor: AlwaysStoppedAnimation<Color>(tinta),
+                if (kosong)
+                  Text(
+                    'Buat tugas pertamamu hari ini',
+                    style: TextStyle(
+                      color: redup,
+                      fontSize: AppTokens.segmentFontSize,
+                    ),
+                  )
+                else
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    child: LinearProgressIndicator(
+                      value: persen,
+                      minHeight: AppTokens.courseBarHeight,
+                      backgroundColor: tinta.withValues(alpha: 0.25),
+                      valueColor: AlwaysStoppedAnimation<Color>(tinta),
+                    ),
                   ),
-                ),
                 const SizedBox(height: AppTokens.spaceS),
                 Row(
                   children: [
@@ -102,18 +111,32 @@ class HeroProgressCard extends StatelessWidget {
                       angkaKey: 'angka-belum',
                       angka: belum,
                       label: 'Belum',
-                      latar: kosong && !gelap
-                          ? AppTokens.primaryOrange.withValues(alpha: 0.15)
+                      latar: kosong
+                          ? (gelap
+                                ? AppTokens.darkElevated
+                                : AppTokens.lightBackground)
                           : AppTokens.onPrimary.withValues(alpha: 0.25),
-                      tinta: tinta,
+                      tinta: kosong
+                          ? (gelap
+                                ? AppTokens.primaryOrangeDark
+                                : AppTokens.orangeTintText)
+                          : tinta,
                     ),
                     const SizedBox(width: AppTokens.spaceS),
                     _Pill(
                       angkaKey: 'angka-terlambat',
                       angka: terlambat,
                       label: 'Terlambat',
-                      latar: AppTokens.dangerRed,
-                      tinta: AppTokens.onPrimary,
+                      latar: kosong
+                          ? (gelap
+                                ? AppTokens.darkElevated
+                                : AppTokens.lightBackground)
+                          : AppTokens.dangerRed,
+                      tinta: kosong
+                          ? AppTokens.textSecondary(
+                              Theme.of(context).brightness,
+                            )
+                          : AppTokens.onPrimary,
                     ),
                   ],
                 ),
