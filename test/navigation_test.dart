@@ -100,12 +100,15 @@ void main() {
       await tester.enterText(find.byKey(const Key('judul')), 'PR 1 revisi');
       await tester.ensureVisible(find.byKey(const Key('simpan')));
       await tester.tap(find.byKey(const Key('simpan')));
-      await tester.pump();
-      await biarDbSelesai(tester);
-      await tester.pumpAndSettle();
-      await biarDbSelesai(tester);
-      await tester.pump();
-      await tester.pump();
+      for (var i = 0; i < 20; i++) {
+        await tester.pump();
+        await biarDbSelesai(tester);
+        await tester.pumpAndSettle();
+        if (find.text('Ubah Tugas').evaluate().isEmpty &&
+            find.text('PR 1 revisi').evaluate().isNotEmpty) {
+          break;
+        }
+      }
 
       expect(find.byType(TaskListPage), findsOneWidget);
       expect(find.text('Ubah Tugas'), findsNothing);
