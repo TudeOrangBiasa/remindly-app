@@ -294,51 +294,53 @@ class _CoursesPageState extends State<CoursesPage> {
                 else if (data.isEmpty)
                   _Kosong(onTambah: () => unawaited(_tambahBaru()))
                 else
-                  for (var i = 0; i < data.length; i++)
-                    if (_memilih)
-                      Transform.translate(
-                        offset: Offset(
-                          0,
-                          i == 0 ? 0 : -AppTokens.stackedOverlap,
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SelectionCheckbox(
-                              selected: _terpilih.contains(data[i].matkul.id),
-                              label: 'Pilih ${data[i].matkul.nama}',
-                            ),
-                            const SizedBox(width: AppTokens.spaceS),
-                            Expanded(
-                              child: _KartuTumpuk(
-                                ringkasan: data[i],
-                                ada: [for (final r in data) r.matkul],
-                                onUbah: _bukaForm,
-                                onHapus: _hapus,
-                                onDetail: _bukaDetail,
-                                onTap: () {
-                                  final id = data[i].matkul.id;
-                                  if (id != null) _togglePilih(id);
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      Transform.translate(
-                        offset: Offset(
-                          0,
-                          i == 0 ? 0 : -AppTokens.stackedOverlap,
-                        ),
-                        child: _KartuTumpuk(
-                          ringkasan: data[i],
-                          ada: [for (final r in data) r.matkul],
-                          onUbah: _bukaForm,
-                          onHapus: _hapus,
-                          onDetail: _bukaDetail,
-                        ),
-                      ),
+                  SizedBox(
+                    height: (data.length - 1) * 112.0 + 136.0,
+                    child: Stack(
+                      children: [
+                        for (var i = 0; i < data.length; i++)
+                          Positioned(
+                            top: i * 112.0,
+                            left: 0,
+                            right: 0,
+                            child: _memilih
+                                ? Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      SelectionCheckbox(
+                                        selected: _terpilih.contains(
+                                          data[i].matkul.id,
+                                        ),
+                                        label: 'Pilih ${data[i].matkul.nama}',
+                                      ),
+                                      const SizedBox(width: AppTokens.spaceS),
+                                      Expanded(
+                                        child: _KartuTumpuk(
+                                          ringkasan: data[i],
+                                          ada: [for (final r in data) r.matkul],
+                                          onUbah: _bukaForm,
+                                          onHapus: _hapus,
+                                          onDetail: _bukaDetail,
+                                          onTap: () {
+                                            final id = data[i].matkul.id;
+                                            if (id != null) _togglePilih(id);
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : _KartuTumpuk(
+                                    ringkasan: data[i],
+                                    ada: [for (final r in data) r.matkul],
+                                    onUbah: _bukaForm,
+                                    onHapus: _hapus,
+                                    onDetail: _bukaDetail,
+                                  ),
+                          ),
+                      ],
+                    ),
+                  ),
               ],
             );
           },
@@ -447,6 +449,8 @@ class _KartuTumpuk extends StatelessWidget {
         total: ringkasan.total,
         selesai: ringkasan.selesai,
         warna: m.warna,
+        tinggi: 136,
+        stacked: true,
         onTap: onTap ?? () => onUbah(ada, awal: m),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -458,11 +462,13 @@ class _KartuTumpuk extends StatelessWidget {
               child: InkWell(
                 onTap: m.id == null ? null : () => onDetail(m.id!),
                 borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                child: const Padding(
-                  padding: EdgeInsets.all(AppTokens.spaceXS),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppTokens.spaceXS),
                   child: StrokeIcon(
                     icon: RemindlyGlyph.arrowUpRight,
-                    color: AppTokens.courseMeta,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppTokens.darkTextSecondary
+                        : AppTokens.courseMeta,
                     size: AppTokens.headerIconSize,
                   ),
                 ),

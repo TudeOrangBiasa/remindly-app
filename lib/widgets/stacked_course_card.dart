@@ -55,6 +55,7 @@ class StackedCourseCard extends StatelessWidget {
     required this.warna,
     this.lebar,
     this.tinggi,
+    this.stacked = false,
     this.onTap,
     this.trailing,
     super.key,
@@ -67,6 +68,7 @@ class StackedCourseCard extends StatelessWidget {
   final String warna;
   final double? lebar;
   final double? tinggi;
+  final bool stacked;
   final VoidCallback? onTap;
   final Widget? trailing;
 
@@ -100,7 +102,9 @@ class StackedCourseCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppTokens.radiusHero),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: stacked
+                ? MainAxisAlignment.start
+                : MainAxisAlignment.center,
             children: [
               Row(
                 children: [
