@@ -251,7 +251,7 @@ class _TaskListPageState extends State<TaskListPage> {
             if (!_memilih) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppTokens.spaceM,
+                  horizontal: AppTokens.headerEdge,
                 ),
                 child: SegmentedPillTrack(
                   labels: _labelFilter,
@@ -334,9 +334,9 @@ class _TaskListPageState extends State<TaskListPage> {
     }
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceXS,
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceXL * 3,
       ),
       itemCount: terlihat.length,
@@ -415,9 +415,9 @@ class _Kepala extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceS,
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceM,
       ),
       child: memilih

@@ -44,7 +44,7 @@ class FormSheet extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppTokens.spaceM,
+                  AppTokens.headerEdge,
                   AppTokens.spaceM,
                   AppTokens.spaceS,
                   AppTokens.spaceS,
@@ -80,7 +80,7 @@ class FormSheet extends StatelessWidget {
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.spaceM,
+                    horizontal: AppTokens.headerEdge,
                   ),
                   child: child,
                 ),
