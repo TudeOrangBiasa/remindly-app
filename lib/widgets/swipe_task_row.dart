@@ -93,10 +93,10 @@ class _SwipeTaskRowState extends State<SwipeTaskRow> {
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(
-                            alpha: dark ? 0.45 : 0.14,
+                            alpha: dark ? 0.28 : 0.07,
                           ),
-                          offset: Offset(keKanan ? -4 : 4, 2),
-                          blurRadius: 12,
+                          offset: Offset(keKanan ? -2 : 2, 1),
+                          blurRadius: 8,
                         ),
                       ],
                     ),
@@ -130,8 +130,7 @@ class _LatarGeser extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final atas = Color.lerp(warna, Colors.black, dark ? 0.34 : 0.12) ?? warna;
-    final bawah = Color.lerp(warna, Colors.black, dark ? 0.12 : 0.04) ?? warna;
+    final atas = Color.lerp(warna, Colors.black, dark ? 0.16 : 0.045) ?? warna;
     return Container(
       alignment: kiri ? Alignment.centerLeft : Alignment.centerRight,
       padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceL),
@@ -139,11 +138,11 @@ class _LatarGeser extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          stops: const [0, 0.25, 1],
-          colors: [atas, warna, bawah],
+          stops: const [0, 0.1, 1],
+          colors: [atas, warna, warna],
         ),
         borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-        border: Border.all(color: tinta.withValues(alpha: dark ? 0.3 : 0.18)),
+        border: Border.all(color: tinta.withValues(alpha: dark ? 0.22 : 0.12)),
       ),
       child: AnimatedScale(
         scale: tercapai ? 1.08 : 0.96,
