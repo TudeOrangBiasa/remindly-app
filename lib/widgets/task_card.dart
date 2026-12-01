@@ -87,7 +87,7 @@ class TaskCard extends StatelessWidget {
             width: AppTokens.selectionBorderWidth,
           )
         : BorderSide(color: AppTokens.border(brightness));
-    return DecoratedBox(
+    final card = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTokens.radiusCard),
         boxShadow: [
@@ -105,15 +105,15 @@ class TaskCard extends StatelessWidget {
           side: tepi,
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 14, AppTokens.spaceM, 14),
+          padding: EdgeInsets.fromLTRB(
+            memilih ? AppTokens.spaceM : 6,
+            14,
+            AppTokens.spaceM,
+            14,
+          ),
           child: Row(
             children: [
-              if (memilih)
-                SelectionCheckbox(
-                  selected: terpilih,
-                  label: 'Pilih ${tugas.judul}',
-                )
-              else
+              if (!memilih)
                 TaskCheck(
                   key: Key('cek-${tugas.id}'),
                   selesai: tugas.selesai,
@@ -173,6 +173,20 @@ class TaskCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (!memilih) return card;
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: onPilih,
+          child: SelectionCheckbox(
+            selected: terpilih,
+            label: 'Pilih ${tugas.judul}',
+          ),
+        ),
+        const SizedBox(width: AppTokens.spaceS),
+        Expanded(child: card),
+      ],
     );
   }
 }
