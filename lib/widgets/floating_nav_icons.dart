@@ -34,35 +34,37 @@ class FloatingNavIcons extends StatelessWidget {
         ? AppTokens.primaryOrangeDark
         : AppTokens.primaryOrange;
 
-    return SizedBox(
-      width: AppTokens.navWidth,
-      height: AppTokens.navHeight,
-      child: DecoratedBox(
-        key: shellKey,
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-          border: Border.all(color: stroke),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.navPaddingH,
-            vertical: AppTokens.navPaddingV,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: AppTokens.navWidth),
+      child: SizedBox(
+        height: AppTokens.navHeight,
+        child: DecoratedBox(
+          key: shellKey,
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+            border: Border.all(color: stroke),
           ),
-          child: Row(
-            children: [
-              for (var i = 0; i < _destinations.length; i++)
-                Expanded(
-                  child: _NavButton(
-                    item: _destinations[i],
-                    index: i,
-                    selected: i == selectedIndex,
-                    activeFill: activeFill,
-                    activeIcon: activeIcon,
-                    onTap: () => onSelected(i),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.navPaddingH,
+              vertical: AppTokens.navPaddingV,
+            ),
+            child: Row(
+              children: [
+                for (var i = 0; i < _destinations.length; i++)
+                  Expanded(
+                    child: _NavButton(
+                      item: _destinations[i],
+                      index: i,
+                      selected: i == selectedIndex,
+                      activeFill: activeFill,
+                      activeIcon: activeIcon,
+                      onTap: () => onSelected(i),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

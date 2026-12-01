@@ -57,6 +57,12 @@ void main() {
       expect(daftar.single.prioritas, Prioritas.sedang);
       final besok = DateTime.now().add(const Duration(days: 1));
       expect(daftar.single.deadline.day, besok.day);
+      for (var i = 0; i < 20; i++) {
+        await tester.pump();
+        await biarDbSelesai(tester);
+        await tester.pumpAndSettle();
+        if (find.byKey(const Key('simpan')).evaluate().isEmpty) break;
+      }
       expect(find.byKey(const Key('simpan')), findsNothing);
       await tutupDb(tester, db);
     });

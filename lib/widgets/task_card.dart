@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/selection_checkbox.dart';
 import 'package:remindly_app/widgets/status_badge.dart';
 import 'package:remindly_app/widgets/task_check.dart';
 
@@ -50,6 +51,9 @@ class TaskCard extends StatelessWidget {
     required this.onToggle,
     required this.onBuka,
     this.matkul,
+    this.memilih = false,
+    this.terpilih = false,
+    this.onPilih,
     super.key,
   });
 
@@ -58,21 +62,36 @@ class TaskCard extends StatelessWidget {
   final DateTime sekarang;
   final VoidCallback onToggle;
   final VoidCallback onBuka;
+  final bool memilih;
+  final bool terpilih;
+  final VoidCallback? onPilih;
 
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
+    final gelap = brightness == Brightness.dark;
     final terlambat = tugas.isTerlambat(sekarang);
     final hampir = tugas.isHampir(sekarang);
-    final latar = tugas.selesai
+    final latar = memilih && terpilih
+        ? AppTokens.selectionFill(brightness)
+        : memilih && !gelap
+        ? latarMatkul(matkul?.warna ?? 'orange')
+        : tugas.selesai
         ? AppTokens.secondary(brightness)
-        : brightness == Brightness.dark
+        : gelap
         ? AppTokens.darkCardSurface
         : AppTokens.orangeTint;
+    final tepi = memilih && terpilih
+        ? BorderSide(
+            color: AppTokens.selectionAccent(brightness),
+            width: AppTokens.selectionBorderWidth,
+          )
+        : null;
     return Material(
       color: latar,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+        side: tepi ?? BorderSide.none,
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -83,17 +102,23 @@ class TaskCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            TaskCheck(
-              key: Key('cek-${tugas.id}'),
-              selesai: tugas.selesai,
-              terlambat: terlambat,
-              label: 'Selesai ${tugas.judul}',
-              onTap: onToggle,
-            ),
+            if (memilih)
+              SelectionCheckbox(
+                selected: terpilih,
+                label: 'Pilih ${tugas.judul}',
+              )
+            else
+              TaskCheck(
+                key: Key('cek-${tugas.id}'),
+                selesai: tugas.selesai,
+                terlambat: terlambat,
+                label: 'Selesai ${tugas.judul}',
+                onTap: onToggle,
+              ),
             Expanded(
               child: InkWell(
                 key: Key('tugas-${tugas.id}'),
-                onTap: onBuka,
+                onTap: memilih ? onPilih : onBuka,
                 child: Row(
                   children: [
                     Expanded(

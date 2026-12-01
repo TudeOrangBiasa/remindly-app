@@ -13,6 +13,8 @@ appId: com.remindly.app.remindly_app
     timeout: 60000
 - assertVisible: Mata Kuliah.*
 - assertVisible: Belum ada mata kuliah.*
+- tapOn: Tambah mata kuliah
+- assertVisible: .*Tambah Mata Kuliah.*
 - tapOn:
     id: tambah-dock
 - assertVisible: .*Tambah Mata Kuliah.*
@@ -32,6 +34,8 @@ appId: com.remindly.app.remindly_app
     id: simpan-matkul
 - assertVisible:
     id: baris-matkul-1
+- tapOn: Tambah mata kuliah
+- assertVisible: .*Tambah Mata Kuliah.*
 - tapOn:
     id: tambah-dock
 - assertVisible: .*Tambah Mata Kuliah.*
