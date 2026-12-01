@@ -33,46 +33,63 @@ class FormSheet extends StatelessWidget {
           ),
           child: Column(
             children: [
-              const SizedBox(height: AppTokens.spaceS),
-              Container(
-                width: AppTokens.handleWidth,
-                height: AppTokens.handleHeight,
-                decoration: BoxDecoration(
-                  color: AppTokens.border(brightness),
-                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppTokens.headerEdge,
-                  AppTokens.spaceM,
-                  AppTokens.spaceS,
-                  AppTokens.spaceS,
-                ),
-                child: Row(
+              GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onVerticalDragEnd: (details) {
+                  if ((details.primaryVelocity ?? 0) > 250) {
+                    Navigator.of(context).pop();
+                  }
+                },
+                child: Column(
                   children: [
-                    Expanded(
-                      child: Text(
-                        judul,
-                        style: TextStyle(
-                          color: AppTokens.textPrimary(brightness),
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
+                    const SizedBox(height: AppTokens.spaceS),
+                    Container(
+                      width: AppTokens.handleWidth,
+                      height: AppTokens.handleHeight,
+                      decoration: BoxDecoration(
+                        color: AppTokens.border(brightness),
+                        borderRadius: BorderRadius.circular(
+                          AppTokens.radiusPill,
                         ),
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Tutup',
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppTokens.secondary(brightness),
-                        foregroundColor: AppTokens.textPrimary(brightness),
-                        fixedSize: const Size(
-                          AppTokens.closeButton,
-                          AppTokens.closeButton,
-                        ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTokens.headerEdge,
+                        AppTokens.spaceM,
+                        AppTokens.spaceS,
+                        AppTokens.spaceS,
                       ),
-                      icon: const Icon(Icons.close, size: 18),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              judul,
+                              style: TextStyle(
+                                color: AppTokens.textPrimary(brightness),
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Tutup',
+                            onPressed: () => Navigator.of(context).pop(),
+                            style: IconButton.styleFrom(
+                              backgroundColor: AppTokens.secondary(brightness),
+                              foregroundColor: AppTokens.textPrimary(
+                                brightness,
+                              ),
+                              fixedSize: const Size(
+                                AppTokens.closeButton,
+                                AppTokens.closeButton,
+                              ),
+                              tapTargetSize: MaterialTapTargetSize.padded,
+                            ),
+                            icon: const Icon(Icons.close, size: 18),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

@@ -55,6 +55,7 @@ class TaskCard extends StatelessWidget {
     this.terpilih = false,
     this.showChevron = false,
     this.onPilih,
+    this.onLongPress,
     super.key,
   });
 
@@ -67,6 +68,7 @@ class TaskCard extends StatelessWidget {
   final bool terpilih;
   final bool showChevron;
   final VoidCallback? onPilih;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +127,7 @@ class TaskCard extends StatelessWidget {
                 child: InkWell(
                   key: Key('tugas-${tugas.id}'),
                   onTap: memilih ? onPilih : onBuka,
+                  onLongPress: memilih ? null : onLongPress,
                   child: Row(
                     children: [
                       Expanded(
