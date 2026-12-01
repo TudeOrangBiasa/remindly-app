@@ -46,13 +46,34 @@ class HeroProgressCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Progres Hari Ini',
-                  style: TextStyle(
-                    color: redup,
-                    fontSize: AppTokens.segmentFontSize,
-                    fontWeight: FontWeight.w500,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Progres Hari Ini',
+                        style: TextStyle(
+                          color: redup,
+                          fontSize: AppTokens.segmentFontSize,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    if (!kosong)
+                      Container(
+                        width: 28,
+                        height: 28,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: tinta.withValues(alpha: 0.18),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.trending_up_rounded,
+                          size: 16,
+                          color: tinta,
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: AppTokens.spaceXS),
                 Text(

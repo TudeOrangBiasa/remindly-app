@@ -192,7 +192,10 @@ class _HomePageState extends State<HomePage> {
           builder: (context, snapshot) {
             final data = snapshot.data;
             return ListView(
-              padding: const EdgeInsets.all(AppTokens.spaceM),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.headerEdge,
+                vertical: AppTokens.spaceM,
+              ),
               children: [
                 _Kepala(
                   tanggal: _kepalaTanggal(sekarang),
@@ -211,18 +214,20 @@ class _HomePageState extends State<HomePage> {
                     selesai: data.selesai,
                     total: data.total,
                   ),
-                  const SizedBox(height: AppTokens.spaceL),
-                  _JudulSeksi(
-                    judul: 'Mata Kuliah',
-                    aksi: '+ Baru',
-                    onAksi: _bukaMatkul,
-                  ),
-                  const SizedBox(height: AppTokens.spaceS),
-                  _KorselMatkul(
-                    matkul: data.matkul,
-                    onBuka: _bukaDetail,
-                    onTambah: _bukaMatkul,
-                  ),
+                  if (data.matkul.isNotEmpty) ...[
+                    const SizedBox(height: AppTokens.spaceL),
+                    _JudulSeksi(
+                      judul: 'Mata Kuliah',
+                      aksi: '+ Baru',
+                      onAksi: _bukaMatkul,
+                    ),
+                    const SizedBox(height: AppTokens.spaceS),
+                    _KorselMatkul(
+                      matkul: data.matkul,
+                      onBuka: _bukaDetail,
+                      onTambah: _bukaMatkul,
+                    ),
+                  ],
                   const SizedBox(height: AppTokens.spaceL),
                   _JudulSeksi(
                     judul: 'Tugas Terdekat',
@@ -234,16 +239,22 @@ class _HomePageState extends State<HomePage> {
                     _KotakKosong(onTambah: _bukaForm)
                   else
                     for (final t in data.terdekat)
-                      Semantics(
-                        identifier: 'beranda-${t.id}',
-                        container: true,
-                        explicitChildNodes: true,
-                        child: TaskCard(
-                          tugas: t,
-                          sekarang: sekarang,
-                          matkul: _matkulOf(data.matkul, t.matkulId),
-                          onToggle: () => unawaited(_toggle(t)),
-                          onBuka: () => _bukaDetail(t.matkulId),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: AppTokens.spaceS,
+                        ),
+                        child: Semantics(
+                          identifier: 'beranda-${t.id}',
+                          container: true,
+                          explicitChildNodes: true,
+                          child: TaskCard(
+                            tugas: t,
+                            sekarang: sekarang,
+                            matkul: _matkulOf(data.matkul, t.matkulId),
+                            showChevron: true,
+                            onToggle: () => unawaited(_toggle(t)),
+                            onBuka: () => _bukaDetail(t.matkulId),
+                          ),
                         ),
                       ),
                 ],

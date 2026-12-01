@@ -281,11 +281,11 @@ class _CoursesPageState extends State<CoursesPage> {
                   )
                 else
                   _Kepala(
-                    kosong: data == null || data.isEmpty,
+                    jumlah: data?.length ?? 0,
                     onOptions: _mulaiPilih,
                     onHistory: () => unawaited(_bukaArsip()),
                   ),
-                const SizedBox(height: AppTokens.spaceM),
+                const SizedBox(height: AppTokens.headerEdge),
                 if (data == null)
                   const Padding(
                     padding: EdgeInsets.all(AppTokens.spaceL),
@@ -364,12 +364,12 @@ class _CoursesPageState extends State<CoursesPage> {
 
 class _Kepala extends StatelessWidget {
   const new({
-    required this.kosong,
+    required this.jumlah,
     required this.onOptions,
     required this.onHistory,
   });
 
-  final bool kosong;
+  final int jumlah;
   final VoidCallback onOptions;
   final VoidCallback onHistory;
 
@@ -391,17 +391,16 @@ class _Kepala extends StatelessWidget {
                   height: 1.1,
                 ),
               ),
-              if (kosong)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppTokens.spaceXS),
-                  child: Text(
-                    '0 mata kuliah terdaftar',
-                    style: TextStyle(
-                      color: AppTokens.textSecondary(brightness),
-                      fontSize: AppTokens.segmentFontSize,
-                    ),
+              Padding(
+                padding: const EdgeInsets.only(top: AppTokens.spaceXS),
+                child: Text(
+                  '$jumlah mata kuliah terdaftar',
+                  style: TextStyle(
+                    color: AppTokens.textSecondary(brightness),
+                    fontSize: AppTokens.segmentFontSize,
                   ),
                 ),
+              ),
             ],
           ),
         ),

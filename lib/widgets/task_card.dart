@@ -53,6 +53,7 @@ class TaskCard extends StatelessWidget {
     this.matkul,
     this.memilih = false,
     this.terpilih = false,
+    this.showChevron = false,
     this.onPilih,
     super.key,
   });
@@ -64,6 +65,7 @@ class TaskCard extends StatelessWidget {
   final VoidCallback onBuka;
   final bool memilih;
   final bool terpilih;
+  final bool showChevron;
   final VoidCallback? onPilih;
 
   @override
@@ -74,24 +76,22 @@ class TaskCard extends StatelessWidget {
     final hampir = tugas.isHampir(sekarang);
     final latar = memilih && terpilih
         ? AppTokens.selectionFill(brightness)
-        : memilih && !gelap
-        ? latarMatkul(matkul?.warna ?? 'orange')
         : tugas.selesai
         ? AppTokens.secondary(brightness)
         : gelap
         ? AppTokens.darkCardSurface
-        : AppTokens.orangeTint;
+        : AppTokens.lightBackground;
     final tepi = memilih && terpilih
         ? BorderSide(
             color: AppTokens.selectionAccent(brightness),
             width: AppTokens.selectionBorderWidth,
           )
-        : null;
+        : BorderSide(color: AppTokens.border(brightness));
     return Material(
       color: latar,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-        side: tepi ?? BorderSide.none,
+        side: tepi,
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -150,8 +150,15 @@ class TaskCard extends StatelessWidget {
                       ),
                     ),
                     if (!tugas.selesai && terlambat)
-                      const StatusBadge.terlambat(),
-                    if (!tugas.selesai && hampir) const StatusBadge.hampir(),
+                      const StatusBadge.terlambat()
+                    else if (!tugas.selesai && hampir)
+                      const StatusBadge.hampir()
+                    else if (showChevron && !memilih)
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: AppTokens.lightMuted,
+                      ),
                   ],
                 ),
               ),
