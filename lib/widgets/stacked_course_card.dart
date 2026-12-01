@@ -70,14 +70,13 @@ class StackedCourseCard extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? trailing;
 
-  static const _metaStyle = TextStyle(
-    color: AppTokens.courseMeta,
-    fontSize: AppTokens.teksMeta,
-  );
-
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
+    final dark = brightness == Brightness.dark;
+    final titleColor = AppTokens.textPrimary(brightness);
+    final metaColor = dark ? AppTokens.darkTextSecondary : AppTokens.courseMeta;
+    final metaStyle = TextStyle(color: metaColor, fontSize: AppTokens.teksMeta);
     final persen = total == 0 ? 0.0 : selesai / total;
     return Container(
       width: lebar,
@@ -110,8 +109,8 @@ class StackedCourseCard extends StatelessWidget {
                       nama,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppTokens.lightTextPrimary,
+                      style: TextStyle(
+                        color: titleColor,
                         fontSize: AppTokens.judulMatkul,
                         fontWeight: FontWeight.w700,
                       ),
@@ -123,13 +122,15 @@ class StackedCourseCard extends StatelessWidget {
                       vertical: AppTokens.spaceXS,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTokens.onPrimary.withValues(alpha: 0.75),
+                      color: dark
+                          ? AppTokens.darkElevated
+                          : AppTokens.onPrimary.withValues(alpha: 0.75),
                       borderRadius: BorderRadius.circular(AppTokens.radiusPill),
                     ),
                     child: Text(
                       '$selesai Selesai',
-                      style: const TextStyle(
-                        color: AppTokens.lightTextPrimary,
+                      style: TextStyle(
+                        color: titleColor,
                         fontSize: AppTokens.snackbarDetailSize,
                         fontWeight: FontWeight.w600,
                       ),
@@ -140,22 +141,22 @@ class StackedCourseCard extends StatelessWidget {
               const SizedBox(height: AppTokens.spaceXS),
               Row(
                 children: [
-                  Text('$total Tugas', style: _metaStyle),
-                  if (meta.isNotEmpty) const Text(' · ', style: _metaStyle),
+                  Text('$total Tugas', style: metaStyle),
+                  if (meta.isNotEmpty) Text(' · ', style: metaStyle),
                   if (meta.isNotEmpty)
                     Expanded(
                       child: Text(
                         meta,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: _metaStyle,
+                        style: metaStyle,
                       ),
                     ),
                   if (meta.isEmpty) const Spacer(),
                   trailing ??
-                      const StrokeIcon(
+                      StrokeIcon(
                         icon: RemindlyGlyph.arrowUpRight,
-                        color: AppTokens.courseMeta,
+                        color: metaColor,
                         size: AppTokens.headerIconSize,
                       ),
                 ],
