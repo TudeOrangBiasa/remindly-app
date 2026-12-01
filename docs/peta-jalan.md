@@ -1,32 +1,24 @@
 # Peta Jalan
 
-Status slice halus. Sumber benar tetap Issues. Update baris saat merge.
+Status slice fitur Remindly. Sumber kebenaran tetap GitHub Issues (`#69` sampai `#88`).
 
-## Selesai
+## Selesai (Pondasi & Redesign Gelombang 1)
 
-1. REM-01 fondasi codebase plus expressive.
-2. REM-08 verifikasi tanggal plus skill.
-3. #28 02a skema v1 plus migrasi (PR #47).
-4. #29 02b repo matkul plus guard hapus (PR #48).
+1. `REM-01` sampai `REM-09`: fondasi codebase, database v1, navigasi awal, CRUD, E2E Maestro awal, dan CI gates.
+2. `REM-10` (`#69`): skema DB v2 (`warna`, `deskripsi`, `is_archived`, riwayat 30 hari).
+3. `REM-11` (`#70`): design system awal Apple HIG + M3 Expressive dan dark mode.
+4. `REM-12` (`#71`, PR `#81`): redesign Beranda, Detail Matkul, dan Stacked Mata Kuliah.
+5. `REM-13` (`#72`): redesign Daftar Tugas, swipe gestures, dan form CRUD + `CalendarModal`.
+6. `REM-14` (`#73`, PR `#80`): multi-select (`Opsi`) dan halaman Arsip & Riwayat (`18`, `19`).
+7. `REM-15` (`#74`, PR `#82`, `#79`): baseline 22 PNG Figma (`docs/design/screens/`), script `verify_design_parity.sh`, dan flow E2E kalender serta dark mode.
 
-## Buka, per bundel vertikal
+## Aktif (Gelombang 2: Docs & Visual/Gridlines Parity)
 
-Bundel A database plus matkul. Isi: #30 02c repo tugas (PR #49 antre
-merge), #33 04a list tambah, #34 04b ubah hapus.
+1. `REM-16` (`#86`): update seluruh dokumen `docs/specs/*` dan `docs/peta-jalan.md` agar sinkron dengan desain Figma terbaru dan aturan Gridlines.
+2. `REM-17` (`#87`): perbaikan Gridlines & shared design system (`tokens.dart`, `HeaderTrailing`, `FloatingDock`, `SquircleFAB`, `EmptyState`, full-width form CTA).
+3. `REM-18` (`#88`): perbaikan parity visual `TaskCard` putih, `HeroProgressCard`, `CourseSummaryCard`, empty state Beranda (`06`), dan spacing Stacked Mata Kuliah (`03`).
 
-Bundel B navigasi plus beranda. Isi: #31 03a NavigationBar, #32 03b
-push refresh, #39 06a beranda, #40 06b detail.
+## Aturan Slice
 
-Bundel C tugas plus expressive plus E2E. Isi: #35 05a form, #36 05b
-daftar, #37 05c filter, #38 05d badge, #41 07a theme, #42 07b polish,
-#43 09a flow, #44 09b bukti penuh.
-
-## Urutan
-
-p0 dan critical dulu: #28, #29, #30. Lalu p1 per bundel. p2 terakhir:
-#42, #43, #44. Dependensi tertulis di tiap tiket.
-
-## Aturan slice
-
-Satu PR satu tiket. Flow Maestro ikut di PR yang sama dengan fiturnya.
-Flow merah berarti slice belum merge, tanpa kecuali.
+1. Satu PR satu tiket `REM-xx`.
+2. Setiap PR UI wajib menyertakan screenshot device E2E berdampingan dengan `docs/design/screens/` dan lulus `./scripts/verify_design_parity.sh`.
