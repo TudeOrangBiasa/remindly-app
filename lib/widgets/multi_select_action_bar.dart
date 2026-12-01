@@ -27,55 +27,50 @@ class MultiSelectActionBar extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppTokens.spaceM,
+          AppTokens.headerEdge,
           0,
-          AppTokens.spaceM,
-          AppTokens.spaceM,
+          AppTokens.headerEdge,
+          12,
         ),
         child: Align(
           heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppTokens.multiBarWidth,
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              height: AppTokens.multiBarHeight,
-              child: LiquidGlass(
-                key: MultiSelectActionBar.barKey,
-                borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.multiBarPaddingH,
-                    vertical: AppTokens.multiBarPaddingV,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _BarButton(
-                          buttonKey: MultiSelectActionBar.archiveKey,
-                          label: 'Arsipkan',
-                          semanticsLabel: 'Arsipkan',
-                          icon: RemindlyGlyph.archive,
-                          background: AppTokens.actionPillSurface(brightness),
-                          foreground: AppTokens.archiveActionInk(brightness),
-                          onTap: onArchive,
-                        ),
+          child: SizedBox(
+            width: double.infinity,
+            height: AppTokens.multiBarHeight,
+            child: LiquidGlass(
+              key: MultiSelectActionBar.barKey,
+              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTokens.multiBarPaddingH,
+                  vertical: AppTokens.multiBarPaddingV,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _BarButton(
+                        buttonKey: MultiSelectActionBar.archiveKey,
+                        label: 'Arsipkan',
+                        semanticsLabel: 'Arsipkan',
+                        icon: RemindlyGlyph.archive,
+                        background: AppTokens.actionPillSurface(brightness),
+                        foreground: AppTokens.archiveActionInk(brightness),
+                        onTap: onArchive,
                       ),
-                      const SizedBox(width: AppTokens.multiBarGap),
-                      Expanded(
-                        child: _BarButton(
-                          buttonKey: MultiSelectActionBar.deleteKey,
-                          label: 'Hapus ($selectedCount)',
-                          semanticsLabel: 'Hapus ($selectedCount)',
-                          icon: RemindlyGlyph.trash,
-                          background: AppTokens.dangerRed,
-                          foreground: AppTokens.onPrimary,
-                          onTap: onDelete,
-                        ),
+                    ),
+                    const SizedBox(width: AppTokens.multiBarGap),
+                    Expanded(
+                      child: _BarButton(
+                        buttonKey: MultiSelectActionBar.deleteKey,
+                        label: 'Hapus ($selectedCount)',
+                        semanticsLabel: 'Hapus ($selectedCount)',
+                        icon: RemindlyGlyph.trash,
+                        background: AppTokens.dangerRed,
+                        foreground: AppTokens.onPrimary,
+                        onTap: onDelete,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),

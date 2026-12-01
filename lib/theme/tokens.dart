@@ -114,6 +114,12 @@ abstract final class AppTokens {
   );
 
   static const Color headerDivider = Color(0xFFAEAEB2);
+  static const Color darkGlassFill = Color(0xFF292A2D);
+  static const Color darkGlassStroke = Color(0xFF424448);
+  static const Color darkGlassInnerHighlight = Color(0x2E797A7D);
+  static const Color darkHeaderDivider = Color(0xFF48484A);
+  static const Color darkSwipeDoneFill = Color(0xFF3D2202);
+  static const Color darkSwipeDeleteFill = Color(0xFF431614);
   static const Color snackbarError = Color(0xFFFF453A);
 
   static const Color selectedSurface = Color(0xFFFFF9F0);
