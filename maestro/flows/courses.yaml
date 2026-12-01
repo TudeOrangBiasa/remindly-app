@@ -3,23 +3,20 @@ appId: com.remindly.app.remindly_app
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: Beranda.*
+    visible: Beranda
     timeout: 60000
-- tapOn:
-    id: nav-2
+- tapOn: Matkul.*
 - extendedWaitUntil:
     visible:
       id: halaman-matkul
     timeout: 60000
-- assertVisible: Mata Kuliah.*
-- assertVisible: Belum ada mata kuliah.*
-- tapOn: Tambah mata kuliah
-- assertVisible: .*Tambah Mata Kuliah.*
+- assertVisible: Mata Kuliah
+- assertVisible: Belum ada mata kuliah. Tekan tombol \+ untuk menambah.
+- takeScreenshot: matkul-kosong
 - tapOn:
     id: tambah-dock
-- assertVisible: .*Tambah Mata Kuliah.*
-- tapOn:
-    id: nama-matkul
+- assertVisible: Tambah Mata Kuliah
+- assertVisible: Warna kartu
 - runFlow:
     when:
       visible: Try out your stylus
@@ -29,18 +26,18 @@ appId: com.remindly.app.remindly_app
 - tapOn:
     id: dosen-matkul
 - inputText: Bu Ani
-- tapOn: .*Senin.*
+- hideKeyboard
+- tapOn: Senin.*
 - tapOn:
     id: simpan-matkul
-- assertVisible:
-    id: baris-matkul-1
-- tapOn: Tambah mata kuliah
-- assertVisible: .*Tambah Mata Kuliah.*
+- extendedWaitUntil:
+    visible:
+      id: baris-matkul-1
+    timeout: 60000
+- assertVisible: (?s).*Bu Ani · Senin.*
 - tapOn:
     id: tambah-dock
-- assertVisible: .*Tambah Mata Kuliah.*
-- tapOn:
-    id: nama-matkul
+- assertVisible: Tambah Mata Kuliah
 - runFlow:
     when:
       visible: Try out your stylus
@@ -49,13 +46,12 @@ appId: com.remindly.app.remindly_app
 - inputText: fisika
 - tapOn:
     id: simpan-matkul
-- assertVisible: .*sudah ada
+- assertVisible: (?s).*Mata kuliah "Fisika" sudah ada.*
+- takeScreenshot: matkul-duplikat-ditolak
 - tapOn: Tutup
 - tapOn:
     id: baris-matkul-1
-- assertVisible: .*Ubah Mata Kuliah.*
-- tapOn:
-    id: nama-matkul
+- assertVisible: Ubah Mata Kuliah
 - runFlow:
     when:
       visible: Try out your stylus
@@ -64,12 +60,9 @@ appId: com.remindly.app.remindly_app
 - inputText: ' Dasar'
 - tapOn:
     id: simpan-matkul
-- assertVisible:
-    id: baris-matkul-1
-- tapOn:
-    id: baris-matkul-1
+- assertVisible: (?s)Fisika Dasar.*
 - tapOn:
     id: hapus-matkul
-- assertVisible: .*Hapus Fisika Dasar?.*
+- assertVisible: (?s).*Hapus Fisika Dasar\?.*
 - tapOn: Hapus
-- assertVisible: Belum ada mata kuliah.*
+- assertVisible: Belum ada mata kuliah. Tekan tombol \+ untuk menambah.
