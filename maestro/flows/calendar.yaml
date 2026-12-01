@@ -6,7 +6,8 @@ appId: com.remindly.app.remindly_app
     visible:
       id: halaman-beranda
     timeout: 120000
-- tapOn: Matkul.*
+- tapOn:
+    id: nav-2
 - extendedWaitUntil:
     visible:
       id: halaman-matkul
@@ -26,7 +27,8 @@ appId: com.remindly.app.remindly_app
     visible:
       id: baris-matkul-1
     timeout: 60000
-- tapOn: Tugas.*
+- tapOn:
+    id: nav-1
 - tapOn:
     id: tambah-dock
 - assertVisible: Tambah Tugas
@@ -42,25 +44,24 @@ appId: com.remindly.app.remindly_app
 - tapOn:
     text: Tanggal
     point: 70%,50%
-- assertVisible: Pilih Batas Waktu
-- copyTextFrom: \w+, \d+ \w+ \d+
-- evalScript: ${output.awal = maestro.copiedText}
+- assertVisible: (?s)Pilih Batas Waktu.*
+- copyTextFrom: (?s)Pilih Batas Waktu\n\w+, \d+ \w+ \d+\n.*
+- evalScript: ${output.awal = maestro.copiedText.split('\n')[1]}
 # Tanggal 15 bulan sebelumnya selalu lewat dan hanya muncul sekali di grid.
 - tapOn: Bulan sebelumnya
 - tapOn: '15'
-- copyTextFrom: \w+, \d+ \w+ \d+
-- evalScript: ${output.lewat = maestro.copiedText}
+- copyTextFrom: (?s)Pilih Batas Waktu\n\w+, \d+ \w+ \d+\n.*
+- evalScript: ${output.lewat = maestro.copiedText.split('\n')[1]}
 - assertTrue: ${output.lewat == output.awal}
 - takeScreenshot: kalender-tanggal-lewat-ditolak
 - tapOn: Bulan berikutnya
 - tapOn: Bulan berikutnya
 - tapOn: '15'
-- assertVisible: ', 15'
+- assertVisible: (?s)Pilih Batas Waktu\n\w+, 15 .*
 - takeScreenshot: kalender-tanggal-depan-dipilih
 - tapOn: Pilih Tanggal
-- assertNotVisible: Pilih Batas Waktu
+- assertNotVisible: (?s)Pilih Batas Waktu.*
 - tapOn: Simpan Tugas
 - assertVisible: Selesai PR 1
-- assertVisible: PR 1
-- assertVisible: \d+ hari lagi
+- assertVisible: (?s)PR 1\n\d+ hari lagi.*
 - takeScreenshot: kalender-tugas-tersimpan

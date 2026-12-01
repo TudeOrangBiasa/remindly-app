@@ -1,0 +1,99 @@
+appId: com.remindly.app.remindly_app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: halaman-beranda
+    timeout: 120000
+- runFlow:
+    file: bersama/tambah-matkul.yaml
+    env:
+      NAMA: Matematika
+- runFlow:
+    file: bersama/tambah-matkul.yaml
+    env:
+      NAMA: Fisika
+- runFlow:
+    file: bersama/tambah-tugas.yaml
+    env:
+      JUDUL: PR 1
+      MATKUL: Matematika
+- runFlow:
+    file: bersama/tambah-tugas.yaml
+    env:
+      JUDUL: PR 2
+      MATKUL: Matematika
+
+# Arsip tugas dan matkul, keduanya hilang dari daftar dan Beranda.
+- tapOn: Opsi
+- tapOn: (?s)Pilih PR 1.*
+- tapOn: (?s)Arsipkan.*
+- assertNotVisible: (?s).*PR 1.*
+- tapOn:
+    id: nav-0
+- extendedWaitUntil:
+    visible:
+      id: beranda-2
+    timeout: 60000
+- assertNotVisible:
+    id: beranda-1
+- tapOn:
+    id: nav-2
+- tapOn: Opsi
+- tapOn:
+    id: baris-matkul-2
+- tapOn: (?s)Arsipkan.*
+- assertNotVisible:
+    id: baris-matkul-2
+
+# Pulihkan matkul lewat filter Mata Kuliah.
+- tapOn: Riwayat
+- assertVisible: (?s)Arsip & Riwayat.*
+- assertVisible: (?s)Arsip \(2\).*
+- assertVisible: (?s).*Diarsipkan \d+ \w+ · Matematika.*
+- takeScreenshot: arsip
+- tapOn: (?s)Mata Kuliah \(1\).*
+- assertVisible: (?s)Fisika.*
+- assertNotVisible: (?s).*PR 1.*
+# Kartu arsip satu node, tombol Pulihkan ada di sisi kanannya.
+- tapOn:
+    text: (?s)Fisika.*Pulihkan.*
+    point: 85%,50%
+- assertVisible: (?s)Mata Kuliah \(0\).*
+- assertVisible: (?s)Belum ada item di arsip\..*
+- tapOn: Kembali
+- assertVisible:
+    id: baris-matkul-2
+
+# Pulihkan tugas.
+- tapOn:
+    id: nav-1
+- tapOn: Riwayat
+- assertVisible: (?s)Arsip \(1\).*
+- tapOn:
+    text: (?s)PR 1.*Pulihkan.*
+    point: 85%,50%
+- assertVisible: (?s)Arsip \(0\).*
+- tapOn: Kembali
+- assertVisible: Selesai PR 1
+
+# Selesai dan hapus tercatat di Riwayat.
+- tapOn: Selesai PR 2
+- assertNotVisible: Selesai PR 2
+- tapOn: Opsi
+- tapOn: (?s)Pilih PR 1.*
+- tapOn: (?s)Hapus \(1\).*
+- tapOn: Hapus
+- assertVisible: Tidak ada tugas aktif.*
+- tapOn: Riwayat
+- tapOn: (?s)Riwayat \(2\).*
+- assertVisible: (?s).*Selesai hari ini · \d\d:\d\d · Matematika.*
+- assertVisible: (?s).*Dihapus hari ini · \d\d:\d\d · Matematika.*
+- takeScreenshot: riwayat
+- tapOn: (?s)Dihapus \(1\).*
+- assertVisible: (?s).*PR 1.*
+- assertNotVisible: (?s).*PR 2.*
+- tapOn: (?s)Selesai \(1\).*
+- assertVisible: (?s).*PR 2.*
+- assertNotVisible: (?s).*PR 1.*

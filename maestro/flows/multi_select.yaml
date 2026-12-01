@@ -1,0 +1,100 @@
+appId: com.remindly.app.remindly_app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: halaman-beranda
+    timeout: 120000
+- runFlow:
+    file: bersama/tambah-matkul.yaml
+    env:
+      NAMA: Matematika
+- runFlow:
+    file: bersama/tambah-matkul.yaml
+    env:
+      NAMA: Fisika
+- runFlow:
+    file: bersama/tambah-tugas.yaml
+    env:
+      JUDUL: PR 1
+      MATKUL: Matematika
+- runFlow:
+    file: bersama/tambah-tugas.yaml
+    env:
+      JUDUL: PR 2
+      MATKUL: Matematika
+- runFlow:
+    file: bersama/tambah-tugas.yaml
+    env:
+      JUDUL: PR 3
+      MATKUL: Matematika
+
+# Pilih lalu batal tidak mengubah data.
+- tapOn: Opsi
+- assertVisible: 0 Dipilih
+- tapOn: (?s)Pilih PR 1.*
+- assertVisible: 1 Dipilih
+- assertVisible:
+    text: (?s)Pilih PR 1.*
+    checked: true
+- tapOn: (?s)Pilih semua.*
+- assertVisible: 3 Dipilih
+- assertVisible: (?s)Hapus \(3\).*
+- takeScreenshot: multi-select-tugas
+- tapOn: (?s)Batal.*
+- assertVisible: Opsi
+- assertVisible: Selesai PR 1
+
+# Arsipkan hanya tugas terpilih.
+- tapOn: Opsi
+- tapOn: (?s)Pilih PR 1.*
+- tapOn: (?s)Arsipkan.*
+- assertVisible: Opsi
+- assertNotVisible: (?s).*PR 1.*
+- assertVisible: Selesai PR 2
+- assertVisible: Selesai PR 3
+
+# Hapus butuh konfirmasi.
+- tapOn: Opsi
+- tapOn: (?s)Pilih PR 2.*
+- tapOn: (?s)Hapus \(1\).*
+- assertVisible: (?s)Hapus 1 tugas\?.*
+- takeScreenshot: multi-select-hapus-konfirmasi
+- tapOn: Batal
+- assertVisible: 1 Dipilih
+- tapOn: (?s)Hapus \(1\).*
+- tapOn: Hapus
+- assertVisible: Opsi
+- assertNotVisible: (?s).*PR 2.*
+- assertVisible: Selesai PR 3
+
+# Matkul yang masih punya tugas aktif ditolak, matkul kosong terhapus.
+- tapOn:
+    id: nav-2
+- extendedWaitUntil:
+    visible:
+      id: halaman-matkul
+    timeout: 60000
+- tapOn: Opsi
+- tapOn:
+    id: baris-matkul-1
+- assertVisible: 1 Dipilih
+- takeScreenshot: multi-select-matkul
+- tapOn: (?s)Hapus \(1\).*
+- assertVisible: (?s)Hapus 1 mata kuliah\?.*
+- tapOn: Hapus
+- assertVisible: (?s).*Masih ada 1 tugas aktif pada mata kuliah terpilih\..*
+- tapOn: Mengerti
+- tapOn:
+    id: baris-matkul-1
+- assertVisible: 0 Dipilih
+- tapOn:
+    id: baris-matkul-2
+- tapOn: (?s)Hapus \(1\).*
+- tapOn: Hapus
+- assertVisible: Opsi
+- assertNotVisible:
+    id: baris-matkul-2
+- assertVisible:
+    id: baris-matkul-1

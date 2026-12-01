@@ -1,0 +1,23 @@
+appId: com.remindly.app.remindly_app
+---
+- tapOn:
+    id: nav-2
+- extendedWaitUntil:
+    visible:
+      id: halaman-matkul
+    timeout: 60000
+- tapOn:
+    id: tambah-dock
+- assertVisible: Tambah Mata Kuliah
+- runFlow:
+    when:
+      visible: Try out your stylus
+    commands:
+      - tapOn: Cancel
+- inputText: ${NAMA}
+- tapOn:
+    id: simpan-matkul
+- extendedWaitUntil:
+    visible: (?s).*${NAMA}.*
+    timeout: 60000
+- assertNotVisible: Tambah Mata Kuliah
