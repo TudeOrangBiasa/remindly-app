@@ -7,14 +7,16 @@ import 'package:remindly_app/theme/app_theme.dart';
 import 'package:remindly_app/theme/theme_mode_scope.dart';
 
 class RemindlyApp extends StatefulWidget {
-  const new({super.key});
+  const new({this.initialThemeMode = ThemeMode.system, super.key});
+
+  final ThemeMode initialThemeMode;
 
   @override
   State<RemindlyApp> createState() => _RemindlyAppState();
 }
 
 class _RemindlyAppState extends State<RemindlyApp> {
-  final _tema = ThemeModeController();
+  late final _tema = ThemeModeController(initialMode: widget.initialThemeMode);
   int _index = 0;
 
   @override

@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:remindly_app/theme/theme_mode_scope.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/liquid_glass.dart';
+import 'package:remindly_app/widgets/polished_snackbar.dart';
 import 'package:remindly_app/widgets/stroke_icon.dart';
 
 class ThemeToggle extends StatelessWidget {
@@ -31,6 +35,16 @@ class ThemeToggle extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             onTap: onPressed ?? controller?.toggle,
+            onLongPress: onPressed == null && controller != null
+                ? () {
+                    unawaited(HapticFeedback.selectionClick());
+                    controller.useSystem();
+                    PolishedSnackbar.show(
+                      context,
+                      title: 'Mengikuti tema sistem',
+                    );
+                  }
+                : null,
             customBorder: const CircleBorder(),
             child: Center(
               child: StrokeIcon(

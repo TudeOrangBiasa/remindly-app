@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import 'package:remindly_app/app.dart';
+import 'package:remindly_app/theme/theme_mode_scope.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (kDebugMode) {
     SemanticsBinding.instance.ensureSemantics();
   }
-  runApp(const RemindlyApp());
+  final initialMode = await ThemeModeController.loadSaved();
+  runApp(RemindlyApp(initialThemeMode: initialMode));
 }
