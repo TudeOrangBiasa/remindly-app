@@ -359,29 +359,39 @@ class _TaskListPageState extends State<TaskListPage> {
             child: kartu,
           );
         }
+        final dark = Theme.of(context).brightness == Brightness.dark;
         return Padding(
           padding: const EdgeInsets.only(bottom: AppTokens.spaceS),
-          child: Dismissible(
-            key: ValueKey<int>(tugas.id ?? i),
-            direction: tugas.selesai
-                ? DismissDirection.endToStart
-                : DismissDirection.horizontal,
-            confirmDismiss: (arah) => _konfirmasiGeser(arah, tugas),
-            background: const _LatarGeser(
-              warna: AppTokens.orangeTint,
-              tinta: AppTokens.orangeTintText,
-              ikon: Icons.check_circle_outline,
-              label: 'Selesai',
-              kiri: true,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+            child: Dismissible(
+              key: ValueKey<int>(tugas.id ?? i),
+              direction: tugas.selesai
+                  ? DismissDirection.endToStart
+                  : DismissDirection.horizontal,
+              confirmDismiss: (arah) => _konfirmasiGeser(arah, tugas),
+              background: _LatarGeser(
+                warna: dark
+                    ? AppTokens.darkSwipeDoneFill
+                    : AppTokens.orangeTint,
+                tinta: dark
+                    ? AppTokens.primaryOrangeDark
+                    : AppTokens.orangeTintText,
+                ikon: Icons.check_circle_outline,
+                label: 'Selesai',
+                kiri: true,
+              ),
+              secondaryBackground: _LatarGeser(
+                warna: dark
+                    ? AppTokens.darkSwipeDeleteFill
+                    : AppTokens.dangerSoftTint,
+                tinta: dark ? AppTokens.dangerRed : AppTokens.dangerText,
+                ikon: Icons.delete_outline,
+                label: 'Hapus',
+                kiri: false,
+              ),
+              child: kartu,
             ),
-            secondaryBackground: const _LatarGeser(
-              warna: AppTokens.dangerSoftTint,
-              tinta: AppTokens.dangerText,
-              ikon: Icons.delete_outline,
-              label: 'Hapus',
-              kiri: false,
-            ),
-            child: kartu,
           ),
         );
       },

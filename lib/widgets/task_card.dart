@@ -87,83 +87,90 @@ class TaskCard extends StatelessWidget {
             width: AppTokens.selectionBorderWidth,
           )
         : BorderSide(color: AppTokens.border(brightness));
-    return Material(
-      color: latar,
-      shape: RoundedRectangleBorder(
+    return DecoratedBox(
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-        side: tepi,
+        boxShadow: [
+          BoxShadow(
+            color: gelap ? const Color(0x33000000) : const Color(0x0D000000),
+            offset: const Offset(0, AppTokens.glassShadowY),
+            blurRadius: AppTokens.glassShadowBlur,
+          ),
+        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppTokens.spaceXS,
-          AppTokens.spaceS,
-          AppTokens.spaceM,
-          AppTokens.spaceS,
+      child: Material(
+        color: latar,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+          side: tepi,
         ),
-        child: Row(
-          children: [
-            if (memilih)
-              SelectionCheckbox(
-                selected: terpilih,
-                label: 'Pilih ${tugas.judul}',
-              )
-            else
-              TaskCheck(
-                key: Key('cek-${tugas.id}'),
-                selesai: tugas.selesai,
-                terlambat: terlambat,
-                label: 'Selesai ${tugas.judul}',
-                onTap: onToggle,
-              ),
-            Expanded(
-              child: InkWell(
-                key: Key('tugas-${tugas.id}'),
-                onTap: memilih ? onPilih : onBuka,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tugas.judul,
-                            key: ValueKey<String>('judul-${tugas.id}'),
-                            style: TextStyle(
-                              color: tugas.selesai
-                                  ? AppTokens.lightMuted
-                                  : AppTokens.textPrimary(brightness),
-                              fontSize: AppTokens.judulKartu,
-                              fontWeight: FontWeight.w600,
-                              decoration: tugas.selesai
-                                  ? TextDecoration.lineThrough
-                                  : TextDecoration.none,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(6, 14, AppTokens.spaceM, 14),
+          child: Row(
+            children: [
+              if (memilih)
+                SelectionCheckbox(
+                  selected: terpilih,
+                  label: 'Pilih ${tugas.judul}',
+                )
+              else
+                TaskCheck(
+                  key: Key('cek-${tugas.id}'),
+                  selesai: tugas.selesai,
+                  terlambat: terlambat,
+                  label: 'Selesai ${tugas.judul}',
+                  onTap: onToggle,
+                ),
+              Expanded(
+                child: InkWell(
+                  key: Key('tugas-${tugas.id}'),
+                  onTap: memilih ? onPilih : onBuka,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tugas.judul,
+                              key: ValueKey<String>('judul-${tugas.id}'),
+                              style: TextStyle(
+                                color: tugas.selesai
+                                    ? AppTokens.lightMuted
+                                    : AppTokens.textPrimary(brightness),
+                                fontSize: AppTokens.judulKartu,
+                                fontWeight: FontWeight.w600,
+                                decoration: tugas.selesai
+                                    ? TextDecoration.lineThrough
+                                    : TextDecoration.none,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: AppTokens.spaceXS),
-                          _Meta(
-                            tugas: tugas,
-                            matkul: matkul,
-                            sekarang: sekarang,
-                            terlambat: terlambat,
-                          ),
-                        ],
+                            const SizedBox(height: 6),
+                            _Meta(
+                              tugas: tugas,
+                              matkul: matkul,
+                              sekarang: sekarang,
+                              terlambat: terlambat,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    if (!tugas.selesai && terlambat)
-                      const StatusBadge.terlambat()
-                    else if (!tugas.selesai && hampir)
-                      const StatusBadge.hampir()
-                    else if (showChevron && !memilih)
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        size: 20,
-                        color: AppTokens.lightMuted,
-                      ),
-                  ],
+                      if (!tugas.selesai && terlambat)
+                        const StatusBadge.terlambat()
+                      else if (!tugas.selesai && hampir)
+                        const StatusBadge.hampir()
+                      else if (showChevron && !memilih)
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          size: 20,
+                          color: AppTokens.lightMuted,
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

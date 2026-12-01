@@ -282,12 +282,24 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                       child: kartu,
                                     );
                                   }
-                                  return Dismissible(
-                                    key: Key('tugas-${t.id}'),
-                                    confirmDismiss: (arah) => _geser(t, arah),
-                                    background: _LatarGeser.selesai(),
-                                    secondaryBackground: _LatarGeser.hapus(),
-                                    child: kartu,
+                                  return Padding(
+                                    padding: const EdgeInsets.only(
+                                      bottom: AppTokens.spaceS,
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(
+                                        AppTokens.radiusCard,
+                                      ),
+                                      child: Dismissible(
+                                        key: Key('tugas-${t.id}'),
+                                        confirmDismiss: (arah) =>
+                                            _geser(t, arah),
+                                        background: _LatarGeser.selesai(),
+                                        secondaryBackground:
+                                            _LatarGeser.hapus(),
+                                        child: kartu,
+                                      ),
+                                    ),
                                   );
                                 },
                               ),

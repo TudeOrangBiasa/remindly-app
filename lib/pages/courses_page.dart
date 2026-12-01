@@ -296,6 +296,33 @@ class _CoursesPageState extends State<CoursesPage> {
                   )
                 else if (data.isEmpty)
                   _Kosong(onTambah: () => unawaited(_tambahBaru()))
+                else if (_memilih)
+                  for (var i = 0; i < data.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        children: [
+                          SelectionCheckbox(
+                            selected: _terpilih.contains(data[i].matkul.id),
+                            label: 'Pilih ${data[i].matkul.nama}',
+                          ),
+                          const SizedBox(width: AppTokens.spaceS),
+                          Expanded(
+                            child: _KartuTumpuk(
+                              ringkasan: data[i],
+                              ada: [for (final r in data) r.matkul],
+                              onUbah: _bukaForm,
+                              onHapus: _hapus,
+                              onDetail: _bukaDetail,
+                              onTap: () {
+                                final id = data[i].matkul.id;
+                                if (id != null) _togglePilih(id);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
                 else
                   SizedBox(
                     height: (data.length - 1) * 112.0 + 136.0,
@@ -306,40 +333,13 @@ class _CoursesPageState extends State<CoursesPage> {
                             top: i * 112.0,
                             left: 0,
                             right: 0,
-                            child: _memilih
-                                ? Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      SelectionCheckbox(
-                                        selected: _terpilih.contains(
-                                          data[i].matkul.id,
-                                        ),
-                                        label: 'Pilih ${data[i].matkul.nama}',
-                                      ),
-                                      const SizedBox(width: AppTokens.spaceS),
-                                      Expanded(
-                                        child: _KartuTumpuk(
-                                          ringkasan: data[i],
-                                          ada: [for (final r in data) r.matkul],
-                                          onUbah: _bukaForm,
-                                          onHapus: _hapus,
-                                          onDetail: _bukaDetail,
-                                          onTap: () {
-                                            final id = data[i].matkul.id;
-                                            if (id != null) _togglePilih(id);
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : _KartuTumpuk(
-                                    ringkasan: data[i],
-                                    ada: [for (final r in data) r.matkul],
-                                    onUbah: _bukaForm,
-                                    onHapus: _hapus,
-                                    onDetail: _bukaDetail,
-                                  ),
+                            child: _KartuTumpuk(
+                              ringkasan: data[i],
+                              ada: [for (final r in data) r.matkul],
+                              onUbah: _bukaForm,
+                              onHapus: _hapus,
+                              onDetail: _bukaDetail,
+                            ),
                           ),
                       ],
                     ),
