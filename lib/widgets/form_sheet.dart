@@ -85,14 +85,18 @@ class FormSheet extends StatelessWidget {
                   child: child,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppTokens.headerEdge,
-                  AppTokens.spaceM,
-                  AppTokens.headerEdge,
-                  AppTokens.spaceM,
+              SafeArea(
+                top: false,
+                minimum: const EdgeInsets.only(bottom: AppTokens.spaceS),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTokens.headerEdge,
+                    AppTokens.spaceM,
+                    AppTokens.headerEdge,
+                    AppTokens.spaceM,
+                  ),
+                  child: SizedBox(width: double.infinity, child: aksi),
                 ),
-                child: SizedBox(width: double.infinity, child: aksi),
               ),
             ],
           ),
