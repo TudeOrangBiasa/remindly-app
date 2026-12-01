@@ -84,6 +84,37 @@ void main() {
     expect(index, 1);
   });
 
+  testWidgets('nav mendukung hold dan swipe horizontal ke tab lain', (
+    tester,
+  ) async {
+    var index = 0;
+    await pompa(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) {
+          return FloatingNavIcons(
+            selectedIndex: index,
+            onSelected: (value) => setState(() => index = value),
+          );
+        },
+      ),
+    );
+
+    final box = tester.getRect(find.byKey(FloatingNavIcons.shellKey));
+    final gesture = await tester.startGesture(
+      Offset(box.left + 28, box.center.dy),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await gesture.moveTo(Offset(box.right - 28, box.center.dy));
+    await tester.pump();
+    expect(index, 2);
+    await gesture.moveTo(box.center);
+    await tester.pump();
+    expect(index, 1);
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('nav gelap memakai kartu dan oranye 22 persen', (tester) async {
     await pompa(
       tester,
