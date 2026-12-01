@@ -8,6 +8,8 @@ class SwipeTaskRow extends StatefulWidget {
     required this.selesai,
     required this.onConfirm,
     required this.child,
+    this.startLabel,
+    this.startIcon,
     super.key,
   });
 
@@ -15,6 +17,8 @@ class SwipeTaskRow extends StatefulWidget {
   final bool selesai;
   final ConfirmDismissCallback onConfirm;
   final Widget child;
+  final String? startLabel;
+  final IconData? startIcon;
 
   @override
   State<SwipeTaskRow> createState() => _SwipeTaskRowState();
@@ -44,11 +48,14 @@ class _SwipeTaskRowState extends State<SwipeTaskRow> {
         : (dark ? AppTokens.dangerRed : AppTokens.dangerText);
 
     final ikon = keKanan
-        ? (widget.selesai ? Icons.undo_rounded : Icons.check_circle_outline)
+        ? (widget.startIcon ??
+              (widget.selesai
+                  ? Icons.undo_rounded
+                  : Icons.check_circle_outline))
         : Icons.delete_outline;
 
     final label = keKanan
-        ? (widget.selesai ? 'Kembalikan' : 'Selesai')
+        ? (widget.startLabel ?? (widget.selesai ? 'Kembalikan' : 'Selesai'))
         : 'Hapus';
 
     return ClipRRect(

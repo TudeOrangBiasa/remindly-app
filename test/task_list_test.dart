@@ -467,5 +467,17 @@ void main() {
       await biarDbSelesai(tester);
       await tutupDb(tester, db);
     });
+
+    testWidgets('tekan lama kartu tugas masuk multi-select dan pilih baris', (
+      tester,
+    ) async {
+      final db = await tanamSatu(tester);
+      await pumpDaftar(tester, db);
+
+      await tester.longPress(find.text('PR 1'));
+      await tester.pump();
+      expect(find.text('1 Dipilih'), findsOneWidget);
+      await tutupDb(tester, db);
+    });
   });
 }

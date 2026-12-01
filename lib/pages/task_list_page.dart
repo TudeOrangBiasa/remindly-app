@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:remindly_app/database/app_database.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
@@ -148,10 +149,12 @@ class _TaskListPageState extends State<TaskListPage> {
     return false;
   }
 
-  void _mulaiPilih() {
+  void _mulaiPilih([int? id]) {
+    if (id != null) unawaited(HapticFeedback.mediumImpact());
     setState(() {
       _memilih = true;
       _terpilih.clear();
+      if (id != null) _terpilih.add(id);
     });
   }
 
@@ -355,6 +358,7 @@ class _TaskListPageState extends State<TaskListPage> {
           onToggle: () => unawaited(_toggle(tugas)),
           onBuka: () => unawaited(_bukaForm(awal: tugas)),
           onPilih: id == null ? () {} : () => _togglePilih(id),
+          onLongPress: id == null ? null : () => _mulaiPilih(id),
         );
         if (_memilih) {
           return Padding(
