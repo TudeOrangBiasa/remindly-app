@@ -4,10 +4,16 @@ import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/stroke_icon.dart';
 
 class FloatingNavIcons extends StatelessWidget {
-  const new({required this.selectedIndex, required this.onSelected, super.key});
+  const new({
+    required this.selectedIndex,
+    required this.onSelected,
+    this.expand = false,
+    super.key,
+  });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final bool expand;
 
   static const shellKey = Key('floating-nav-shell');
   static const activeKey = Key('floating-nav-active');
@@ -35,7 +41,9 @@ class FloatingNavIcons extends StatelessWidget {
         : AppTokens.primaryOrange;
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: AppTokens.navWidth),
+      constraints: BoxConstraints(
+        maxWidth: expand ? double.infinity : AppTokens.navWidth,
+      ),
       child: SizedBox(
         height: AppTokens.navHeight,
         child: DecoratedBox(
@@ -126,6 +134,7 @@ class _NavButton extends StatelessWidget {
                     icon: item.icon,
                     color: iconColor,
                     size: AppTokens.navIconSize,
+                    filled: selected,
                   ),
                 ),
               ),
