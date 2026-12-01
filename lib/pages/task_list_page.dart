@@ -16,6 +16,7 @@ import 'package:remindly_app/widgets/multi_select_action_bar.dart';
 import 'package:remindly_app/widgets/multi_select_header.dart';
 import 'package:remindly_app/widgets/polished_snackbar.dart';
 import 'package:remindly_app/widgets/segmented_pill_track.dart';
+import 'package:remindly_app/widgets/swipe_task_row.dart';
 import 'package:remindly_app/widgets/task_card.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -361,46 +362,13 @@ class _TaskListPageState extends State<TaskListPage> {
             child: kartu,
           );
         }
-        final dark = Theme.of(context).brightness == Brightness.dark;
         return Padding(
           padding: const EdgeInsets.only(bottom: AppTokens.spaceS),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-            child: Dismissible(
-              key: ValueKey<int>(tugas.id ?? i),
-              confirmDismiss: (arah) => _konfirmasiGeser(arah, tugas),
-              background: tugas.selesai
-                  ? _LatarGeser(
-                      warna: dark
-                          ? AppTokens.courseCoolDark
-                          : AppTokens.infoSoftTint,
-                      tinta: AppTokens.infoBlue,
-                      ikon: Icons.undo_rounded,
-                      label: 'Kembalikan',
-                      kiri: true,
-                    )
-                  : _LatarGeser(
-                      warna: dark
-                          ? AppTokens.darkSwipeDoneFill
-                          : AppTokens.orangeTint,
-                      tinta: dark
-                          ? AppTokens.primaryOrangeDark
-                          : AppTokens.orangeTintText,
-                      ikon: Icons.check_circle_outline,
-                      label: 'Selesai',
-                      kiri: true,
-                    ),
-              secondaryBackground: _LatarGeser(
-                warna: dark
-                    ? AppTokens.darkSwipeDeleteFill
-                    : AppTokens.dangerSoftTint,
-                tinta: dark ? AppTokens.dangerRed : AppTokens.dangerText,
-                ikon: Icons.delete_outline,
-                label: 'Hapus',
-                kiri: false,
-              ),
-              child: kartu,
-            ),
+          child: SwipeTaskRow(
+            dismissKey: ValueKey<int>(tugas.id ?? i),
+            selesai: tugas.selesai,
+            onConfirm: (arah) => _konfirmasiGeser(arah, tugas),
+            child: kartu,
           ),
         );
       },
@@ -474,56 +442,6 @@ class _Kepala extends StatelessWidget {
                 HeaderTrailing(onOptions: onOptions, onHistory: onHistory),
               ],
             ),
-    );
-  }
-}
-
-class _LatarGeser extends StatelessWidget {
-  const new({
-    required this.warna,
-    required this.tinta,
-    required this.ikon,
-    required this.label,
-    required this.kiri,
-  });
-
-  final Color warna;
-  final Color tinta;
-  final IconData ikon;
-  final String label;
-  final bool kiri;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final atas = Color.lerp(warna, Colors.black, dark ? 0.28 : 0.08) ?? warna;
-    return Container(
-      alignment: kiri ? Alignment.centerLeft : Alignment.centerRight,
-      padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceL),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [atas, warna],
-        ),
-        borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-        border: Border.all(color: tinta.withValues(alpha: dark ? 0.28 : 0.16)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(ikon, color: tinta),
-          const SizedBox(height: AppTokens.spaceXS),
-          Text(
-            label,
-            style: TextStyle(
-              color: tinta,
-              fontSize: AppTokens.teksKecil,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
