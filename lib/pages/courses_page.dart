@@ -271,7 +271,10 @@ class _CoursesPageState extends State<CoursesPage> {
           builder: (context, snapshot) {
             final data = snapshot.data;
             return ListView(
-              padding: const EdgeInsets.all(AppTokens.spaceM),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.headerEdge,
+                vertical: AppTokens.spaceM,
+              ),
               children: [
                 if (_memilih)
                   MultiSelectHeader(
