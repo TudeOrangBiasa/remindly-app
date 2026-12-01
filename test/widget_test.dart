@@ -26,10 +26,7 @@ void main() {
     await tester.runAsync(() async {
       await tester.pumpWidget(const RemindlyApp());
     });
-    await pompaSampai(
-      tester,
-      find.text('Belum ada tugas. Tekan tombol + untuk menambah.'),
-    );
+    await pompaSampai(tester, find.text('Belum ada tugas'));
 
     expect(find.byType(HomePage), findsOneWidget);
     expect(find.text('Beranda'), findsWidgets);
@@ -54,10 +51,7 @@ void main() {
     expect(find.byType(CoursesPage), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Beranda'));
-    await pompaSampai(
-      tester,
-      find.text('Belum ada tugas. Tekan tombol + untuk menambah.'),
-    );
+    await pompaSampai(tester, find.text('Belum ada tugas'));
 
     expect(find.byType(HomePage), findsOneWidget);
     expect(find.byType(CoursesPage), findsNothing);

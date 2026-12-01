@@ -53,6 +53,7 @@ class TaskCard extends StatelessWidget {
     this.matkul,
     this.memilih = false,
     this.terpilih = false,
+    this.showChevron = false,
     this.onPilih,
     this.onLongPress,
     super.key,
@@ -65,6 +66,7 @@ class TaskCard extends StatelessWidget {
   final VoidCallback onBuka;
   final bool memilih;
   final bool terpilih;
+  final bool showChevron;
   final VoidCallback? onPilih;
   final VoidCallback? onLongPress;
 
@@ -76,92 +78,118 @@ class TaskCard extends StatelessWidget {
     final hampir = tugas.isHampir(sekarang);
     final latar = memilih && terpilih
         ? AppTokens.selectionFill(brightness)
-        : memilih && !gelap
-        ? latarMatkul(matkul?.warna ?? 'orange')
         : tugas.selesai
         ? AppTokens.secondary(brightness)
         : gelap
         ? AppTokens.darkCardSurface
-        : AppTokens.orangeTint;
+        : AppTokens.lightBackground;
     final tepi = memilih && terpilih
         ? BorderSide(
             color: AppTokens.selectionAccent(brightness),
             width: AppTokens.selectionBorderWidth,
           )
-        : null;
-    return Material(
-      color: latar,
-      shape: RoundedRectangleBorder(
+        : BorderSide(color: AppTokens.border(brightness));
+    final card = DecoratedBox(
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-        side: tepi ?? BorderSide.none,
+        boxShadow: [
+          BoxShadow(
+            color: gelap ? const Color(0x33000000) : const Color(0x0D000000),
+            offset: const Offset(0, AppTokens.glassShadowY),
+            blurRadius: AppTokens.glassShadowBlur,
+          ),
+        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppTokens.spaceXS,
-          AppTokens.spaceS,
-          AppTokens.spaceM,
-          AppTokens.spaceS,
+      child: Material(
+        color: latar,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+          side: tepi,
         ),
-        child: Row(
-          children: [
-            if (memilih)
-              SelectionCheckbox(
-                selected: terpilih,
-                label: 'Pilih ${tugas.judul}',
-              )
-            else
-              TaskCheck(
-                key: Key('cek-${tugas.id}'),
-                selesai: tugas.selesai,
-                terlambat: terlambat,
-                label: 'Selesai ${tugas.judul}',
-                onTap: onToggle,
-              ),
-            Expanded(
-              child: InkWell(
-                key: Key('tugas-${tugas.id}'),
-                onTap: memilih ? onPilih : onBuka,
-                onLongPress: memilih ? null : onLongPress,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tugas.judul,
-                            key: ValueKey<String>('judul-${tugas.id}'),
-                            style: TextStyle(
-                              color: tugas.selesai
-                                  ? AppTokens.lightMuted
-                                  : AppTokens.textPrimary(brightness),
-                              fontSize: AppTokens.judulKartu,
-                              fontWeight: FontWeight.w600,
-                              decoration: tugas.selesai
-                                  ? TextDecoration.lineThrough
-                                  : TextDecoration.none,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            memilih ? AppTokens.spaceM : 6,
+            14,
+            AppTokens.spaceM,
+            14,
+          ),
+          child: Row(
+            children: [
+              if (!memilih)
+                TaskCheck(
+                  key: Key('cek-${tugas.id}'),
+                  selesai: tugas.selesai,
+                  terlambat: terlambat,
+                  label: 'Selesai ${tugas.judul}',
+                  onTap: onToggle,
+                ),
+              Expanded(
+                child: InkWell(
+                  key: Key('tugas-${tugas.id}'),
+                  onTap: memilih ? onPilih : onBuka,
+                  onLongPress: memilih ? null : onLongPress,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tugas.judul,
+                              key: ValueKey<String>('judul-${tugas.id}'),
+                              style: TextStyle(
+                                color: tugas.selesai
+                                    ? AppTokens.lightMuted
+                                    : AppTokens.textPrimary(brightness),
+                                fontSize: AppTokens.judulKartu,
+                                fontWeight: FontWeight.w600,
+                                decoration: tugas.selesai
+                                    ? TextDecoration.lineThrough
+                                    : TextDecoration.none,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: AppTokens.spaceXS),
-                          _Meta(
-                            tugas: tugas,
-                            matkul: matkul,
-                            sekarang: sekarang,
-                            terlambat: terlambat,
-                          ),
-                        ],
+                            const SizedBox(height: 6),
+                            _Meta(
+                              tugas: tugas,
+                              matkul: matkul,
+                              sekarang: sekarang,
+                              terlambat: terlambat,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    if (!tugas.selesai && terlambat)
-                      const StatusBadge.terlambat(),
-                    if (!tugas.selesai && hampir) const StatusBadge.hampir(),
-                  ],
+                      if (!tugas.selesai && terlambat)
+                        const StatusBadge.terlambat()
+                      else if (!tugas.selesai && hampir)
+                        const StatusBadge.hampir()
+                      else if (showChevron && !memilih)
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          size: 20,
+                          color: AppTokens.lightMuted,
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    );
+    if (!memilih) return card;
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: onPilih,
+          child: SelectionCheckbox(
+            selected: terpilih,
+            label: 'Pilih ${tugas.judul}',
+          ),
+        ),
+        const SizedBox(width: AppTokens.spaceS),
+        Expanded(child: card),
+      ],
     );
   }
 }

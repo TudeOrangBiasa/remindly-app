@@ -284,11 +284,11 @@ class _CoursesPageState extends State<CoursesPage> {
                   )
                 else
                   _Kepala(
-                    kosong: data == null || data.isEmpty,
+                    jumlah: data?.length ?? 0,
                     onOptions: _mulaiPilih,
                     onHistory: () => unawaited(_bukaArsip()),
                   ),
-                const SizedBox(height: AppTokens.spaceM),
+                const SizedBox(height: AppTokens.headerEdge),
                 if (data == null)
                   const Padding(
                     padding: EdgeInsets.all(AppTokens.spaceL),
@@ -296,83 +296,90 @@ class _CoursesPageState extends State<CoursesPage> {
                   )
                 else if (data.isEmpty)
                   _Kosong(onTambah: () => unawaited(_tambahBaru()))
-                else
+                else if (_memilih)
                   for (var i = 0; i < data.length; i++)
-                    if (_memilih)
-                      Transform.translate(
-                        offset: Offset(
-                          0,
-                          i == 0 ? 0 : -AppTokens.stackedOverlap,
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SelectionCheckbox(
-                              selected: _terpilih.contains(data[i].matkul.id),
-                              label: 'Pilih ${data[i].matkul.nama}',
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        children: [
+                          SelectionCheckbox(
+                            selected: _terpilih.contains(data[i].matkul.id),
+                            label: 'Pilih ${data[i].matkul.nama}',
+                          ),
+                          const SizedBox(width: AppTokens.spaceS),
+                          Expanded(
+                            child: _KartuTumpuk(
+                              ringkasan: data[i],
+                              ada: [for (final r in data) r.matkul],
+                              onUbah: _bukaForm,
+                              onHapus: _hapus,
+                              onDetail: _bukaDetail,
+                              onTap: () {
+                                final id = data[i].matkul.id;
+                                if (id != null) _togglePilih(id);
+                              },
                             ),
-                            const SizedBox(width: AppTokens.spaceS),
-                            Expanded(
-                              child: _KartuTumpuk(
-                                ringkasan: data[i],
-                                ada: [for (final r in data) r.matkul],
-                                onUbah: _bukaForm,
-                                onHapus: _hapus,
-                                onDetail: _bukaDetail,
-                                onTap: () {
-                                  final id = data[i].matkul.id;
-                                  if (id != null) _togglePilih(id);
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      Transform.translate(
-                        offset: Offset(
-                          0,
-                          i == 0 ? 0 : -AppTokens.stackedOverlap,
-                        ),
-                        child: _KartuTumpuk(
-                          ringkasan: data[i],
-                          ada: [for (final r in data) r.matkul],
-                          onUbah: _bukaForm,
-                          onHapus: _hapus,
-                          onDetail: _bukaDetail,
-                        ),
+                          ),
+                        ],
                       ),
+                    )
+                else
+                  SizedBox(
+                    height: (data.length - 1) * 112.0 + 136.0,
+                    child: Stack(
+                      children: [
+                        for (var i = 0; i < data.length; i++)
+                          Positioned(
+                            top: i * 112.0,
+                            left: 0,
+                            right: 0,
+                            child: _KartuTumpuk(
+                              ringkasan: data[i],
+                              ada: [for (final r in data) r.matkul],
+                              onUbah: _bukaForm,
+                              onHapus: _hapus,
+                              onDetail: _bukaDetail,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
               ],
             );
           },
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(AppTokens.headerEdge, 0, 0, 12),
-        child: _memilih
-            ? MultiSelectActionBar(
-                selectedCount: _terpilih.length,
-                onArchive: () => unawaited(_arsipkan()),
-                onDelete: () => unawaited(_hapusTerpilih()),
-              )
-            : FloatingDock(
+      bottomNavigationBar: _memilih
+          ? MultiSelectActionBar(
+              selectedCount: _terpilih.length,
+              onArchive: () => unawaited(_arsipkan()),
+              onDelete: () => unawaited(_hapusTerpilih()),
+            )
+          : SafeArea(
+              minimum: const EdgeInsets.fromLTRB(
+                AppTokens.headerEdge,
+                0,
+                0,
+                12,
+              ),
+              child: FloatingDock(
                 selectedIndex: 2,
                 onSelected: (i) => widget.onPindahTab?.call(i),
                 onAdd: () => unawaited(_tambahBaru()),
               ),
-      ),
+            ),
     );
   }
 }
 
 class _Kepala extends StatelessWidget {
   const new({
-    required this.kosong,
+    required this.jumlah,
     required this.onOptions,
     required this.onHistory,
   });
 
-  final bool kosong;
+  final int jumlah;
   final VoidCallback onOptions;
   final VoidCallback onHistory;
 
@@ -394,17 +401,16 @@ class _Kepala extends StatelessWidget {
                   height: 1.1,
                 ),
               ),
-              if (kosong)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppTokens.spaceXS),
-                  child: Text(
-                    '0 mata kuliah terdaftar',
-                    style: TextStyle(
-                      color: AppTokens.textSecondary(brightness),
-                      fontSize: AppTokens.segmentFontSize,
-                    ),
+              Padding(
+                padding: const EdgeInsets.only(top: AppTokens.spaceXS),
+                child: Text(
+                  '$jumlah mata kuliah terdaftar',
+                  style: TextStyle(
+                    color: AppTokens.textSecondary(brightness),
+                    fontSize: AppTokens.segmentFontSize,
                   ),
                 ),
+              ),
             ],
           ),
         ),
@@ -451,7 +457,10 @@ class _KartuTumpuk extends StatelessWidget {
         total: ringkasan.total,
         selesai: ringkasan.selesai,
         warna: m.warna,
-        onTap: onTap ?? () => onUbah(ada, awal: m),
+        tinggi: 136,
+        stacked: true,
+        onTap: onTap ?? (m.id == null ? null : () => onDetail(m.id!)),
+        onLongPress: onTap == null ? () => onUbah(ada, awal: m) : null,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -462,11 +471,13 @@ class _KartuTumpuk extends StatelessWidget {
               child: InkWell(
                 onTap: m.id == null ? null : () => onDetail(m.id!),
                 borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                child: const Padding(
-                  padding: EdgeInsets.all(AppTokens.spaceXS),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppTokens.spaceXS),
                   child: StrokeIcon(
                     icon: RemindlyGlyph.arrowUpRight,
-                    color: AppTokens.courseMeta,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppTokens.darkTextSecondary
+                        : AppTokens.courseMeta,
                     size: AppTokens.headerIconSize,
                   ),
                 ),

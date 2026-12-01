@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:remindly_app/database/app_database.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
@@ -20,6 +21,7 @@ import 'package:remindly_app/widgets/polished_snackbar.dart';
 import 'package:remindly_app/widgets/segmented_pill_track.dart';
 import 'package:remindly_app/widgets/squircle_fab.dart';
 import 'package:remindly_app/widgets/stroke_icon.dart';
+import 'package:remindly_app/widgets/swipe_task_row.dart';
 import 'package:remindly_app/widgets/task_card.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -127,10 +129,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     return false;
   }
 
-  void _mulaiPilih() {
+  void _mulaiPilih([int? id]) {
+    if (id != null) unawaited(HapticFeedback.mediumImpact());
     setState(() {
       _memilih = true;
       _terpilih.clear();
+      if (id != null) _terpilih.add(id);
     });
   }
 
@@ -222,7 +226,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       else
                         _Kepala(onKembali: () => Navigator.of(context).pop()),
                       Padding(
-                        padding: const EdgeInsets.all(AppTokens.spaceM),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppTokens.headerEdge,
+                          vertical: AppTokens.spaceM,
+                        ),
                         child: CourseSummaryCard(
                           nama: data.matkul.nama,
                           selesai: selesai,
@@ -233,7 +240,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppTokens.spaceM,
+                          horizontal: AppTokens.headerEdge,
                         ),
                         child: SegmentedPillTrack(
                           labels: ['Aktif ($aktif)', 'Selesai ($selesai)'],
@@ -254,7 +261,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                               )
                             : ListView.builder(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: AppTokens.spaceM,
+                                  horizontal: AppTokens.headerEdge,
                                 ),
                                 itemCount: tampil.length,
                                 itemBuilder: (context, i) {
@@ -270,6 +277,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                       final id = t.id;
                                       if (id != null) _togglePilih(id);
                                     },
+                                    onLongPress: t.id == null
+                                        ? null
+                                        : () => _mulaiPilih(t.id),
                                   );
                                   if (_memilih) {
                                     return Padding(
@@ -279,12 +289,16 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                       child: kartu,
                                     );
                                   }
-                                  return Dismissible(
-                                    key: Key('tugas-${t.id}'),
-                                    confirmDismiss: (arah) => _geser(t, arah),
-                                    background: _LatarGeser.selesai(),
-                                    secondaryBackground: _LatarGeser.hapus(),
-                                    child: kartu,
+                                  return Padding(
+                                    padding: const EdgeInsets.only(
+                                      bottom: AppTokens.spaceS,
+                                    ),
+                                    child: SwipeTaskRow(
+                                      dismissKey: Key('tugas-${t.id}'),
+                                      selesai: t.selesai,
+                                      onConfirm: (arah) => _geser(t, arah),
+                                      child: kartu,
+                                    ),
                                   );
                                 },
                               ),
@@ -320,9 +334,9 @@ class _Kepala extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceS,
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceS,
       ),
       child: Row(
@@ -343,35 +357,6 @@ class _Kepala extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _LatarGeser extends StatelessWidget {
-  const new({required this.selesai});
-
-  factory selesai() => const _LatarGeser(selesai: true);
-  factory hapus() => const _LatarGeser(selesai: false);
-
-  final bool selesai;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: selesai ? Alignment.centerLeft : Alignment.centerRight,
-      padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceM),
-      decoration: BoxDecoration(
-        color: selesai ? AppTokens.successGreen : AppTokens.dangerRed,
-        borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-      ),
-      child: Text(
-        selesai ? 'Selesai' : 'Hapus',
-        style: const TextStyle(
-          color: AppTokens.onPrimary,
-          fontSize: AppTokens.teksMeta,
-          fontWeight: FontWeight.w600,
-        ),
       ),
     );
   }
