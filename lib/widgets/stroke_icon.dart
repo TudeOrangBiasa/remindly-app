@@ -237,17 +237,23 @@ class _GlyphPainter extends CustomPainter {
   }
 
   void _archive(Canvas canvas, Paint paint) {
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(4, 5, 16, 15),
-        const Radius.circular(2.5),
-      ),
-      paint,
-    );
-    _line(canvas, paint, 4, 9.5, 20, 9.5);
-    _line(canvas, paint, 10, 13.5, 20, 13.5);
-    _line(canvas, paint, 9, 5, 9, 2.5);
-    _line(canvas, paint, 15, 5, 15, 2.5);
+    canvas
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(3, 5, 18, 4.5),
+          const Radius.circular(1.5),
+        ),
+        paint,
+      )
+      ..drawRRect(
+        RRect.fromRectAndCorners(
+          const Rect.fromLTWH(4.5, 9.5, 15, 9.5),
+          bottomLeft: const Radius.circular(2.5),
+          bottomRight: const Radius.circular(2.5),
+        ),
+        paint,
+      );
+    _line(canvas, paint, 10, 13.5, 14, 13.5);
   }
 
   void _trash(Canvas canvas, Paint paint) {
