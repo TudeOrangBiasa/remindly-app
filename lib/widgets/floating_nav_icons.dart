@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/stroke_icon.dart';
@@ -23,6 +26,18 @@ class FloatingNavIcons extends StatelessWidget {
     _NavItem(RemindlyGlyph.tasks, 'Tugas'),
     _NavItem(RemindlyGlyph.book, 'Mata Kuliah'),
   ];
+
+  void _scrubTo(double dx, double width) {
+    if (width <= 0) return;
+    final target = ((dx / width) * _destinations.length).floor().clamp(
+      0,
+      _destinations.length - 1,
+    );
+    if (target != selectedIndex) {
+      unawaited(HapticFeedback.selectionClick());
+      onSelected(target);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,20 +73,38 @@ class FloatingNavIcons extends StatelessWidget {
               horizontal: AppTokens.navPaddingH,
               vertical: AppTokens.navPaddingV,
             ),
-            child: Row(
-              children: [
-                for (var i = 0; i < _destinations.length; i++)
-                  Expanded(
-                    child: _NavButton(
-                      item: _destinations[i],
-                      index: i,
-                      selected: i == selectedIndex,
-                      activeFill: activeFill,
-                      activeIcon: activeIcon,
-                      onTap: () => onSelected(i),
-                    ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                return GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onLongPressStart: (details) {
+                    unawaited(HapticFeedback.selectionClick());
+                    _scrubTo(details.localPosition.dx, width);
+                  },
+                  onLongPressMoveUpdate: (details) =>
+                      _scrubTo(details.localPosition.dx, width),
+                  onHorizontalDragStart: (details) =>
+                      _scrubTo(details.localPosition.dx, width),
+                  onHorizontalDragUpdate: (details) =>
+                      _scrubTo(details.localPosition.dx, width),
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < _destinations.length; i++)
+                        Expanded(
+                          child: _NavButton(
+                            item: _destinations[i],
+                            index: i,
+                            selected: i == selectedIndex,
+                            activeFill: activeFill,
+                            activeIcon: activeIcon,
+                            onTap: () => onSelected(i),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
+                );
+              },
             ),
           ),
         ),
