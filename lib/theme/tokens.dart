@@ -96,10 +96,10 @@ abstract final class AppTokens {
   static const Color glassStroke = Color(0xFFD1D1D6);
   static const double glassStrokeOpacity = 0.85;
   static const double glassStrokeWidth = 1;
-  static const double glassShadowY = 4;
-  static const double glassShadowBlur = 12;
+  static const double glassShadowY = 2;
+  static const double glassShadowBlur = 8;
   static const Color glassDropShadow = Color.from(
-    alpha: 0.14,
+    alpha: 0.05,
     red: 0,
     green: 0,
     blue: 0,
@@ -114,6 +114,12 @@ abstract final class AppTokens {
   );
 
   static const Color headerDivider = Color(0xFFAEAEB2);
+  static const Color darkGlassFill = Color(0xFF292A2D);
+  static const Color darkGlassStroke = Color(0xFF424448);
+  static const Color darkGlassInnerHighlight = Color(0x2E797A7D);
+  static const Color darkHeaderDivider = Color(0xFF48484A);
+  static const Color darkSwipeDoneFill = Color(0xFF3D2202);
+  static const Color darkSwipeDeleteFill = Color(0xFF431614);
   static const Color snackbarError = Color(0xFFFF453A);
 
   static const Color selectedSurface = Color(0xFFFFF9F0);
@@ -245,12 +251,14 @@ abstract final class AppTokens {
   }
 
   static Color actionPillSurface(Brightness brightness) {
-    return brightness == Brightness.dark ? darkElevated : lightBackground;
+    return brightness == Brightness.dark
+        ? const Color(0xFF4E3419)
+        : lightBackground;
   }
 
   static Color archiveActionInk(Brightness brightness) {
     return brightness == Brightness.dark
-        ? primaryOrangeDark
+        ? const Color(0xFFFFB040)
         : archiveActionText;
   }
 

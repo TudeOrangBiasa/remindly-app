@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/pill_scrub_bar.dart';
 import 'package:remindly_app/widgets/stroke_icon.dart';
 
 class FloatingNavIcons extends StatelessWidget {
-  const new({required this.selectedIndex, required this.onSelected, super.key});
+  const new({
+    required this.selectedIndex,
+    required this.onSelected,
+    this.expand = false,
+    super.key,
+  });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final bool expand;
 
   static const shellKey = Key('floating-nav-shell');
   static const activeKey = Key('floating-nav-active');
@@ -35,7 +42,9 @@ class FloatingNavIcons extends StatelessWidget {
         : AppTokens.primaryOrange;
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: AppTokens.navWidth),
+      constraints: BoxConstraints(
+        maxWidth: expand ? double.infinity : AppTokens.navWidth,
+      ),
       child: SizedBox(
         height: AppTokens.navHeight,
         child: DecoratedBox(
@@ -50,20 +59,47 @@ class FloatingNavIcons extends StatelessWidget {
               horizontal: AppTokens.navPaddingH,
               vertical: AppTokens.navPaddingV,
             ),
-            child: Row(
-              children: [
-                for (var i = 0; i < _destinations.length; i++)
-                  Expanded(
-                    child: _NavButton(
+            child: PillScrubBar(
+              itemCount: _destinations.length,
+              selectedIndex: selectedIndex,
+              onSelected: onSelected,
+              pillBuilder: (context, {required scrubbing}) {
+                return Center(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: activeFill,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                      boxShadow: scrubbing
+                          ? [
+                              BoxShadow(
+                                color: activeIcon.withValues(
+                                  alpha: dark ? 0.28 : 0.22,
+                                ),
+                                blurRadius: 10,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: const SizedBox(
+                      width: AppTokens.navActiveWidth,
+                      height: AppTokens.navActiveHeight,
+                    ),
+                  ),
+                );
+              },
+              itemBuilder:
+                  (context, i, {required activeVisual, required showSlotPill}) {
+                    return _NavButton(
                       item: _destinations[i],
                       index: i,
-                      selected: i == selectedIndex,
+                      selected: activeVisual,
+                      showSlotPill: showSlotPill,
                       activeFill: activeFill,
                       activeIcon: activeIcon,
                       onTap: () => onSelected(i),
-                    ),
-                  ),
-              ],
+                    );
+                  },
             ),
           ),
         ),
@@ -84,6 +120,7 @@ class _NavButton extends StatelessWidget {
     required this.item,
     required this.index,
     required this.selected,
+    required this.showSlotPill,
     required this.activeFill,
     required this.activeIcon,
     required this.onTap,
@@ -92,6 +129,7 @@ class _NavButton extends StatelessWidget {
   final _NavItem item;
   final int index;
   final bool selected;
+  final bool showSlotPill;
   final Color activeFill;
   final Color activeIcon;
   final VoidCallback onTap;
@@ -113,9 +151,9 @@ class _NavButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppTokens.radiusPill),
           child: Center(
             child: DecoratedBox(
-              key: selected ? FloatingNavIcons.activeKey : null,
+              key: showSlotPill ? FloatingNavIcons.activeKey : null,
               decoration: BoxDecoration(
-                color: selected ? activeFill : null,
+                color: showSlotPill ? activeFill : null,
                 borderRadius: BorderRadius.circular(AppTokens.radiusPill),
               ),
               child: SizedBox(
@@ -126,6 +164,7 @@ class _NavButton extends StatelessWidget {
                     icon: item.icon,
                     color: iconColor,
                     size: AppTokens.navIconSize,
+                    filled: selected,
                   ),
                 ),
               ),

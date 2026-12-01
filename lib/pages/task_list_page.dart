@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:remindly_app/database/app_database.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
@@ -16,6 +17,7 @@ import 'package:remindly_app/widgets/multi_select_action_bar.dart';
 import 'package:remindly_app/widgets/multi_select_header.dart';
 import 'package:remindly_app/widgets/polished_snackbar.dart';
 import 'package:remindly_app/widgets/segmented_pill_track.dart';
+import 'package:remindly_app/widgets/swipe_task_row.dart';
 import 'package:remindly_app/widgets/task_card.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -95,10 +97,12 @@ class _TaskListPageState extends State<TaskListPage> {
     if (!mounted) return;
     final hasil = await TugasRepository(db).toggleSelesai(id);
     if (!mounted) return;
-    if (snackbar && hasil != null && hasil.selesai) {
+    if (snackbar && hasil != null) {
       PolishedSnackbar.show(
         context,
-        title: 'Tugas ditandai selesai',
+        title: hasil.selesai
+            ? 'Tugas ditandai selesai'
+            : 'Tugas dikembalikan ke aktif',
         actionLabel: 'Urungkan',
         onAction: () => unawaited(_urungkan(id)),
       );
@@ -145,10 +149,12 @@ class _TaskListPageState extends State<TaskListPage> {
     return false;
   }
 
-  void _mulaiPilih() {
+  void _mulaiPilih([int? id]) {
+    if (id != null) unawaited(HapticFeedback.mediumImpact());
     setState(() {
       _memilih = true;
       _terpilih.clear();
+      if (id != null) _terpilih.add(id);
     });
   }
 
@@ -251,7 +257,7 @@ class _TaskListPageState extends State<TaskListPage> {
             if (!_memilih) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppTokens.spaceM,
+                  horizontal: AppTokens.headerEdge,
                 ),
                 child: SegmentedPillTrack(
                   labels: _labelFilter,
@@ -272,20 +278,25 @@ class _TaskListPageState extends State<TaskListPage> {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: _memilih
-            ? MultiSelectActionBar(
-                selectedCount: _terpilih.length,
-                onArchive: () => unawaited(_arsipkan()),
-                onDelete: () => unawaited(_hapusTerpilih()),
-              )
-            : FloatingDock(
+      bottomNavigationBar: _memilih
+          ? MultiSelectActionBar(
+              selectedCount: _terpilih.length,
+              onArchive: () => unawaited(_arsipkan()),
+              onDelete: () => unawaited(_hapusTerpilih()),
+            )
+          : SafeArea(
+              minimum: const EdgeInsets.fromLTRB(
+                AppTokens.headerEdge,
+                0,
+                0,
+                12,
+              ),
+              child: FloatingDock(
                 selectedIndex: 1,
                 onSelected: (i) => widget.onPindahTab?.call(i),
                 onAdd: () => unawaited(_bukaForm()),
               ),
-      ),
+            ),
     );
   }
 
@@ -334,9 +345,9 @@ class _TaskListPageState extends State<TaskListPage> {
     }
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceXS,
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceXL * 3,
       ),
       itemCount: terlihat.length,
@@ -352,6 +363,7 @@ class _TaskListPageState extends State<TaskListPage> {
           onToggle: () => unawaited(_toggle(tugas)),
           onBuka: () => unawaited(_bukaForm(awal: tugas)),
           onPilih: id == null ? () {} : () => _togglePilih(id),
+          onLongPress: id == null ? null : () => _mulaiPilih(id),
         );
         if (_memilih) {
           return Padding(
@@ -361,26 +373,10 @@ class _TaskListPageState extends State<TaskListPage> {
         }
         return Padding(
           padding: const EdgeInsets.only(bottom: AppTokens.spaceS),
-          child: Dismissible(
-            key: ValueKey<int>(tugas.id ?? i),
-            direction: tugas.selesai
-                ? DismissDirection.endToStart
-                : DismissDirection.horizontal,
-            confirmDismiss: (arah) => _konfirmasiGeser(arah, tugas),
-            background: const _LatarGeser(
-              warna: AppTokens.orangeTint,
-              tinta: AppTokens.orangeTintText,
-              ikon: Icons.check_circle_outline,
-              label: 'Selesai',
-              kiri: true,
-            ),
-            secondaryBackground: const _LatarGeser(
-              warna: AppTokens.dangerSoftTint,
-              tinta: AppTokens.dangerText,
-              ikon: Icons.delete_outline,
-              label: 'Hapus',
-              kiri: false,
-            ),
+          child: SwipeTaskRow(
+            dismissKey: ValueKey<int>(tugas.id ?? i),
+            selesai: tugas.selesai,
+            onConfirm: (arah) => _konfirmasiGeser(arah, tugas),
             child: kartu,
           ),
         );
@@ -415,9 +411,9 @@ class _Kepala extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceS,
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceM,
       ),
       child: memilih
@@ -459,56 +455,6 @@ class _Kepala extends StatelessWidget {
   }
 }
 
-class _LatarGeser extends StatelessWidget {
-  const new({
-    required this.warna,
-    required this.tinta,
-    required this.ikon,
-    required this.label,
-    required this.kiri,
-  });
-
-  final Color warna;
-  final Color tinta;
-  final IconData ikon;
-  final String label;
-  final bool kiri;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: kiri ? Alignment.centerLeft : Alignment.centerRight,
-      padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceL),
-      decoration: BoxDecoration(
-        color: warna,
-        borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-        boxShadow: const [
-          BoxShadow(
-            color: AppTokens.glassDropShadow,
-            offset: Offset(0, AppTokens.glassShadowY),
-            blurRadius: AppTokens.glassShadowBlur,
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(ikon, color: tinta),
-          const SizedBox(height: AppTokens.spaceXS),
-          Text(
-            label,
-            style: TextStyle(
-              color: tinta,
-              fontSize: AppTokens.teksKecil,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _KotakKosong extends StatelessWidget {
   const new({
     required this.ikon,
@@ -534,59 +480,65 @@ class _KotakKosong extends StatelessWidget {
     return Align(
       alignment: Alignment.topCenter,
       child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceM),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppTokens.secondary(brightness),
-            borderRadius: BorderRadius.circular(AppTokens.radiusCalendar),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppTokens.spaceL),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: AppTokens.spaceXL * 2,
-                  height: AppTokens.spaceXL * 2,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: latarIkon,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(ikon, color: warnaIkon),
-                ),
-                const SizedBox(height: AppTokens.spaceM),
-                Text(
-                  judul,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppTokens.textPrimary(brightness),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppTokens.spaceXS),
-                Text(
-                  pesan,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppTokens.textSecondary(brightness),
-                    fontSize: AppTokens.teksMeta,
-                  ),
-                ),
-                if (tombol != null && onTap != null) ...[
-                  const SizedBox(height: AppTokens.spaceM),
-                  FilledButton(
-                    onPressed: onTap,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppTokens.primaryOrange,
-                      foregroundColor: AppTokens.onPrimary,
-                      shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.headerEdge,
+          vertical: AppTokens.spaceM,
+        ),
+        child: SizedBox(
+          width: double.infinity,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppTokens.secondary(brightness),
+              borderRadius: BorderRadius.circular(AppTokens.radiusCalendar),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(AppTokens.spaceL),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: AppTokens.spaceXL * 2,
+                    height: AppTokens.spaceXL * 2,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: latarIkon,
+                      shape: BoxShape.circle,
                     ),
-                    child: Text(tombol!),
+                    child: Icon(ikon, color: warnaIkon),
                   ),
+                  const SizedBox(height: AppTokens.spaceM),
+                  Text(
+                    judul,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppTokens.textPrimary(brightness),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.spaceXS),
+                  Text(
+                    pesan,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppTokens.textSecondary(brightness),
+                      fontSize: AppTokens.teksMeta,
+                    ),
+                  ),
+                  if (tombol != null && onTap != null) ...[
+                    const SizedBox(height: AppTokens.spaceM),
+                    FilledButton(
+                      onPressed: onTap,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTokens.primaryOrange,
+                        foregroundColor: AppTokens.onPrimary,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(tombol!),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

@@ -84,6 +84,76 @@ void main() {
     expect(index, 1);
   });
 
+  testWidgets(
+    'nav mendukung hold dan scrub horizontal lalu commit saat dilepas',
+    (tester) async {
+      var index = 0;
+      await pompa(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) {
+            return FloatingNavIcons(
+              selectedIndex: index,
+              onSelected: (value) => setState(() => index = value),
+            );
+          },
+        ),
+      );
+
+      final box = tester.getRect(find.byKey(FloatingNavIcons.shellKey));
+      final gesture = await tester.startGesture(
+        Offset(box.left + 28, box.center.dy),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      await gesture.moveTo(Offset(box.right - 28, box.center.dy));
+      await tester.pump();
+      expect(index, 0);
+      expect(
+        tester
+            .getSemantics(find.bySemanticsLabel('Mata Kuliah'))
+            .flagsCollection
+            .isSelected,
+        ui.Tristate.isTrue,
+      );
+      await gesture.moveTo(box.center);
+      await tester.pump();
+      expect(index, 0);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(index, 1);
+    },
+  );
+
+  testWidgets('segmented pill track mendukung hold dan scrub lalu commit', (
+    tester,
+  ) async {
+    var index = 0;
+    await pompa(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) {
+          return SegmentedPillTrack(
+            labels: const ['Semua', 'Aktif', 'Selesai', 'Terlambat'],
+            selectedIndex: index,
+            onSelected: (value) => setState(() => index = value),
+          );
+        },
+      ),
+    );
+
+    final box = tester.getRect(find.byKey(SegmentedPillTrack.trackKey));
+    final gesture = await tester.startGesture(
+      Offset(box.left + 20, box.center.dy),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await gesture.moveTo(Offset(box.left + box.width * 0.65, box.center.dy));
+    await tester.pump();
+    expect(index, 0);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(index, 2);
+  });
+
   testWidgets('nav gelap memakai kartu dan oranye 22 persen', (tester) async {
     await pompa(
       tester,
@@ -249,10 +319,12 @@ void main() {
     expect(kembali, 1);
   });
 
-  testWidgets('back gelap tetap chevron gelap di kaca terang', (tester) async {
+  testWidgets('back gelap memakai ikon terang di kaca gelap oklch', (
+    tester,
+  ) async {
     await pompa(tester, BackBtn(onPressed: () {}), mode: ThemeMode.dark);
     final ikon = tester.widget<StrokeIcon>(find.byType(StrokeIcon));
-    expect(ikon.color, AppTokens.lightTextPrimary);
+    expect(ikon.color, AppTokens.darkTextPrimary);
     final kaca = tester.widget<Container>(
       find
           .descendant(
@@ -263,7 +335,7 @@ void main() {
     );
     final fill = (kaca.decoration! as BoxDecoration).color!;
     expect(fill.a, closeTo(AppTokens.glassFillOpacity, 0.001));
-    expect(fill.r, closeTo(AppTokens.glassFill.r, 0.001));
+    expect(fill.r, closeTo(AppTokens.darkGlassFill.r, 0.001));
   });
 
   testWidgets('toggle gelap menukar bulan jadi matahari', (tester) async {

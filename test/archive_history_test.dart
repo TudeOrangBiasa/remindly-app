@@ -176,4 +176,42 @@ void main() {
     expect(find.text('PR 2 Kalkulus'), findsNothing);
     await tutupDb(tester, db);
   });
+
+  testWidgets('geser kanan kartu arsip memulihkan item', (tester) async {
+    final db = await bukaDb(tester);
+    final matkul = await bacaDb(
+      tester,
+      () => MataKuliahRepository(db).tambah(const MataKuliah(nama: 'Kimia')),
+    );
+    final tugas = await bacaDb(
+      tester,
+      () => TugasRepository(db).tambah(
+        Tugas(
+          matkulId: matkul,
+          judul: 'Praktikum Arsip',
+          deadline: DateTime.now().add(const Duration(days: 2)),
+        ),
+      ),
+    );
+    await bacaDb<int>(
+      tester,
+      () => TugasRepository(db).arsipkanBatch(<int>[tugas]),
+    );
+
+    await tester.pumpWidget(MaterialApp(home: ArchiveHistoryPage(db: db)));
+    await pompaSampai(tester, find.text('Praktikum Arsip'));
+
+    await tester.drag(find.text('Praktikum Arsip'), const Offset(600, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await pompaSampai(tester, find.text('Belum ada item di arsip.'));
+
+    expect(find.text('Praktikum Arsip'), findsNothing);
+    final aktif = await bacaDb(
+      tester,
+      () => TugasRepository(db).daftar(FilterTugas.semua),
+    );
+    expect(aktif.map((t) => t.judul), contains('Praktikum Arsip'));
+    await tutupDb(tester, db);
+  });
 }

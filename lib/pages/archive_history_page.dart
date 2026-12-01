@@ -7,8 +7,11 @@ import 'package:remindly_app/database/riwayat_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/back_btn.dart';
+import 'package:remindly_app/widgets/delete_confirm_dialog.dart';
+import 'package:remindly_app/widgets/polished_snackbar.dart';
 import 'package:remindly_app/widgets/segmented_pill_track.dart';
 import 'package:remindly_app/widgets/stroke_icon.dart';
+import 'package:remindly_app/widgets/swipe_task_row.dart';
 import 'package:sqflite/sqflite.dart';
 
 enum _Tab { arsip, riwayat }
@@ -254,6 +257,43 @@ class _ArchiveHistoryPageState extends State<ArchiveHistoryPage> {
     unawaited(_muat());
   }
 
+  Future<void> _hapusArsip(_ArsipItem item) async {
+    if (!mounted) return;
+    final yakin = await mintaKonfirmasiHapus(
+      context,
+      nama: item.title,
+      pesan: 'Item yang dihapus dari arsip tidak bisa dikembalikan lagi.',
+    );
+    if (!yakin || !mounted) return;
+    final db = await _db;
+    try {
+      if (item.isCourse) {
+        await MataKuliahRepository(db).hapus(item.id);
+      } else {
+        await TugasRepository(db).hapus(item.id);
+      }
+      if (!mounted) return;
+      unawaited(_muat());
+    } on MatkulHasTugasException catch (err) {
+      if (!mounted) return;
+      PolishedSnackbar.show(
+        context,
+        title: 'Gagal hapus ${item.title}',
+        message: 'Masih ada ${err.jumlah} tugas aktif',
+        error: true,
+      );
+    }
+  }
+
+  Future<bool> _geserArsip(DismissDirection arah, _ArsipItem item) async {
+    if (arah == DismissDirection.startToEnd) {
+      await _pulihkan(item);
+      return false;
+    }
+    await _hapusArsip(item);
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
@@ -261,9 +301,9 @@ class _ArchiveHistoryPageState extends State<ArchiveHistoryPage> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppTokens.spaceM,
+            AppTokens.headerEdge,
             AppTokens.spaceS,
-            AppTokens.spaceM,
+            AppTokens.headerEdge,
             0,
           ),
           child: Column(
@@ -319,10 +359,19 @@ class _ArchiveHistoryPageState extends State<ArchiveHistoryPage> {
         for (final item in items)
           Padding(
             padding: const EdgeInsets.only(bottom: AppTokens.spaceS),
-            child: _ArsipCard(
-              item: item,
-              subtitle: _subjudulArsip(item),
-              onRestore: () => _pulihkan(item),
+            child: SwipeTaskRow(
+              dismissKey: ValueKey<String>(
+                'arsip-${item.isCourse ? 'm' : 't'}-${item.id}',
+              ),
+              selesai: true,
+              startLabel: 'Pulihkan',
+              startIcon: Icons.undo_rounded,
+              onConfirm: (arah) => _geserArsip(arah, item),
+              child: _ArsipCard(
+                item: item,
+                subtitle: _subjudulArsip(item),
+                onRestore: () => _pulihkan(item),
+              ),
             ),
           ),
       const SizedBox(height: AppTokens.spaceS),

@@ -270,10 +270,7 @@ void main() {
     await tester.runAsync(() async {
       await tester.pumpWidget(const RemindlyApp());
     });
-    await pompaSampai(
-      tester,
-      find.text('Belum ada tugas. Tekan tombol + untuk menambah.'),
-    );
+    await pompaSampai(tester, find.text('Belum ada tugas'));
     await tester.tap(find.bySemanticsLabel('Tugas'));
     await pompaSampai(tester, find.byType(TaskListPage));
     expect(find.byType(FloatingDock), findsOneWidget);

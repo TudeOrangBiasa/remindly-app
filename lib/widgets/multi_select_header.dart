@@ -79,9 +79,7 @@ class MultiSelectHeaderActions extends StatelessWidget {
                 onTap: onSelectAll,
                 borderRadius: BorderRadius.circular(AppTokens.radiusPill),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.spaceS,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Center(
                     child: Text(
                       'Pilih semua',
@@ -111,9 +109,7 @@ class MultiSelectHeaderActions extends StatelessWidget {
               child: SizedBox(
                 height: AppTokens.headerControlSize,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.spaceS,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Center(
                     child: Text(
                       'Batal',

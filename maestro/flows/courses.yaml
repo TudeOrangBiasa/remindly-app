@@ -52,7 +52,7 @@ appId: com.remindly.app.remindly_app
 - assertVisible: (?s).*Mata kuliah "Fisika" sudah ada.*
 - takeScreenshot: matkul-duplikat-ditolak
 - tapOn: Tutup
-- tapOn:
+- longPressOn:
     id: baris-matkul-1
 - assertVisible: Ubah Mata Kuliah
 - takeScreenshot: matkul-form-ubah

@@ -192,7 +192,10 @@ class _HomePageState extends State<HomePage> {
           builder: (context, snapshot) {
             final data = snapshot.data;
             return ListView(
-              padding: const EdgeInsets.all(AppTokens.spaceM),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.headerEdge,
+                vertical: AppTokens.spaceM,
+              ),
               children: [
                 _Kepala(
                   tanggal: _kepalaTanggal(sekarang),
@@ -211,41 +214,57 @@ class _HomePageState extends State<HomePage> {
                     selesai: data.selesai,
                     total: data.total,
                   ),
+                  if (data.matkul.isNotEmpty) ...[
+                    const SizedBox(height: AppTokens.spaceL),
+                    _JudulSeksi(
+                      judul: 'Mata Kuliah',
+                      aksi: 'Baru',
+                      ikon: Icons.add_rounded,
+                      ikonDiDepan: true,
+                      onAksi: _bukaMatkul,
+                    ),
+                    const SizedBox(height: AppTokens.spaceS),
+                    _KorselMatkul(
+                      matkul: data.matkul,
+                      onBuka: _bukaDetail,
+                      onTambah: _bukaMatkul,
+                    ),
+                  ],
                   const SizedBox(height: AppTokens.spaceL),
-                  _JudulSeksi(
-                    judul: 'Mata Kuliah',
-                    aksi: '+ Baru',
-                    onAksi: _bukaMatkul,
-                  ),
-                  const SizedBox(height: AppTokens.spaceS),
-                  _KorselMatkul(
-                    matkul: data.matkul,
-                    onBuka: _bukaDetail,
-                    onTambah: _bukaMatkul,
-                  ),
-                  const SizedBox(height: AppTokens.spaceL),
-                  _JudulSeksi(
-                    judul: 'Tugas Terdekat',
-                    aksi: 'Lihat semua ›',
-                    onAksi: _lihatSemua,
-                  ),
-                  const SizedBox(height: AppTokens.spaceS),
-                  if (data.terdekat.isEmpty)
+                  if (data.matkul.isEmpty && data.terdekat.isEmpty)
                     _KotakKosong(onTambah: _bukaForm)
-                  else
-                    for (final t in data.terdekat)
-                      Semantics(
-                        identifier: 'beranda-${t.id}',
-                        container: true,
-                        explicitChildNodes: true,
-                        child: TaskCard(
-                          tugas: t,
-                          sekarang: sekarang,
-                          matkul: _matkulOf(data.matkul, t.matkulId),
-                          onToggle: () => unawaited(_toggle(t)),
-                          onBuka: () => _bukaDetail(t.matkulId),
+                  else ...[
+                    _JudulSeksi(
+                      judul: 'Tugas Terdekat',
+                      aksi: 'Lihat semua',
+                      ikon: Icons.chevron_right_rounded,
+                      ikonDiDepan: false,
+                      onAksi: _lihatSemua,
+                    ),
+                    const SizedBox(height: AppTokens.spaceS),
+                    if (data.terdekat.isEmpty)
+                      _KotakKosong(onTambah: _bukaForm)
+                    else
+                      for (final t in data.terdekat)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: AppTokens.spaceS,
+                          ),
+                          child: Semantics(
+                            identifier: 'beranda-${t.id}',
+                            container: true,
+                            explicitChildNodes: true,
+                            child: TaskCard(
+                              tugas: t,
+                              sekarang: sekarang,
+                              matkul: _matkulOf(data.matkul, t.matkulId),
+                              showChevron: true,
+                              onToggle: () => unawaited(_toggle(t)),
+                              onBuka: () => _bukaDetail(t.matkulId),
+                            ),
+                          ),
                         ),
-                      ),
+                  ],
                 ],
               ],
             );
@@ -253,7 +272,7 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        minimum: const EdgeInsets.fromLTRB(AppTokens.headerEdge, 0, 0, 12),
         child: FloatingDock(
           selectedIndex: 0,
           onSelected: (i) => widget.onPindahTab?.call(i),
@@ -306,15 +325,33 @@ class _Kepala extends StatelessWidget {
 }
 
 class _JudulSeksi extends StatelessWidget {
-  const new({required this.judul, required this.aksi, required this.onAksi});
+  const new({
+    required this.judul,
+    required this.aksi,
+    required this.ikon,
+    required this.ikonDiDepan,
+    required this.onAksi,
+  });
 
   final String judul;
   final String aksi;
+  final IconData ikon;
+  final bool ikonDiDepan;
   final VoidCallback onAksi;
 
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
+    final ikonWidget = Icon(
+      ikon,
+      size: ikonDiDepan ? 16 : 18,
+      color: AppTokens.primaryOrange,
+    );
+    const teksWidget = TextStyle(
+      color: AppTokens.primaryOrange,
+      fontSize: AppTokens.teksMeta,
+      fontWeight: FontWeight.w600,
+    );
     return Row(
       children: [
         Text(
@@ -330,17 +367,24 @@ class _JudulSeksi extends StatelessWidget {
           onTap: onAksi,
           borderRadius: BorderRadius.circular(AppTokens.radiusPill),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.spaceS,
-              vertical: AppTokens.spaceXS,
+            padding: const EdgeInsets.only(
+              left: AppTokens.spaceS,
+              top: AppTokens.spaceXS,
+              bottom: AppTokens.spaceXS,
             ),
-            child: Text(
-              aksi,
-              style: const TextStyle(
-                color: AppTokens.primaryOrange,
-                fontSize: AppTokens.teksMeta,
-                fontWeight: FontWeight.w600,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (ikonDiDepan) ...[
+                  ikonWidget,
+                  const SizedBox(width: 2),
+                  Text(aksi, style: teksWidget),
+                ] else ...[
+                  Text(aksi, style: teksWidget),
+                  const SizedBox(width: 2),
+                  ikonWidget,
+                ],
+              ],
             ),
           ),
         ),
@@ -366,8 +410,10 @@ class _KorselMatkul extends StatelessWidget {
       return const SizedBox.shrink();
     }
     return SizedBox(
-      height: AppTokens.courseCardHeight,
+      height: AppTokens.courseCardHeight + AppTokens.spaceS,
       child: ListView.separated(
+        clipBehavior: Clip.none,
+        padding: const EdgeInsets.symmetric(vertical: AppTokens.spaceXS),
         scrollDirection: Axis.horizontal,
         itemCount: matkul.length,
         separatorBuilder: (_, _) => const SizedBox(width: AppTokens.spaceS),
@@ -425,27 +471,23 @@ class _KotakKosong extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppTokens.spaceM),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: 'Belum ada tugas',
-                  style: TextStyle(
-                    color: AppTokens.textPrimary(brightness),
-                    fontSize: AppTokens.judulKartu,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                TextSpan(
-                  text: '. Tekan tombol + untuk menambah.',
-                  style: TextStyle(
-                    color: AppTokens.textSecondary(brightness),
-                    fontSize: AppTokens.teksMeta,
-                  ),
-                ),
-              ],
-            ),
+          Text(
+            'Belum ada tugas',
             textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppTokens.textPrimary(brightness),
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceXS),
+          Text(
+            'Tekan tombol di bawah untuk mulai mencatat deadline kuliahmu.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppTokens.textSecondary(brightness),
+              fontSize: AppTokens.teksMeta,
+            ),
           ),
           const SizedBox(height: AppTokens.spaceM),
           Material(

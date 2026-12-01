@@ -1,39 +1,29 @@
-# Spec 05 Tugas CRUD plus Daftar
+# Spec 05 Tugas CRUD, Daftar & Multi-Select
 
-Acuan SRS 3.2 dan 3.3. Pemilik: `lib/pages/task_list_page.dart`,
-`lib/pages/task_form_page.dart`, `lib/models/tugas.dart`,
-flow `maestro/flows/tasks.yaml`.
+Acuan SRS 3.2, 3.3, serta baseline Figma `02`, `04`, `05`, `09`, `10`, `11`, `12`, `14`, `16`, `22`.
+Pemilik: `lib/pages/task_list_page.dart`, `lib/pages/task_form_page.dart`, `lib/widgets/task_card.dart`, `lib/models/tugas.dart`, flow `maestro/flows/tasks.yaml`, `maestro/flows/calendar.yaml`.
 
-## Form tambah dan ubah
+## Form Tambah (`04`) & Ubah (`14`)
 
-1. `Form` plus `TextFormField` validator untuk judul. Judul trim non kosong.
-2. Pilih mata kuliah dari chip. Pilih deadline via segmen Hari ini dan
-   Besok atau tombol Tanggal yang membuka CalendarModal. Tanggal lewat
-   non-aktif di kalender dan ditolak saat simpan dengan pesan Tanggal
-   lewat ditolak, hari ini boleh.
-3. Bidang Deskripsi opsional, tanpa validator wajib.
-4. Prioritas pilihan Rendah, Sedang, Tinggi. Default Sedang.
-5. Selesai via Checkbox di daftar, bukan di form.
+1. Bottom sheet dengan `Form` plus `TextFormField` validator untuk judul (trim non-kosong; error ditampilkan inline seperti `10-validasi-form-tugas.png`).
+2. Bidang `Deskripsi (opsional)` multi-line tanpa validator wajib.
+3. Pilihan mata kuliah memakai `ChoicePill` horizontal.
+4. Pilihan `Deadline` memakai `SegmentedPillTrack` 2-tab (`Hari ini | Besok`) sejajar dengan tombol berdiri `Tanggal` yang membuka `CalendarModal` (`09`). Tanggal lewat ditolak dengan tetap mempertahankan pilihan valid terakhir.
+5. `Prioritas` memakai `SegmentedPillTrack` 3-tab (`Rendah | Sedang | Tinggi`), default `Sedang`.
+6. Tombol CTA `Simpan Tugas` selebar penuh mengikuti margin `20px`.
+7. Status selesai diubah lewat `TaskCheck` di daftar, bukan di form.
 
-## Daftar
+## Daftar Tugas (`02`, `05`, `11`, `16`, `22`)
 
-1. Urut deadline menaik. Seri deadline urut id menaik.
-2. Filter 4 mode: Semua, Aktif, Selesai, Terlambat. Terlambat
-   berarti deadline lewat dan belum selesai, ikut `isTerlambat`.
-   Tab default Aktif.
-3. Besok belum selesai pakai `StatusBadge.hampir` oranye. Lewat belum
-   selesai pakai `StatusBadge.terlambat` merah. Selalu ada label teks.
-4. Hapus selalu dialog konfirmasi.
-5. Geser kanan menandai selesai dan menampilkan snackbar dengan tombol
-   Urungkan. Geser kiri membuka dialog hapus.
-6. Opsi membuka mode pilih: Pilih semua hanya mengambil tugas di filter
-   yang sedang dipilih, Batal, Arsipkan tanpa dialog, dan Hapus (N)
-   dengan dialog.
+1. Urut deadline menaik; seri deadline urut `id` menaik.
+2. `SegmentedPillTrack` 4 mode (`Semua`, `Aktif`, `Selesai`, `Terlambat`), tab default `Aktif`.
+3. `TaskCard` selalu berlatar putih `#FFFFFF` dengan border `1px #E5E5EA` (dark mode `#1C1C1E`), bukan tint pastel penuh. Hanya pill nama matkul yang memakai warna pastel.
+4. Besok belum selesai memakai `StatusBadge` oranye (`Besok`); lewat belum selesai memakai `StatusBadge` merah (`Terlambat`).
+5. Swipe kanan menandai selesai dan swipe kiri membuka dialog konfirmasi hapus (`05`, `12`).
+6. Mode multi-select (`16`) lewat tombol `Opsi` mendukung selesai batch, arsip batch, dan hapus batch.
+7. Empty state (`11`, `22`) memakai card penuh selebar margin `20px`.
 
-## Bukti selesai
+## Bukti Selesai
 
-1. `flutter analyze` nol issue, `flutter test` hijau termasuk property test.
-2. Flow Maestro tambah valid, tolak judul kosong, tolak deadline lewat,
-   filter Semua Aktif Selesai Terlambat, badge Besok tampil, geser dan
-   Urungkan, mode pilih (`multi_select.yaml`). Badge Terlambat dicek di
-   widget test karena form menolak tanggal lewat.
+1. `flutter analyze --fatal-infos --fatal-warnings` dan `flutter test` hijau.
+2. Flow Maestro `tasks.yaml` dan `calendar.yaml` hijau, screenshot cocok 1:1 dengan baseline Figma.

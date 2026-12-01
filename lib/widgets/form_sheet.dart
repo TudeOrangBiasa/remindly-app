@@ -33,46 +33,63 @@ class FormSheet extends StatelessWidget {
           ),
           child: Column(
             children: [
-              const SizedBox(height: AppTokens.spaceS),
-              Container(
-                width: AppTokens.handleWidth,
-                height: AppTokens.handleHeight,
-                decoration: BoxDecoration(
-                  color: AppTokens.border(brightness),
-                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppTokens.spaceM,
-                  AppTokens.spaceM,
-                  AppTokens.spaceS,
-                  AppTokens.spaceS,
-                ),
-                child: Row(
+              GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onVerticalDragEnd: (details) {
+                  if ((details.primaryVelocity ?? 0) > 250) {
+                    Navigator.of(context).pop();
+                  }
+                },
+                child: Column(
                   children: [
-                    Expanded(
-                      child: Text(
-                        judul,
-                        style: TextStyle(
-                          color: AppTokens.textPrimary(brightness),
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
+                    const SizedBox(height: AppTokens.spaceS),
+                    Container(
+                      width: AppTokens.handleWidth,
+                      height: AppTokens.handleHeight,
+                      decoration: BoxDecoration(
+                        color: AppTokens.border(brightness),
+                        borderRadius: BorderRadius.circular(
+                          AppTokens.radiusPill,
                         ),
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Tutup',
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppTokens.secondary(brightness),
-                        foregroundColor: AppTokens.textPrimary(brightness),
-                        fixedSize: const Size(
-                          AppTokens.closeButton,
-                          AppTokens.closeButton,
-                        ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTokens.headerEdge,
+                        AppTokens.spaceM,
+                        AppTokens.spaceS,
+                        AppTokens.spaceS,
                       ),
-                      icon: const Icon(Icons.close, size: 18),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              judul,
+                              style: TextStyle(
+                                color: AppTokens.textPrimary(brightness),
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Tutup',
+                            onPressed: () => Navigator.of(context).pop(),
+                            style: IconButton.styleFrom(
+                              backgroundColor: AppTokens.secondary(brightness),
+                              foregroundColor: AppTokens.textPrimary(
+                                brightness,
+                              ),
+                              fixedSize: const Size(
+                                AppTokens.closeButton,
+                                AppTokens.closeButton,
+                              ),
+                              tapTargetSize: MaterialTapTargetSize.padded,
+                            ),
+                            icon: const Icon(Icons.close, size: 18),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -80,14 +97,23 @@ class FormSheet extends StatelessWidget {
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.spaceM,
+                    horizontal: AppTokens.headerEdge,
                   ),
                   child: child,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(AppTokens.spaceM),
-                child: aksi,
+              SafeArea(
+                top: false,
+                minimum: const EdgeInsets.only(bottom: AppTokens.spaceS),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTokens.headerEdge,
+                    AppTokens.spaceM,
+                    AppTokens.headerEdge,
+                    AppTokens.spaceM,
+                  ),
+                  child: SizedBox(width: double.infinity, child: aksi),
+                ),
               ),
             ],
           ),
@@ -166,7 +192,7 @@ ButtonStyle gayaUtama() {
     backgroundColor: AppTokens.primaryOrange,
     foregroundColor: AppTokens.onPrimary,
     shape: const StadiumBorder(),
-    minimumSize: const Size(AppTokens.touchTarget, AppTokens.touchTarget),
+    minimumSize: const Size.fromHeight(52),
     textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
   );
 }
@@ -176,7 +202,7 @@ ButtonStyle gayaHapus() {
     backgroundColor: AppTokens.dangerSoftTint,
     foregroundColor: AppTokens.dangerText,
     shape: const StadiumBorder(),
-    minimumSize: const Size(AppTokens.touchTarget, AppTokens.touchTarget),
+    minimumSize: const Size.fromHeight(52),
     textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
   );
 }
