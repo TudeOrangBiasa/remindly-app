@@ -23,13 +23,24 @@ class _RemindlyAppState extends State<RemindlyApp> {
     super.dispose();
   }
 
-  static const _pages = <Widget>[HomePage(), TaskListPage(), CoursesPage()];
-
   static const _pageIds = <String>[
     'halaman-beranda',
     'halaman-tugas',
     'halaman-matkul',
   ];
+
+  void _pindahTab(int i) => setState(() => _index = i);
+
+  Widget _halaman() {
+    switch (_index) {
+      case 1:
+        return TaskListPage(onPindahTab: _pindahTab);
+      case 2:
+        return CoursesPage(onPindahTab: _pindahTab);
+      default:
+        return HomePage(onPindahTab: _pindahTab);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,32 +55,12 @@ class _RemindlyAppState extends State<RemindlyApp> {
             darkTheme: AppTheme.dark(),
             themeMode: _tema.mode,
             home: Scaffold(
+              extendBody: true,
               body: Semantics(
                 identifier: _pageIds[_index],
                 container: true,
                 explicitChildNodes: true,
-                child: _pages[_index],
-              ),
-              bottomNavigationBar: NavigationBar(
-                selectedIndex: _index,
-                onDestinationSelected: (i) => setState(() => _index = i),
-                destinations: const [
-                  NavigationDestination(
-                    icon: Icon(Icons.home_outlined),
-                    selectedIcon: Icon(Icons.home),
-                    label: 'Beranda',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.list_outlined),
-                    selectedIcon: Icon(Icons.list),
-                    label: 'Tugas',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.book_outlined),
-                    selectedIcon: Icon(Icons.book),
-                    label: 'Matkul',
-                  ),
-                ],
+                child: _halaman(),
               ),
             ),
           ),

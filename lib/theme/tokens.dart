@@ -4,13 +4,24 @@ abstract final class AppTokens {
   static const double radiusS = 8;
   static const double radiusM = 16;
   static const double radiusL = 28;
+  static const double radiusHero = 24;
   static const double radiusPill = 999;
   static const double fabRadius = 18;
   static const double snackbarRadius = 20;
 
+  static const double courseCardWidth = 228;
+  static const double courseCardHeight = 132;
+  static const double heroDonutSize = 86;
+  static const double courseBarHeight = 5;
+  static const double stackedOverlap = 40;
+  static const double judulDetail = 22;
+  static const double angkaHero = 20;
   static const double spaceXS = 4;
   static const double spaceS = 8;
   static const double spaceM = 16;
+  static const double judulMatkul = 18;
+  static const double stackedShadowY = -4;
+  static const double stackedShadowBlur = 12;
   static const double spaceL = 24;
   static const double spaceXL = 32;
 
@@ -59,6 +70,8 @@ abstract final class AppTokens {
   static const Color orangeTint = Color(0xFFFFF1DB);
   static const Color orangeTintText = Color(0xFF994D00);
 
+  static const Color courseMeta = Color(0xFF48484A);
+  static const Color indigoAccent = Color(0xFF5E5CE6);
   static const Color dangerRed = Color(0xFFFF3B30);
   static const Color dangerSoftTint = Color(0xFFFFECEB);
   static const Color dangerText = Color(0xFFD92B26);

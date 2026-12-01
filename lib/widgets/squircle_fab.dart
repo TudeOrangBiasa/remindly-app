@@ -14,6 +14,7 @@ class SquircleFAB extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Tambah',
+      excludeSemantics: true,
       child: Material(
         key: fabKey,
         color: AppTokens.primaryOrange,

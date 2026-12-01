@@ -22,6 +22,9 @@ class ThemeToggle extends StatelessWidget {
       height: AppTokens.headerControlSize,
       borderRadius: BorderRadius.circular(AppTokens.radiusPill),
       child: Semantics(
+        identifier: 'toggle-tema',
+        container: true,
+        explicitChildNodes: true,
         button: true,
         label: dark ? 'Mode terang' : 'Mode gelap',
         child: Material(

@@ -117,7 +117,7 @@ void main() {
       final db = await bukaDb(tester);
       await pumpBeranda(tester, db);
 
-      await tester.tap(find.byTooltip('Tambah tugas'));
+      await tester.tap(find.bySemanticsIdentifier('tambah-dock'));
       await tunggu(tester, find.byType(TaskFormPage));
       expect(find.byType(TaskFormPage), findsOneWidget);
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remindly_app/app.dart';
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/theme_toggle.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -32,7 +33,7 @@ void main() {
       AppTokens.primaryOrange,
     );
 
-    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+    await tester.tap(find.byType(ThemeToggle));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
@@ -50,15 +51,15 @@ void main() {
       AppTokens.darkBackground,
     );
 
-    await tester.tap(find.byIcon(Icons.list_outlined));
+    await tester.tap(find.bySemanticsLabel('Tugas'));
     await tester.pump();
     expect(Theme.of(konteks('Tugas')).brightness, Brightness.dark);
 
-    await tester.tap(find.byIcon(Icons.book_outlined));
+    await tester.tap(find.bySemanticsLabel('Mata Kuliah'));
     await tester.pump();
     expect(Theme.of(konteks('Mata Kuliah')).brightness, Brightness.dark);
 
-    await tester.tap(find.byIcon(Icons.light_mode_outlined));
+    await tester.tap(find.byType(ThemeToggle));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(Theme.of(konteks('Mata Kuliah')).brightness, Brightness.light);

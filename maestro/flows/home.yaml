@@ -3,11 +3,11 @@ appId: com.remindly.app.remindly_app
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: Beranda
+    visible: Beranda.*
     timeout: 60000
 - assertVisible:
     id: angka-belum
 - assertVisible:
     id: angka-terlambat
-- assertVisible: Tugas terdekat
+- assertVisible: Tugas Terdekat.*
 - assertVisible: Belum ada tugas.*

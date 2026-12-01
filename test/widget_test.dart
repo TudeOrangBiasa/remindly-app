@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remindly_app/app.dart';
 import 'package:remindly_app/pages/courses_page.dart';
@@ -36,7 +35,7 @@ void main() {
     expect(find.text('Beranda'), findsWidgets);
     expect(find.bySemanticsIdentifier('halaman-beranda'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.list_outlined));
+    await tester.tap(find.bySemanticsLabel('Tugas'));
     await pompaSampai(tester, find.text('Belum ada tugas'));
 
     expect(find.byType(TaskListPage), findsOneWidget);
@@ -46,7 +45,7 @@ void main() {
     expect(find.text('Tekan tombol + untuk menambah.'), findsOneWidget);
     expect(find.bySemanticsIdentifier('halaman-tugas'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.book_outlined));
+    await tester.tap(find.bySemanticsLabel('Mata Kuliah'));
     await pompaSampai(
       tester,
       find.text('Belum ada mata kuliah. Tekan tombol + untuk menambah.'),
@@ -54,7 +53,7 @@ void main() {
 
     expect(find.byType(CoursesPage), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.home_outlined));
+    await tester.tap(find.bySemanticsLabel('Beranda'));
     await pompaSampai(
       tester,
       find.text('Belum ada tugas. Tekan tombol + untuk menambah.'),

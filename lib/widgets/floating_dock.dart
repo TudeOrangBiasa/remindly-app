@@ -9,12 +9,14 @@ class FloatingDock extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelected,
     required this.onAdd,
+    this.addIdentifier,
     super.key,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final VoidCallback onAdd;
+  final String? addIdentifier;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,12 @@ class FloatingDock extends StatelessWidget {
             onSelected: onSelected,
           ),
           const Spacer(),
-          SquircleFAB(onPressed: onAdd),
+          Semantics(
+            identifier: addIdentifier ?? 'tambah-dock',
+            container: true,
+            explicitChildNodes: true,
+            child: SquircleFAB(onPressed: onAdd),
+          ),
         ],
       ),
     );

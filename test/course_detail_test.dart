@@ -96,5 +96,78 @@ void main() {
       expect(find.textContaining('Tambah tugas pertama'), findsOneWidget);
       await tutupDb(tester, db);
     });
+    group('CourseDetailPage tab Aktif Selesai REM-12', () {
+      testWidgets('tab memisahkan aktif dan selesai', (tester) async {
+        final db = await bukaDb(tester);
+        final id = await bacaDb(
+          tester,
+          () =>
+              MataKuliahRepository(db).tambah(const MataKuliah(nama: 'Fisika')),
+        );
+        final repo = TugasRepository(db);
+        await bacaDb(
+          tester,
+          () => repo.tambah(
+            Tugas(
+              matkulId: id,
+              judul: 'PR aktif',
+              deadline: DateTime.now().add(const Duration(days: 1)),
+            ),
+          ),
+        );
+        await bacaDb(
+          tester,
+          () => repo.tambah(
+            Tugas(
+              matkulId: id,
+              judul: 'PR lunas',
+              deadline: DateTime.now().add(const Duration(days: 2)),
+              selesai: true,
+            ),
+          ),
+        );
+        await pumpDetail(tester, db, id);
+
+        expect(find.text('1 dari 2 tugas selesai'), findsOneWidget);
+        expect(find.text('PR aktif'), findsOneWidget);
+        expect(find.text('PR lunas'), findsNothing);
+
+        await tester.tap(find.text('Selesai (1)'));
+        await tester.pump();
+        expect(find.text('PR lunas'), findsOneWidget);
+        expect(find.text('PR aktif'), findsNothing);
+
+        await tester.tap(find.text('Aktif (1)'));
+        await tester.pump();
+        expect(find.text('PR aktif'), findsOneWidget);
+        expect(find.text('PR lunas'), findsNothing);
+        await tutupDb(tester, db);
+      });
+
+      testWidgets('tab selesai kosong tampil pesan', (tester) async {
+        final db = await bukaDb(tester);
+        final id = await bacaDb(
+          tester,
+          () =>
+              MataKuliahRepository(db).tambah(const MataKuliah(nama: 'Fisika')),
+        );
+        await bacaDb(
+          tester,
+          () => TugasRepository(db).tambah(
+            Tugas(
+              matkulId: id,
+              judul: 'PR aktif',
+              deadline: DateTime.now().add(const Duration(days: 1)),
+            ),
+          ),
+        );
+        await pumpDetail(tester, db, id);
+
+        await tester.tap(find.text('Selesai (0)'));
+        await tester.pump();
+        expect(find.text('Belum ada tugas selesai.'), findsOneWidget);
+        await tutupDb(tester, db);
+      });
+    });
   });
 }

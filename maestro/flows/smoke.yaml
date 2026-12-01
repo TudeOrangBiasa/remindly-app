@@ -1,20 +1,26 @@
 appId: com.remindly.app.remindly_app
 ---
-- launchApp
+- launchApp:
+    clearState: true
 - extendedWaitUntil:
     visible:
       id: halaman-beranda
     timeout: 60000
-- assertVisible: Beranda
-- tapOn: Tugas.*
+- extendedWaitUntil:
+    visible: Beranda.*
+    timeout: 60000
+- tapOn:
+    id: nav-1
 - assertVisible:
     id: halaman-tugas
 - assertVisible: Belum ada tugas.*
-- tapOn: Tambah tugas
+- tapOn:
+    id: tambah-dock
 - assertVisible: Tambah Tugas
 - back
 - assertVisible: Belum ada tugas.*
-- tapOn: Matkul.*
+- tapOn:
+    id: nav-2
 - assertVisible:
     id: halaman-matkul
-- assertVisible: Mata Kuliah
+- assertVisible: Mata Kuliah.*
