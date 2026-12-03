@@ -8,9 +8,7 @@ import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/pages/course_detail_page.dart';
-import 'package:remindly_app/pages/courses_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
-import 'package:remindly_app/pages/task_list_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/floating_dock.dart';
 import 'package:remindly_app/widgets/hero_progress_card.dart';
@@ -142,20 +140,12 @@ class _HomePageState extends State<HomePage> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _bukaMatkul() async {
-    final db = await _db;
-    if (!mounted) return;
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => CoursesPage(db: db)));
-    if (mounted) setState(() {});
+  void _bukaMatkul() {
+    widget.onPindahTab?.call(2);
   }
 
-  Future<void> _lihatSemua() async {
-    final db = await _db;
-    if (!mounted) return;
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => TaskListPage(db: db)));
-    if (mounted) setState(() {});
+  void _lihatSemua() {
+    widget.onPindahTab?.call(1);
   }
 
   MataKuliah? _matkulOf(List<_MatkulHitung> semua, int matkulId) {
@@ -184,17 +174,26 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final sekarang = DateTime.now();
     final brightness = Theme.of(context).brightness;
+    final jarakDock =
+        MediaQuery.viewPaddingOf(context).bottom +
+        AppTokens.navHeight +
+        AppTokens.spaceXL +
+        AppTokens.spaceS;
     return Scaffold(
+      extendBody: true,
       backgroundColor: AppTokens.background(brightness),
       body: SafeArea(
+        bottom: false,
         child: FutureBuilder<_Ringkas>(
           future: _muat(sekarang),
           builder: (context, snapshot) {
             final data = snapshot.data;
             return ListView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.headerEdge,
-                vertical: AppTokens.spaceM,
+              padding: EdgeInsets.fromLTRB(
+                AppTokens.headerEdge,
+                AppTokens.spaceM,
+                AppTokens.headerEdge,
+                jarakDock,
               ),
               children: [
                 _Kepala(
