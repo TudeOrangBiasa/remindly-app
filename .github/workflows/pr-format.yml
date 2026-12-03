@@ -1,8 +1,9 @@
 name: PR Format
 on:
-  pull_request_target:
-    types: [opened, edited, synchronize, labeled, unlabeled]
+  pull_request:
+    branches: [main]
 permissions:
+  contents: read
   pull-requests: read
 jobs:
   format:
