@@ -262,18 +262,27 @@ class _CoursesPageState extends State<CoursesPage> {
   Widget build(BuildContext context) {
     final daftar = _daftar;
     final brightness = Theme.of(context).brightness;
+    final jarakDock = _memilih
+        ? AppTokens.spaceM
+        : MediaQuery.viewPaddingOf(context).bottom +
+              AppTokens.navHeight +
+              AppTokens.spaceXL +
+              AppTokens.spaceS;
     return Scaffold(
       extendBody: true,
       backgroundColor: AppTokens.background(brightness),
       body: SafeArea(
+        bottom: _memilih,
         child: FutureBuilder<List<_Ringkasan>>(
           future: daftar,
           builder: (context, snapshot) {
             final data = snapshot.data;
             return ListView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.headerEdge,
-                vertical: AppTokens.spaceM,
+              padding: EdgeInsets.fromLTRB(
+                AppTokens.headerEdge,
+                AppTokens.spaceM,
+                AppTokens.headerEdge,
+                jarakDock,
               ),
               children: [
                 if (_memilih)

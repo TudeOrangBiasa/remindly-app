@@ -241,6 +241,7 @@ class _TaskListPageState extends State<TaskListPage> {
       extendBody: true,
       backgroundColor: AppTokens.background(brightness),
       body: SafeArea(
+        bottom: _memilih,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -343,12 +344,18 @@ class _TaskListPageState extends State<TaskListPage> {
         onTap: () => unawaited(_bukaForm()),
       );
     }
+    final jarakDock = _memilih
+        ? AppTokens.spaceM
+        : MediaQuery.viewPaddingOf(context).bottom +
+              AppTokens.navHeight +
+              AppTokens.spaceXL +
+              AppTokens.spaceS;
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppTokens.headerEdge,
         AppTokens.spaceXS,
         AppTokens.headerEdge,
-        AppTokens.spaceXL * 3,
+        jarakDock,
       ),
       itemCount: terlihat.length,
       itemBuilder: (context, i) {
