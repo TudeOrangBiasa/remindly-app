@@ -84,12 +84,11 @@ void main() {
     expect(find.text('Mata Kuliah (1)'), findsOneWidget);
     expect(find.text('Resume Bab 4'), findsOneWidget);
     expect(find.text('Jarkom'), findsOneWidget);
-    expect(
-      tester
-          .widget<ChoiceChip>(find.byKey(const Key('arsip-filter-tugas')))
-          .backgroundColor,
-      AppTokens.bannerSurface(Brightness.light),
+    final chip = tester.widget<ChoiceChip>(
+      find.byKey(const Key('arsip-filter-tugas')),
     );
+    expect(chip.backgroundColor, AppTokens.bannerSurface(Brightness.light));
+    expect(chip.chipAnimationStyle?.selectAnimation?.duration, Duration.zero);
 
     await tester.tap(find.byKey(const Key('arsip-filter-tugas')));
     await tester.pump();
