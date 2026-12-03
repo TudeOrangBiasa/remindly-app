@@ -8,12 +8,16 @@ class SegmentedPillTrack extends StatelessWidget {
     required this.labels,
     required this.selectedIndex,
     required this.onSelected,
+    this.activeFill,
+    this.activeLabel,
     super.key,
   });
 
   final List<String> labels;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final Color? activeFill;
+  final Color? activeLabel;
 
   static const trackKey = Key('segmented-pill-track');
   static const activeKey = Key('segmented-pill-active');
@@ -25,8 +29,10 @@ class SegmentedPillTrack extends StatelessWidget {
     final track = dark
         ? AppTokens.darkCardSurface
         : AppTokens.lightSecondarySurface;
-    final active = dark ? AppTokens.darkElevated : AppTokens.lightBackground;
-    final activeText = AppTokens.textPrimary(brightness);
+    final active =
+        activeFill ??
+        (dark ? AppTokens.darkElevated : AppTokens.lightBackground);
+    final activeText = activeLabel ?? AppTokens.textPrimary(brightness);
     final idleText = AppTokens.textSecondary(brightness);
 
     return SizedBox(

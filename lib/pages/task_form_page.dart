@@ -335,6 +335,12 @@ class _TaskFormPageState extends State<TaskFormPage> {
               return null;
             },
             builder: (state) {
+              final nilai = state.value;
+              final cepat = _cepat(nilai);
+              final kustom = nilai != null && cepat == null;
+              final labelTanggal = nilai == null || cepat != null
+                  ? 'Tanggal'
+                  : '${nilai.day} ${_bulanPendek[nilai.month - 1]}';
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -344,11 +350,13 @@ class _TaskFormPageState extends State<TaskFormPage> {
                         width: AppTokens.trackDeadline,
                         child: SegmentedPillTrack(
                           labels: const ['Hari ini', 'Besok'],
-                          selectedIndex: switch (_cepat(state.value)) {
+                          selectedIndex: switch (cepat) {
                             _PilihCepat.hariIni => 0,
                             _PilihCepat.besok => 1,
                             null => -1,
                           },
+                          activeFill: AppTokens.primaryOrange,
+                          activeLabel: AppTokens.onPrimary,
                           onSelected: (i) {
                             final hari = _hariSaja(DateTime.now());
                             _setTanggal(
@@ -358,7 +366,11 @@ class _TaskFormPageState extends State<TaskFormPage> {
                         ),
                       ),
                       const SizedBox(width: AppTokens.spaceS),
-                      _TombolTanggal(onTap: _pilihTanggal),
+                      _TombolTanggal(
+                        aktif: kustom,
+                        label: labelTanggal,
+                        onTap: _pilihTanggal,
+                      ),
                     ],
                   ),
                   if (state.hasError)
@@ -411,17 +423,24 @@ class _TaskFormPageState extends State<TaskFormPage> {
 }
 
 class _TombolTanggal extends StatelessWidget {
-  const new({required this.onTap});
+  const new({required this.onTap, required this.aktif, required this.label});
 
   final VoidCallback onTap;
+  final bool aktif;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
+    final tinta = aktif
+        ? AppTokens.onPrimary
+        : AppTokens.textPrimary(brightness);
     return Material(
-      color: AppTokens.secondary(brightness),
+      color: aktif ? AppTokens.primaryOrange : AppTokens.secondary(brightness),
       shape: StadiumBorder(
-        side: BorderSide(color: AppTokens.border(brightness)),
+        side: aktif
+            ? BorderSide.none
+            : BorderSide(color: AppTokens.border(brightness)),
       ),
       child: InkWell(
         key: const Key('deadline'),
@@ -436,13 +455,13 @@ class _TombolTanggal extends StatelessWidget {
               Icon(
                 Icons.calendar_today_outlined,
                 size: AppTokens.iconMeta,
-                color: AppTokens.textPrimary(brightness),
+                color: tinta,
               ),
               const SizedBox(width: AppTokens.spaceXS),
               Text(
-                'Tanggal',
+                label,
                 style: TextStyle(
-                  color: AppTokens.textPrimary(brightness),
+                  color: tinta,
                   fontSize: AppTokens.teksMeta,
                   fontWeight: FontWeight.w600,
                 ),
