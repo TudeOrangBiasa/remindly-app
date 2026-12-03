@@ -184,17 +184,26 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final sekarang = DateTime.now();
     final brightness = Theme.of(context).brightness;
+    final jarakDock =
+        MediaQuery.viewPaddingOf(context).bottom +
+        AppTokens.navHeight +
+        AppTokens.spaceXL +
+        AppTokens.spaceS;
     return Scaffold(
+      extendBody: true,
       backgroundColor: AppTokens.background(brightness),
       body: SafeArea(
+        bottom: false,
         child: FutureBuilder<_Ringkas>(
           future: _muat(sekarang),
           builder: (context, snapshot) {
             final data = snapshot.data;
             return ListView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.headerEdge,
-                vertical: AppTokens.spaceM,
+              padding: EdgeInsets.fromLTRB(
+                AppTokens.headerEdge,
+                AppTokens.spaceM,
+                AppTokens.headerEdge,
+                jarakDock,
               ),
               children: [
                 _Kepala(
