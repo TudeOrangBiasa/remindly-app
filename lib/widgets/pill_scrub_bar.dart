@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -37,6 +38,7 @@ class PillScrubBar extends StatefulWidget {
 class _PillScrubBarState extends State<PillScrubBar> {
   bool _scrubbing = false;
   bool _settling = false;
+  Offset? _asal;
   int _hoveredIndex = 0;
   double _normalized = 0;
   double _settleFrom = 0;
@@ -124,17 +126,32 @@ class _PillScrubBarState extends State<PillScrubBar> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        return GestureDetector(
+        return Listener(
           behavior: HitTestBehavior.translucent,
-          onLongPressStart: (d) => _startScrub(d.localPosition.dx, width),
-          onLongPressMoveUpdate: (d) => _updateScrub(d.localPosition.dx, width),
-          onLongPressEnd: (_) => _commitScrub(),
-          onLongPressCancel: _cancelScrub,
-          onHorizontalDragStart: (d) => _startScrub(d.localPosition.dx, width),
-          onHorizontalDragUpdate: (d) =>
-              _updateScrub(d.localPosition.dx, width),
-          onHorizontalDragEnd: (_) => _commitScrub(),
-          onHorizontalDragCancel: _cancelScrub,
+          onPointerDown: (event) => _asal = event.localPosition,
+          onPointerMove: (event) {
+            final asal = _asal;
+            if (asal == null) return;
+            final delta = event.localPosition - asal;
+            if (!_scrubbing) {
+              if (delta.distance < kTouchSlop) return;
+              if (delta.dx.abs() < delta.dy.abs()) {
+                _asal = null;
+                return;
+              }
+              _startScrub(event.localPosition.dx, width);
+              return;
+            }
+            _updateScrub(event.localPosition.dx, width);
+          },
+          onPointerUp: (_) {
+            if (_scrubbing) _commitScrub();
+            _asal = null;
+          },
+          onPointerCancel: (_) {
+            if (_scrubbing) _cancelScrub();
+            _asal = null;
+          },
           child: Stack(
             alignment: Alignment.centerLeft,
             children: [

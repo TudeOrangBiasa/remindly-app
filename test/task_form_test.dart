@@ -5,6 +5,8 @@ import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
+import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/segmented_pill_track.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'test_helpers.dart';
@@ -210,6 +212,169 @@ void main() {
       );
       expect(daftar.single.deadline.day, hariIni.day);
       expect(daftar.single.deadline.isBefore(kemarin), isFalse);
+      await tutupDb(tester, db);
+    });
+  });
+
+  group('Deadline REM-21', () {
+    const bulan = <String>[
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
+
+    Finder jalur(String label) {
+      return find.ancestor(
+        of: find.text(label),
+        matching: find.byKey(SegmentedPillTrack.trackKey),
+      );
+    }
+
+    Text teksAktif(WidgetTester tester, String label) {
+      return tester.widget<Text>(
+        find.descendant(
+          of: find.descendant(
+            of: jalur(label),
+            matching: find.byKey(SegmentedPillTrack.activeKey),
+          ),
+          matching: find.byType(Text),
+        ),
+      );
+    }
+
+    Future<Database> bukaDenganMatkul(WidgetTester tester) async {
+      final db = await bukaDb(tester);
+      await bacaDb(
+        tester,
+        () => MataKuliahRepository(db).tambah(const MataKuliah(nama: 'Fisika')),
+      );
+      await pumpForm(tester, db);
+      return db;
+    }
+
+    testWidgets('ketuk dan geser pendek memilih Hari ini oranye', (
+      tester,
+    ) async {
+      final db = await bukaDenganMatkul(tester);
+
+      final pusat = tester.getCenter(find.text('Hari ini'));
+      final gesture = await tester.startGesture(pusat);
+      await gesture.moveBy(const Offset(2, 1));
+      await gesture.up();
+      await tester.pump();
+
+      expect(teksAktif(tester, 'Hari ini').data, 'Hari ini');
+      expect(teksAktif(tester, 'Hari ini').style?.color, AppTokens.onPrimary);
+
+      await tester.tap(find.text('Besok'));
+      await tester.pump();
+      expect(teksAktif(tester, 'Besok').data, 'Besok');
+      expect(teksAktif(tester, 'Besok').style?.color, AppTokens.onPrimary);
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('tanggal kustom oranye lalu tersimpan', (tester) async {
+      final db = await bukaDb(tester);
+      await bacaDb(
+        tester,
+        () => MataKuliahRepository(db).tambah(const MataKuliah(nama: 'Fisika')),
+      );
+      await pumpForm(tester, db);
+
+      await tester.tap(find.byKey(const Key('deadline')));
+      await tester.pumpAndSettle();
+      final target = DateTime.now().add(const Duration(days: 5));
+      final kunci = ValueKey<String>(
+        'hari-${target.year}-${target.month}-${target.day}',
+      );
+      if (find.byKey(kunci).evaluate().isEmpty) {
+        await tester.tap(find.byTooltip('Bulan berikutnya'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byKey(kunci));
+      await tester.pump();
+      await tester.tap(find.text('Pilih Tanggal'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: jalur('Hari ini'),
+          matching: find.byKey(SegmentedPillTrack.activeKey),
+        ),
+        findsNothing,
+      );
+      final label = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('deadline')),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(label.data, '${target.day} ${bulan[target.month - 1]}');
+      expect(label.style?.color, AppTokens.onPrimary);
+
+      await tester.tap(find.text('Fisika'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('judul')), 'PR kustom');
+      await tester.ensureVisible(find.byKey(const Key('simpan')));
+      await tester.tap(find.byKey(const Key('simpan')));
+      await tester.pump();
+      await biarDbSelesai(tester);
+      await tester.pumpAndSettle();
+
+      final daftar = await bacaDb(
+        tester,
+        () => TugasRepository(db).daftar(FilterTugas.semua),
+      );
+      expect(daftar.single.deadline.day, target.day);
+      expect(daftar.single.deadline.month, target.month);
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('kalender hari ini memilih tab Hari ini', (tester) async {
+      final db = await bukaDenganMatkul(tester);
+      final hariIni = DateTime.now();
+      await tester.tap(find.byKey(const Key('deadline')));
+      await tester.pumpAndSettle();
+      final kunci = ValueKey<String>(
+        'hari-${hariIni.year}-${hariIni.month}-${hariIni.day}',
+      );
+      await tester.tap(find.byKey(kunci));
+      await tester.pump();
+      await tester.tap(find.text('Pilih Tanggal'));
+      await tester.pumpAndSettle();
+
+      expect(teksAktif(tester, 'Hari ini').data, 'Hari ini');
+      expect(teksAktif(tester, 'Hari ini').style?.color, AppTokens.onPrimary);
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('prioritas tetap pill putih dan bisa diketuk', (tester) async {
+      final db = await bukaDenganMatkul(tester);
+      await tester.tap(find.text('Rendah'));
+      await tester.pump();
+
+      final aktif = teksAktif(tester, 'Sedang');
+      expect(aktif.data, 'Rendah');
+      expect(aktif.style?.color, AppTokens.lightTextPrimary);
+      final pill = tester.widget<DecoratedBox>(
+        find.descendant(
+          of: jalur('Sedang'),
+          matching: find.byKey(SegmentedPillTrack.activeKey),
+        ),
+      );
+      expect(
+        (pill.decoration as BoxDecoration).color,
+        AppTokens.lightBackground,
+      );
       await tutupDb(tester, db);
     });
   });
