@@ -218,10 +218,18 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (_memilih)
-                        MultiSelectHeader(
-                          count: _terpilih.length,
-                          onSelectAll: () => _pilihSemua(data.tugas),
-                          onCancel: _batalPilih,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppTokens.headerEdge,
+                            AppTokens.spaceS,
+                            AppTokens.headerEdge,
+                            AppTokens.spaceS,
+                          ),
+                          child: MultiSelectHeader(
+                            count: _terpilih.length,
+                            onSelectAll: () => _pilihSemua(data.tugas),
+                            onCancel: _batalPilih,
+                          ),
                         )
                       else
                         _Kepala(onKembali: () => Navigator.of(context).pop()),
