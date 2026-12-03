@@ -5,6 +5,7 @@ import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/pages/course_detail_page.dart';
+import 'package:remindly_app/pages/courses_page.dart';
 import 'package:remindly_app/pages/home_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/pages/task_list_page.dart';
@@ -131,4 +132,63 @@ void main() {
       await tutupDb(tester, db);
     });
   });
+
+  testWidgets('baru dan lihat semua pindah tab, dock tetap hidup', (
+    tester,
+  ) async {
+    final db = await bukaDb(tester);
+    final matkul = await tanamMatkul(db, tester);
+    await tanamTugas(db, tester, matkul);
+    await tester.pumpWidget(_HostTab(db: db));
+    await tunggu(tester, find.text('Lihat semua'));
+
+    await tester.tap(find.text('Baru'));
+    await tunggu(tester, find.text('Fisika'));
+    expect(find.byType(CoursesPage), findsOneWidget);
+    expect(find.byType(HomePage), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Beranda'));
+    await tunggu(tester, find.text('PR 1'));
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(CoursesPage), findsNothing);
+
+    await tester.tap(find.text('Lihat semua'));
+    await tunggu(tester, find.text('PR 1'));
+    expect(find.byType(TaskListPage), findsOneWidget);
+    expect(find.byType(HomePage), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Mata Kuliah'));
+    await tunggu(tester, find.text('Fisika'));
+    expect(find.byType(CoursesPage), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Beranda'));
+    await tunggu(tester, find.text('PR 1'));
+    expect(find.byType(HomePage), findsOneWidget);
+    await tutupDb(tester, db);
+  });
+}
+
+class _HostTab extends StatefulWidget {
+  const new({required this.db});
+
+  final Database db;
+
+  @override
+  State<_HostTab> createState() => _HostTabState();
+}
+
+class _HostTabState extends State<_HostTab> {
+  int _tab = 0;
+
+  void _pindah(int i) => setState(() => _tab = i);
+
+  @override
+  Widget build(BuildContext context) {
+    final halaman = switch (_tab) {
+      1 => TaskListPage(db: widget.db, onPindahTab: _pindah),
+      2 => CoursesPage(db: widget.db, onPindahTab: _pindah),
+      _ => HomePage(db: widget.db, onPindahTab: _pindah),
+    };
+    return MaterialApp(home: halaman);
+  }
 }
