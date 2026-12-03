@@ -458,22 +458,37 @@ class _ArchiveHistoryPageState extends State<ArchiveHistoryPage> {
     required VoidCallback onTap,
   }) {
     final brightness = Theme.of(context).brightness;
-    return ChoiceChip(
-      key: key,
-      label: Text(label),
-      selected: selected,
-      showCheckmark: false,
-      onSelected: (_) => onTap(),
-      backgroundColor: AppTokens.bannerSurface(brightness),
-      selectedColor: AppTokens.restoreFill(brightness),
-      side: BorderSide.none,
-      shape: const StadiumBorder(),
-      labelStyle: TextStyle(
-        color: selected
-            ? AppTokens.restoreInk(brightness)
-            : AppTokens.textSecondary(brightness),
-        fontSize: AppTokens.pillTextSize,
-        fontWeight: FontWeight.w600,
+    final tema = Theme.of(context);
+    return Theme(
+      data: tema.copyWith(
+        splashFactory: NoSplash.splashFactory,
+        splashColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+      ),
+      child: ChoiceChip(
+        key: key,
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        onSelected: (_) => onTap(),
+        backgroundColor: AppTokens.bannerSurface(brightness),
+        selectedColor: AppTokens.restoreFill(brightness),
+        side: BorderSide.none,
+        shape: const StadiumBorder(),
+        chipAnimationStyle: ChipAnimationStyle(
+          enableAnimation: AnimationStyle.noAnimation,
+          selectAnimation: AnimationStyle.noAnimation,
+          avatarDrawerAnimation: AnimationStyle.noAnimation,
+          deleteDrawerAnimation: AnimationStyle.noAnimation,
+        ),
+        labelStyle: TextStyle(
+          color: selected
+              ? AppTokens.restoreInk(brightness)
+              : AppTokens.textSecondary(brightness),
+          fontSize: AppTokens.pillTextSize,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
