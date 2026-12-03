@@ -60,6 +60,12 @@ class _CoursesPageState extends State<CoursesPage> {
   List<_Ringkasan> _terlihat = const <_Ringkasan>[];
   bool _memilih = false;
   final Set<int> _terpilih = <int>{};
+  double _tinggiKepala = 88;
+
+  void _setTinggiKepala(double tinggi) {
+    if (!mounted || (tinggi - _tinggiKepala).abs() < 0.5) return;
+    setState(() => _tinggiKepala = tinggi);
+  }
 
   @override
   void initState() {
@@ -277,82 +283,108 @@ class _CoursesPageState extends State<CoursesPage> {
           future: daftar,
           builder: (context, snapshot) {
             final data = snapshot.data;
-            return ListView(
-              padding: EdgeInsets.fromLTRB(
-                AppTokens.headerEdge,
-                AppTokens.spaceM,
-                AppTokens.headerEdge,
-                jarakDock,
-              ),
-              children: [
-                if (_memilih)
-                  MultiSelectHeader(
+            final kepala = _memilih
+                ? MultiSelectHeader(
                     count: _terpilih.length,
                     onSelectAll: _pilihSemua,
                     onCancel: _batalPilih,
                   )
-                else
-                  _Kepala(
+                : _Kepala(
                     jumlah: data?.length ?? 0,
                     onOptions: _mulaiPilih,
                     onHistory: () => unawaited(_bukaArsip()),
-                  ),
-                const SizedBox(height: AppTokens.headerEdge),
-                if (data == null)
-                  const Padding(
-                    padding: EdgeInsets.all(AppTokens.spaceL),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (data.isEmpty)
-                  _Kosong(onTambah: () => unawaited(_tambahBaru()))
-                else if (_memilih)
-                  for (var i = 0; i < data.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Row(
-                        children: [
-                          SelectionCheckbox(
-                            selected: _terpilih.contains(data[i].matkul.id),
-                            label: 'Pilih ${data[i].matkul.nama}',
-                          ),
-                          const SizedBox(width: AppTokens.spaceS),
-                          Expanded(
-                            child: _KartuTumpuk(
-                              ringkasan: data[i],
-                              ada: [for (final r in data) r.matkul],
-                              onUbah: _bukaForm,
-                              onHapus: _hapus,
-                              onDetail: _bukaDetail,
-                              onTap: () {
-                                final id = data[i].matkul.id;
-                                if (id != null) _togglePilih(id);
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                else
-                  SizedBox(
-                    height: (data.length - 1) * 112.0 + 136.0,
-                    child: Stack(
-                      children: [
+                  );
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      AppTokens.headerEdge,
+                      _tinggiKepala,
+                      AppTokens.headerEdge,
+                      jarakDock,
+                    ),
+                    children: [
+                      if (data == null)
+                        const Padding(
+                          padding: EdgeInsets.all(AppTokens.spaceL),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      else if (data.isEmpty)
+                        _Kosong(onTambah: () => unawaited(_tambahBaru()))
+                      else if (_memilih)
                         for (var i = 0; i < data.length; i++)
-                          Positioned(
-                            top: i * 112.0,
-                            left: 0,
-                            right: 0,
-                            child: _KartuTumpuk(
-                              ringkasan: data[i],
-                              ada: [for (final r in data) r.matkul],
-                              onUbah: _bukaForm,
-                              onHapus: _hapus,
-                              onDetail: _bukaDetail,
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Row(
+                              children: [
+                                SelectionCheckbox(
+                                  selected: _terpilih.contains(
+                                    data[i].matkul.id,
+                                  ),
+                                  label: 'Pilih ${data[i].matkul.nama}',
+                                ),
+                                const SizedBox(width: AppTokens.spaceS),
+                                Expanded(
+                                  child: _KartuTumpuk(
+                                    ringkasan: data[i],
+                                    ada: [for (final r in data) r.matkul],
+                                    onUbah: _bukaForm,
+                                    onHapus: _hapus,
+                                    onDetail: _bukaDetail,
+                                    onTap: () {
+                                      final id = data[i].matkul.id;
+                                      if (id != null) _togglePilih(id);
+                                    },
+                                  ),
+                                ),
+                              ],
                             ),
+                          )
+                      else
+                        SizedBox(
+                          height: (data.length - 1) * 112.0 + 136.0,
+                          child: Stack(
+                            children: [
+                              for (var i = 0; i < data.length; i++)
+                                Positioned(
+                                  top: i * 112.0,
+                                  left: 0,
+                                  right: 0,
+                                  child: _KartuTumpuk(
+                                    ringkasan: data[i],
+                                    ada: [for (final r in data) r.matkul],
+                                    onUbah: _bukaForm,
+                                    onHapus: _hapus,
+                                    onDetail: _bukaDetail,
+                                  ),
+                                ),
+                            ],
                           ),
-                      ],
+                        ),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: ColoredBox(
+                    color: AppTokens.background(brightness),
+                    child: _PengukurTinggi(
+                      onTinggi: _setTinggiKepala,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppTokens.headerEdge,
+                          AppTokens.spaceM,
+                          AppTokens.headerEdge,
+                          AppTokens.headerEdge,
+                        ),
+                        child: kepala,
+                      ),
                     ),
                   ),
+                ),
               ],
             );
           },
@@ -378,6 +410,46 @@ class _CoursesPageState extends State<CoursesPage> {
               ),
             ),
     );
+  }
+}
+
+class _PengukurTinggi extends StatefulWidget {
+  const new({required this.onTinggi, required this.child});
+
+  final ValueChanged<double> onTinggi;
+  final Widget child;
+
+  @override
+  State<_PengukurTinggi> createState() => _PengukurTinggiState();
+}
+
+class _PengukurTinggiState extends State<_PengukurTinggi> {
+  final GlobalKey _kunci = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _jadwal();
+  }
+
+  @override
+  void didUpdateWidget(covariant _PengukurTinggi oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _jadwal();
+  }
+
+  void _jadwal() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final kotak = _kunci.currentContext?.findRenderObject() as RenderBox?;
+      if (kotak == null || !kotak.hasSize) return;
+      widget.onTinggi(kotak.size.height);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return KeyedSubtree(key: _kunci, child: widget.child);
   }
 }
 
