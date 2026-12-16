@@ -336,6 +336,74 @@ void main() {
     });
   });
 
+  group('Pencarian tugas', () {
+    Future<void> tanamDua(WidgetTester tester, Database db) async {
+      final matkul = await bacaDb(
+        tester,
+        () =>
+            MataKuliahRepository(db).tambah(const MataKuliah(nama: 'Kalkulus')),
+      );
+      final repo = TugasRepository(db);
+      await bacaDb(
+        tester,
+        () => repo.tambah(
+          Tugas(
+            matkulId: matkul,
+            judul: 'Laporan Kalkulus',
+            deadline: DateTime.now().add(const Duration(days: 2)),
+          ),
+        ),
+      );
+      await bacaDb(
+        tester,
+        () => repo.tambah(
+          Tugas(
+            matkulId: matkul,
+            judul: 'PR Fisika',
+            deadline: DateTime.now().add(const Duration(days: 3)),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('kata kunci huruf kecil temukan judul dan hapus pulihkan', (
+      tester,
+    ) async {
+      final db = await bukaDb(tester);
+      await tanamDua(tester, db);
+      await pumpDaftar(tester, db);
+      expect(judulTerlihat(tester), <String>['Laporan Kalkulus', 'PR Fisika']);
+
+      await tester.enterText(find.byKey(const Key('cari-tugas')), 'kalkulus');
+      await tester.pump();
+      expect(judulTerlihat(tester), <String>['Laporan Kalkulus']);
+
+      await tester.tap(find.byKey(const Key('hapus-pencarian')));
+      await tester.pump();
+      expect(judulTerlihat(tester), <String>['Laporan Kalkulus', 'PR Fisika']);
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('kata kunci tanpa hasil tampil pesan pencarian kosong', (
+      tester,
+    ) async {
+      final db = await bukaDb(tester);
+      await tanamDua(tester, db);
+      await pumpDaftar(tester, db);
+
+      await tester.enterText(find.byKey(const Key('cari-tugas')), 'tidakada');
+      await tester.pump();
+      expect(find.text('Tidak ada tugas ditemukan'), findsOneWidget);
+      expect(
+        find.textContaining('Tidak ada tugas dengan judul "tidakada"'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Belum ada tugas'), findsNothing);
+      expect(judulTerlihat(tester), isEmpty);
+      await tutupDb(tester, db);
+    });
+  });
+
   group('Hapus tugas #65', () {
     Future<Database> tanamSatu(WidgetTester tester) async {
       final db = await bukaDb(tester);

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
+import 'package:remindly_app/notifications/notifikasi_service.dart';
 import 'package:remindly_app/theme/theme_mode_scope.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/choice_pill.dart';
@@ -157,6 +160,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
       } else {
         await repo.ubah(tugas);
       }
+      unawaited(NotifikasiService.jadwalkanUlangDariDb(widget.db));
       if (mounted) Navigator.of(context).pop(true);
     } on DatabaseException {
       if (mounted) {
@@ -180,6 +184,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
     );
     if (!yakin || !mounted) return;
     await TugasRepository(widget.db).hapus(id);
+    unawaited(NotifikasiService.jadwalkanUlangDariDb(widget.db));
     if (mounted) Navigator.of(context).pop(true);
   }
 

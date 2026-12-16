@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import 'package:remindly_app/app.dart';
+import 'package:remindly_app/notifications/notifikasi_service.dart';
 import 'package:remindly_app/theme/theme_mode_scope.dart';
 
 Future<void> main() async {
@@ -11,5 +12,6 @@ Future<void> main() async {
     SemanticsBinding.instance.ensureSemantics();
   }
   final initialMode = await ThemeModeController.loadSaved();
+  await NotifikasiService.inisialisasi();
   runApp(RemindlyApp(initialThemeMode: initialMode));
 }
