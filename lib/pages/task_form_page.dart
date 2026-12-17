@@ -5,6 +5,7 @@ import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/theme/theme_mode_scope.dart';
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/app_loading_indicator.dart';
 import 'package:remindly_app/widgets/choice_pill.dart';
 import 'package:remindly_app/widgets/delete_confirm_dialog.dart';
 import 'package:remindly_app/widgets/form_sheet.dart';
@@ -193,7 +194,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
         if (!snapshot.hasData) {
           const tunggu = SizedBox(
             height: 160,
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: AppLoadingIndicator()),
           );
           if (sheet) {
             return FormSheet(

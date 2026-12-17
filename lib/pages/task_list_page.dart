@@ -10,6 +10,7 @@ import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/pages/archive_history_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/app_loading_indicator.dart';
 import 'package:remindly_app/widgets/delete_confirm_dialog.dart';
 import 'package:remindly_app/widgets/floating_dock.dart';
 import 'package:remindly_app/widgets/header_action_group.dart';
@@ -304,7 +305,7 @@ class _TaskListPageState extends State<TaskListPage> {
 
   Widget _isi(_Daftar? data, DateTime sekarang) {
     if (data == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: AppLoadingIndicator());
     }
     final terlihat = data.tugas;
     if (terlihat.isEmpty) {

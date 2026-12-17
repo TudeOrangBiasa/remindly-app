@@ -8,6 +8,7 @@ import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/pages/archive_history_page.dart';
 import 'package:remindly_app/pages/course_detail_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/app_loading_indicator.dart';
 import 'package:remindly_app/widgets/course_form_sheet.dart';
 import 'package:remindly_app/widgets/delete_confirm_dialog.dart';
 import 'package:remindly_app/widgets/floating_dock.dart';
@@ -293,7 +294,7 @@ class _CoursesPageState extends State<CoursesPage> {
                       if (data == null)
                         const Padding(
                           padding: EdgeInsets.all(AppTokens.spaceL),
-                          child: Center(child: CircularProgressIndicator()),
+                          child: Center(child: AppLoadingIndicator()),
                         )
                       else if (data.isEmpty)
                         _Kosong(onTambah: () => unawaited(_tambahBaru()))

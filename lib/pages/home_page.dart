@@ -10,6 +10,7 @@ import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/pages/course_detail_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/app_loading_indicator.dart';
 import 'package:remindly_app/widgets/floating_dock.dart';
 import 'package:remindly_app/widgets/hero_progress_card.dart';
 import 'package:remindly_app/widgets/stacked_course_card.dart';
@@ -217,7 +218,7 @@ class _HomePageState extends State<HomePage> {
                 if (data == null)
                   const Padding(
                     padding: EdgeInsets.all(AppTokens.spaceL),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(child: AppLoadingIndicator()),
                   )
                 else ...[
                   const SizedBox(height: AppTokens.spaceM),
