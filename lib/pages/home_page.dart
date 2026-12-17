@@ -80,42 +80,57 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late final Future<Database> _db;
+  late Future<_Ringkas> _ringkas;
 
   @override
   void initState() {
     super.initState();
     _db = widget.db != null ? Future.value(widget.db) : AppDatabase.open();
+    _ringkas = _hitung(DateTime.now());
   }
 
-  Future<_Ringkas> _muat(DateTime sekarang) async {
+  void _muatUlang() {
+    if (!mounted) return;
+    setState(() {
+      _ringkas = _hitung(DateTime.now());
+    });
+  }
+
+  Future<_Ringkas> _hitung(DateTime sekarang) async {
     final db = await _db;
     final semua = await TugasRepository(db).daftar(FilterTugas.semua);
-    var terlambat = 0;
-    for (final t in semua) {
-      if (t.isTerlambat(sekarang)) terlambat++;
-    }
-    final terbuka = semua.where((t) => !t.selesai).take(3).toList();
     final daftarMatkul = await MataKuliahRepository(db).semua();
-    final hitung = <int, _MatkulHitung>{};
-    for (final m in daftarMatkul) {
-      final id = m.id;
-      if (id == null) continue;
-      final milik = semua.where((t) => t.matkulId == id).toList();
-      hitung[id] = _MatkulHitung(
-        matkul: m,
-        total: milik.length,
-        selesai: milik.where((t) => t.selesai).length,
-      );
+    var belum = 0;
+    var terlambat = 0;
+    var selesai = 0;
+    final terdekat = <Tugas>[];
+    final totalPerMatkul = <int, int>{};
+    final selesaiPerMatkul = <int, int>{};
+    for (final t in semua) {
+      totalPerMatkul[t.matkulId] = (totalPerMatkul[t.matkulId] ?? 0) + 1;
+      if (t.selesai) {
+        selesai++;
+        selesaiPerMatkul[t.matkulId] = (selesaiPerMatkul[t.matkulId] ?? 0) + 1;
+      } else {
+        belum++;
+        if (terdekat.length < 3) terdekat.add(t);
+        if (t.isTerlambat(sekarang)) terlambat++;
+      }
     }
     return _Ringkas(
-      belum: semua.where((t) => !t.selesai).length,
+      belum: belum,
       terlambat: terlambat,
-      terdekat: terbuka,
-      selesai: semua.where((t) => t.selesai).length,
+      terdekat: terdekat,
+      selesai: selesai,
       total: semua.length,
       matkul: [
         for (final m in daftarMatkul)
-          if (m.id != null) hitung[m.id]!,
+          if (m.id != null)
+            _MatkulHitung(
+              matkul: m,
+              total: totalPerMatkul[m.id] ?? 0,
+              selesai: selesaiPerMatkul[m.id] ?? 0,
+            ),
       ],
     );
   }
@@ -126,7 +141,7 @@ class _HomePageState extends State<HomePage> {
     await Navigator.of(
       context,
     ).push<bool>(MaterialPageRoute<bool>(builder: (_) => TaskFormPage(db: db)));
-    if (mounted) setState(() {});
+    _muatUlang();
   }
 
   Future<void> _bukaDetail(int id) async {
@@ -137,7 +152,7 @@ class _HomePageState extends State<HomePage> {
         builder: (_) => CourseDetailPage(courseId: id, db: db),
       ),
     );
-    if (mounted) setState(() {});
+    _muatUlang();
   }
 
   void _bukaMatkul() {
@@ -161,8 +176,7 @@ class _HomePageState extends State<HomePage> {
     final db = await _db;
     if (!mounted) return;
     await TugasRepository(db).toggleSelesai(id);
-    if (!mounted) return;
-    setState(() {});
+    _muatUlang();
   }
 
   String _kepalaTanggal(DateTime d) {
@@ -185,7 +199,7 @@ class _HomePageState extends State<HomePage> {
       body: SafeArea(
         bottom: false,
         child: FutureBuilder<_Ringkas>(
-          future: _muat(sekarang),
+          future: _ringkas,
           builder: (context, snapshot) {
             final data = snapshot.data;
             return ListView(
