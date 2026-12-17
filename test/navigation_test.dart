@@ -55,6 +55,10 @@ void main() {
   }
 
   Future<void> pumpBeranda(WidgetTester tester, Database db) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(home: HomePage(db: db)));
     await tunggu(tester, find.text('Tugas terdekat'));
   }
