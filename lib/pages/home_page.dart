@@ -60,6 +60,7 @@ class _Ringkas {
     required this.selesai,
     required this.total,
     required this.matkul,
+    required this.dihitungPada,
   });
 
   final int belum;
@@ -68,7 +69,11 @@ class _Ringkas {
   final int selesai;
   final int total;
   final List<_MatkulHitung> matkul;
+  final DateTime dihitungPada;
 }
+
+bool _tanggalSama(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
 
 class HomePage extends StatefulWidget {
   const new({super.key, this.db, this.onPindahTab});
@@ -83,6 +88,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late final Future<Database> _db;
   late Future<_Ringkas> _ringkas;
+  bool _muatBerjadwal = false;
 
   @override
   void initState() {
@@ -131,6 +137,7 @@ class _HomePageState extends State<HomePage> {
       terdekat: terdekat,
       selesai: selesai,
       total: semua.length,
+      dihitungPada: sekarang,
       matkul: [
         for (final m in daftarMatkul)
           if (m.id != null)
@@ -146,10 +153,10 @@ class _HomePageState extends State<HomePage> {
   Future<void> _bukaForm() async {
     final db = await _db;
     if (!mounted) return;
-    await Navigator.of(
+    final simpan = await Navigator.of(
       context,
     ).push<bool>(MaterialPageRoute<bool>(builder: (_) => TaskFormPage(db: db)));
-    _muatUlang();
+    if (simpan ?? false) _muatUlang();
   }
 
   Future<void> _bukaDetail(int id) async {
@@ -212,6 +219,16 @@ class _HomePageState extends State<HomePage> {
           future: _ringkas,
           builder: (context, snapshot) {
             final data = snapshot.data;
+            if (data != null) {
+              if (_tanggalSama(data.dihitungPada, sekarang)) {
+                _muatBerjadwal = false;
+              } else if (!_muatBerjadwal) {
+                _muatBerjadwal = true;
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _muatUlang(),
+                );
+              }
+            }
             return ListView(
               padding: EdgeInsets.fromLTRB(
                 AppTokens.headerEdge,
