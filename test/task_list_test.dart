@@ -256,6 +256,11 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(TaskCheck), findsNothing);
+      expect(find.text('1 tugas aktif'), findsNothing);
+
+      await pilih(tester, FilterTugas.selesai);
+      expect(find.text('Belum ada tugas selesai'), findsOneWidget);
+      expect(find.text('1 tugas aktif'), findsNothing);
       await tutupDb(tester, db);
     });
   });
@@ -449,7 +454,9 @@ void main() {
       await pumpDaftar(tester, db);
 
       await tester.tap(find.text('Selesai'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await biarDbSelesai(tester);
+      await tester.pump();
       expect(find.text('PR 1'), findsOneWidget);
 
       await geser(tester, const Offset(600, 0));
