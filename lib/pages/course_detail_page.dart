@@ -388,7 +388,7 @@ class _BarBawah extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppTokens.spaceM,
+        AppTokens.headerEdge,
         AppTokens.spaceS,
         AppTokens.fabEdge,
         AppTokens.spaceM,

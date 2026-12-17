@@ -182,9 +182,15 @@ class TaskCard extends StatelessWidget {
       children: [
         GestureDetector(
           onTap: onPilih,
-          child: SelectionCheckbox(
-            selected: terpilih,
-            label: 'Pilih ${tugas.judul}',
+          child: SizedBox(
+            width: AppTokens.touchTarget,
+            height: AppTokens.touchTarget,
+            child: Center(
+              child: SelectionCheckbox(
+                selected: terpilih,
+                label: 'Pilih ${tugas.judul}',
+              ),
+            ),
           ),
         ),
         const SizedBox(width: AppTokens.spaceS),

@@ -234,14 +234,14 @@ class _TaskFormPageState extends State<TaskFormPage> {
             actions: const [ThemeModeButton()],
           ),
           body: ListView(
-            padding: const EdgeInsets.all(AppTokens.spaceM),
+            padding: const EdgeInsets.all(AppTokens.headerEdge),
             children: [isi],
           ),
           bottomNavigationBar: data.isEmpty
               ? null
               : SafeArea(
                   child: Padding(
-                    padding: const EdgeInsets.all(AppTokens.spaceM),
+                    padding: const EdgeInsets.all(AppTokens.headerEdge),
                     child: aksi,
                   ),
                 ),
@@ -352,30 +352,38 @@ class _TaskFormPageState extends State<TaskFormPage> {
                 children: [
                   Row(
                     children: [
-                      SizedBox(
-                        width: AppTokens.trackDeadline,
-                        child: SegmentedPillTrack(
-                          labels: const ['Hari ini', 'Besok'],
-                          selectedIndex: switch (cepat) {
-                            _PilihCepat.hariIni => 0,
-                            _PilihCepat.besok => 1,
-                            null => -1,
-                          },
-                          activeFill: AppTokens.primaryOrange,
-                          activeLabel: AppTokens.onPrimary,
-                          onSelected: (i) {
-                            final hari = _hariSaja(DateTime.now());
-                            _setTanggal(
-                              i == 0 ? hari : hari.add(const Duration(days: 1)),
-                            );
-                          },
+                      Expanded(
+                        flex: 2,
+                        child: SizedBox(
+                          width: AppTokens.trackDeadline,
+                          child: SegmentedPillTrack(
+                            labels: const ['Hari ini', 'Besok'],
+                            selectedIndex: switch (cepat) {
+                              _PilihCepat.hariIni => 0,
+                              _PilihCepat.besok => 1,
+                              null => -1,
+                            },
+                            activeFill: AppTokens.primaryOrange,
+                            activeLabel: AppTokens.onPrimary,
+                            onSelected: (i) {
+                              final hari = _hariSaja(DateTime.now());
+                              _setTanggal(
+                                i == 0
+                                    ? hari
+                                    : hari.add(const Duration(days: 1)),
+                              );
+                            },
+                          ),
                         ),
                       ),
                       const SizedBox(width: AppTokens.spaceS),
-                      _TombolTanggal(
-                        aktif: kustom,
-                        label: labelTanggal,
-                        onTap: _pilihTanggal,
+                      Expanded(
+                        flex: 1,
+                        child: _TombolTanggal(
+                          aktif: kustom,
+                          label: labelTanggal,
+                          onTap: _pilihTanggal,
+                        ),
                       ),
                     ],
                   ),
@@ -556,7 +564,7 @@ class _KalenderDialogState extends State<_KalenderDialog> {
                 _judul(_pilih),
                 style: TextStyle(
                   color: AppTokens.textPrimary(brightness),
-                  fontSize: 22,
+                  fontSize: AppTokens.pageTitleFontSize,
                   fontWeight: FontWeight.w700,
                 ),
               ),

@@ -11,6 +11,10 @@ abstract final class AppTokens {
 
   static const double courseCardWidth = 228;
   static const double courseCardHeight = 132;
+  static const double courseStackHeight = 136;
+  static const double courseStackStep = 112;
+  static const double courseListGap = 12;
+  static const double ikonLabelGap = 2;
   static const double heroDonutSize = 86;
   static const double courseBarHeight = 5;
   static const double stackedOverlap = 40;
@@ -140,6 +144,7 @@ abstract final class AppTokens {
   static const double multiActionFontSize = 13;
   static const double multiHeaderFontSize = 24;
   static const double pageTitleFontSize = 22;
+  static const double teksIsi = 16;
   static const double archiveCardRadius = 20;
   static const double archiveInfoRadius = 16;
   static const double archiveIconSize = 48;
@@ -147,7 +152,7 @@ abstract final class AppTokens {
   static const double pillTextSize = 13;
   static const double cardBorderWidth = 1;
   static const double restorePillPaddingH = 12;
-  static const double restorePillHeight = 36;
+  static const double restorePillHeight = touchTarget;
 
   static const double navWidth = 244;
   static const double navHeight = 62;
@@ -162,12 +167,12 @@ abstract final class AppTokens {
   static const double fabIconSize = 26;
   static const double fabEdge = 20;
 
-  static const double headerControlSize = 40;
+  static const double headerControlSize = touchTarget;
   static const double headerIconSize = 18;
   static const double headerGap = 8;
   static const double headerEdge = 20;
 
-  static const double segmentHeight = 44;
+  static const double segmentHeight = touchTarget;
   static const double segmentPadding = 4;
   static const double segmentFontSize = 12;
   static const double segmentShadowY = 1;

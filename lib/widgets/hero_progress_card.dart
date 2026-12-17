@@ -105,7 +105,9 @@ class HeroProgressCard extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: AppTokens.spaceS),
-                Row(
+                Wrap(
+                  spacing: AppTokens.spaceS,
+                  runSpacing: AppTokens.spaceS,
                   children: [
                     _Pill(
                       angkaKey: 'angka-belum',
@@ -122,17 +124,16 @@ class HeroProgressCard extends StatelessWidget {
                                 : AppTokens.orangeTintText)
                           : tinta,
                     ),
-                    const SizedBox(width: AppTokens.spaceS),
                     _Pill(
                       angkaKey: 'angka-terlambat',
                       angka: terlambat,
                       label: 'Terlambat',
-                      latar: kosong
+                      latar: kosong || terlambat == 0
                           ? (gelap
                                 ? AppTokens.darkElevated
                                 : AppTokens.lightBackground)
                           : AppTokens.dangerRed,
-                      tinta: kosong
+                      tinta: kosong || terlambat == 0
                           ? AppTokens.textSecondary(
                               Theme.of(context).brightness,
                             )
