@@ -165,6 +165,13 @@ void main() {
       expect(await judul(FilterTugas.semua, '_'), <String>['Catatan_Kuliah']);
       expect(await judul(FilterTugas.semua, ''), hasLength(6));
       expect(await judul(FilterTugas.semua, '   '), hasLength(6));
+
+      await tanamTugas(db, matkul, r'Berkas \lama', DateTime(2026, 5, 17));
+      await tanamTugas(db, matkul, 'Lewat kalkulus', DateTime(2026, 5, 9));
+      expect(await judul(FilterTugas.semua, r'\'), <String>[r'Berkas \lama']);
+      expect(await judul(FilterTugas.terlambat, 'KALKULUS'), <String>[
+        'Lewat kalkulus',
+      ]);
       await db.close();
     });
 

@@ -78,7 +78,7 @@ class _TaskListPageState extends State<TaskListPage> {
     super.dispose();
   }
 
-  Future<void> _muat() async {
+  Future<void> _muat({bool jadwalkanNotifikasi = true}) async {
     final ke = ++_muatKe;
     final db = await _db;
     final repo = TugasRepository(db);
@@ -100,7 +100,9 @@ class _TaskListPageState extends State<TaskListPage> {
       final ids = tugas.map((t) => t.id).whereType<int>().toSet();
       _terpilih.removeWhere((id) => !ids.contains(id));
     });
-    unawaited(NotifikasiService.jadwalkanUlangDariDb(db));
+    if (jadwalkanNotifikasi) {
+      unawaited(NotifikasiService.jadwalkanUlangDariDb(db));
+    }
   }
 
   Future<void> _bukaForm({Tugas? awal}) async {
@@ -187,7 +189,7 @@ class _TaskListPageState extends State<TaskListPage> {
       if (id != null) _terpilih.add(id);
     });
     _pengendaliCari.clear();
-    if (cariAktif) unawaited(_muat());
+    if (cariAktif) unawaited(_muat(jadwalkanNotifikasi: false));
   }
 
   void _batalPilih() {
@@ -251,7 +253,7 @@ class _TaskListPageState extends State<TaskListPage> {
   void _hapusKataCari() {
     _pengendaliCari.clear();
     setState(() => _kataCari = '');
-    unawaited(_muat());
+    unawaited(_muat(jadwalkanNotifikasi: false));
   }
 
   Widget _kolomCari() {
@@ -286,7 +288,7 @@ class _TaskListPageState extends State<TaskListPage> {
         ),
         onChanged: (nilai) {
           setState(() => _kataCari = nilai);
-          unawaited(_muat());
+          unawaited(_muat(jadwalkanNotifikasi: false));
         },
       ),
     );
