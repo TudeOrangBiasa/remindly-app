@@ -23,6 +23,7 @@ Acuan SRS 2.3 dan 4.3, SRS 2.1.3, 3.1, 3.2, 5 (REM-10). Fondasi paling berisiko,
 10. `completed_at` diisi saat tugas menjadi selesai (`tambah`/`ubah`/`toggleSelesai`), dikosongkan saat dibuka kembali.
 11. Setiap `Selesai`, `Dihapus`, `Diarsipkan`, `Dipulihkan` tercatat di `riwayat_aktivitas`; `riwayat()` default 30 hari terakhir untuk halaman `19 · Riwayat Aktivitas`. `riwayat.matkul_id` tanpa FK agar baris selamat saat matkul/tugas dihapus.
 12. Batch `arsipkanBatch(ids)` / `hapusBatch(ids)` atomik per batch; `hapusBatch` matkul validasi semua dulu sebelum mutasi. `hapusBatch` matkul snapshot `judul` sebelum mutasi agar baris riwayat tetap bernama. `pulihkan(id)` = `restoreItem` tiket, false bila tidak ada / tidak diarsip.
+13. `hitungFilter(sekarang)` satu query agregat atas tugas non-arsip: `semua`, `belumSelesai`, `selesai`, dan `terlambat` (belum selesai dan deadline sebelum awal hari ini). `COALESCE` menahan `SUM` null saat tabel kosong.
 
 ## Migrasi
 
