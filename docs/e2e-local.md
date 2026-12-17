@@ -13,9 +13,22 @@ HP tersambung via `adb devices`.
 
 1. Implementasi slice di branch `REM-xx`.
 2. `flutter run` atau install APK debug.
-3. Jalan flow yang relevan: `maestro test maestro/flows/smoke.yaml`.
-4. Slice baru wajib tambah flow di `maestro/flows/` ikut pola smoke.
-5. Flow merah berarti slice belum boleh merge, tanpa kecuali.
+3. Pre-launch manual, flow tidak punya langkah launch sama sekali:
+
+   ```sh
+   adb shell pm clear com.remindly.app.remindly_app
+   adb shell pm grant com.remindly.app.remindly_app android.permission.POST_NOTIFICATIONS
+   adb shell appops set com.remindly.app.remindly_app SCHEDULE_EXACT_ALARM allow
+   adb shell monkey -p com.remindly.app.remindly_app -c android.intent.category.LAUNCHER 1
+   ```
+
+   Ulangi monkey sampai hierarchy menunjukkan Beranda, maksimal
+   tiga kali. Dialog izin dilewati dengan grant di atas. Grant
+   exact alarm perlu supaya halaman sistem Alarms and reminders
+   tidak mengambil alih sesudah tugas pertama disimpan.
+4. Jalan flow yang relevan: `maestro test maestro/flows/smoke.yaml`.
+5. Slice baru wajib tambah flow di `maestro/flows/` ikut pola smoke.
+6. Flow merah berarti slice belum boleh merge, tanpa kecuali.
 
 ## Flow yang ada
 
@@ -47,6 +60,17 @@ berisi subflow dan tidak ikut dijalankan sendiri.
 4. Kartu, snackbar, dan judul kalender terbaca sebagai satu node
    multi-baris. Pakai `(?s)` di awal regex, dan `point` relatif untuk
    tombol di dalamnya.
+5. `launchApp` Maestro di MIUI bisa membuat proses mati sesudah
+   start dan hierarchy kembali ke launcher, termasuk sesudah
+   diluncurkan ulang, dan Maestro 2.14 tidak mengenal `runCommand`
+   di dalam flow. Karena itu flow tidak punya langkah launch sama
+   sekali: sesi dibuka dengan pre-launch manual lewat adb pada
+   langkah 3 di atas, yang terbukti menahan proses tetap di depan.
+   Versi smoke seperti ini lulus penuh di Poco F4, sedangkan versi
+   `launchApp` clearState aslinya gagal di langkah pertama.
+6. Swipe pakai jangkar elemen (`direction` dari `text:`), bukan persen
+   layar tetap. Persen 27% vertikal di HP yang sama pernah mengenai
+   kartu pertama, bukan kartu kedua yang dimaksud flow tasks.
 
 ## Aturan bukti PR
 

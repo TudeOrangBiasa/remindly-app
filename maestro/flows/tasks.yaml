@@ -1,7 +1,5 @@
 appId: com.remindly.app.remindly_app
 ---
-- launchApp:
-    clearState: true
 - extendedWaitUntil:
     visible:
       id: halaman-beranda
@@ -72,10 +70,15 @@ appId: com.remindly.app.remindly_app
 - assertVisible: Simpan Perubahan
 - takeScreenshot: tugas-form-ubah
 - tapOn: Tutup
-# Geser dari tengah kartu tidak mencapai ambang selesai.
+# Geser selesai mulai dari tepi kiri kartu kedua. Mulai dari tengah
+# kartu tidak mencapai ambang, dan 27% vertikal mengenai PR 1 di Poco.
 - swipe:
-    start: 25%,27%
-    end: 95%,27%
+    start: 25%,39%
+    end: 95%,39%
+- extendedWaitUntil:
+    visible:
+      text: (?s).*Tugas ditandai selesai.*
+    timeout: 10000
 - takeScreenshot: tugas-geser-selesai
 # Snackbar satu node dan hilang setelah 4 detik, Urungkan di sisi kanannya.
 - tapOn:
