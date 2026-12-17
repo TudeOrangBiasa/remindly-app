@@ -301,7 +301,9 @@ class _CoursesPageState extends State<CoursesPage> {
                       else if (_memilih)
                         for (var i = 0; i < data.length; i++)
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
+                            padding: const EdgeInsets.only(
+                              bottom: AppTokens.courseListGap,
+                            ),
                             child: Row(
                               children: [
                                 SelectionCheckbox(
@@ -329,12 +331,14 @@ class _CoursesPageState extends State<CoursesPage> {
                           )
                       else
                         SizedBox(
-                          height: (data.length - 1) * 112.0 + 136.0,
+                          height:
+                              (data.length - 1) * AppTokens.courseStackStep +
+                              AppTokens.courseStackHeight,
                           child: Stack(
                             children: [
                               for (var i = 0; i < data.length; i++)
                                 Positioned(
-                                  top: i * 112.0,
+                                  top: i * AppTokens.courseStackStep,
                                   left: 0,
                                   right: 0,
                                   child: _KartuTumpuk(
@@ -524,7 +528,7 @@ class _KartuTumpuk extends StatelessWidget {
         total: ringkasan.total,
         selesai: ringkasan.selesai,
         warna: m.warna,
-        tinggi: 136,
+        tinggi: AppTokens.courseStackHeight,
         stacked: true,
         onTap: onTap ?? (m.id == null ? null : () => onDetail(m.id!)),
         onLongPress: onTap == null ? () => onUbah(ada, awal: m) : null,
@@ -535,17 +539,22 @@ class _KartuTumpuk extends StatelessWidget {
               identifier: 'detail-matkul-${m.id}',
               container: true,
               explicitChildNodes: true,
+              button: true,
+              label: 'Detail ${m.nama}',
               child: InkWell(
                 onTap: m.id == null ? null : () => onDetail(m.id!),
                 borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppTokens.spaceXS),
-                  child: StrokeIcon(
-                    icon: RemindlyGlyph.arrowUpRight,
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? AppTokens.darkTextSecondary
-                        : AppTokens.courseMeta,
-                    size: AppTokens.headerIconSize,
+                child: SizedBox(
+                  width: AppTokens.touchTarget,
+                  height: AppTokens.touchTarget,
+                  child: Center(
+                    child: StrokeIcon(
+                      icon: RemindlyGlyph.arrowUpRight,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppTokens.darkTextSecondary
+                          : AppTokens.courseMeta,
+                      size: AppTokens.headerIconSize,
+                    ),
                   ),
                 ),
               ),

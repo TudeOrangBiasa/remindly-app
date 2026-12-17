@@ -605,7 +605,7 @@ class _KotakKosong extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppTokens.textPrimary(brightness),
-                      fontSize: 16,
+                      fontSize: AppTokens.teksIsi,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

@@ -152,8 +152,14 @@ class _LatarGeser extends StatelessWidget {
         border: Border.all(color: tinta.withValues(alpha: dark ? 0.22 : 0.12)),
       ),
       child: AnimatedScale(
-        scale: tercapai ? 1.08 : 0.96,
-        duration: AppTokens.motionFast,
+        scale: MediaQuery.disableAnimationsOf(context)
+            ? 1.0
+            : tercapai
+            ? 1.08
+            : 0.96,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppTokens.motionFast,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
