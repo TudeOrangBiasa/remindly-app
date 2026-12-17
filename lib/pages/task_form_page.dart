@@ -378,7 +378,6 @@ class _TaskFormPageState extends State<TaskFormPage> {
                       ),
                       const SizedBox(width: AppTokens.spaceS),
                       Expanded(
-                        flex: 1,
                         child: _TombolTanggal(
                           aktif: kustom,
                           label: labelTanggal,
