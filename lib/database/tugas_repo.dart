@@ -104,6 +104,7 @@ class TugasRepository {
     FilterTugas filter, {
     DateTime? sekarang,
     bool termasukArsip = false,
+    String cari = '',
   }) async {
     final where = <String>[];
     final args = <Object?>[];
@@ -126,6 +127,15 @@ class TugasRepository {
           ..add('selesai = 0')
           ..add('deadline < ?');
         args.add(hariIni);
+    }
+    final kata = cari.trim().toLowerCase();
+    if (kata.isNotEmpty) {
+      final escaped = kata
+          .replaceAll(r'\', r'\\')
+          .replaceAll('%', r'\%')
+          .replaceAll('_', r'\_');
+      where.add(r"LOWER(judul) LIKE ? ESCAPE '\'");
+      args.add('%$escaped%');
     }
     final rows = await db.query(
       AppDatabase.tugasTable,

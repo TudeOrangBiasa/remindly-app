@@ -7,6 +7,7 @@ import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
+import 'package:remindly_app/notifications/notifikasi_service.dart';
 import 'package:remindly_app/pages/archive_history_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
@@ -74,6 +75,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       final ids = tugas.map((t) => t.id).whereType<int>().toSet();
       _terpilih.removeWhere((id) => !ids.contains(id));
     });
+    unawaited(NotifikasiService.jadwalkanUlangDariDb(db));
   }
 
   Future<void> _toggle(Tugas tugas) async {

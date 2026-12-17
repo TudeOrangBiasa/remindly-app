@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:remindly_app/database/app_database.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
+import 'package:remindly_app/notifications/notifikasi_service.dart';
 import 'package:remindly_app/pages/archive_history_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
@@ -58,6 +60,10 @@ class _TaskListPageState extends State<TaskListPage> {
   FilterTugas _filter = FilterTugas.belumSelesai;
   bool _memilih = false;
   final Set<int> _terpilih = <int>{};
+  final _pengendaliCari = TextEditingController();
+  String _kataCari = '';
+
+  bool get _sedangCari => _kataCari.trim().isNotEmpty;
 
   @override
   void initState() {
@@ -66,12 +72,18 @@ class _TaskListPageState extends State<TaskListPage> {
     unawaited(_muat());
   }
 
-  Future<void> _muat() async {
+  @override
+  void dispose() {
+    _pengendaliCari.dispose();
+    super.dispose();
+  }
+
+  Future<void> _muat({bool jadwalkanNotifikasi = true}) async {
     final ke = ++_muatKe;
     final db = await _db;
     final repo = TugasRepository(db);
     final (tugas, hitungan, matkul) = await (
-      repo.daftar(_filter),
+      repo.daftar(_filter, cari: _kataCari),
       repo.hitungFilter(),
       MataKuliahRepository(db).semua(),
     ).wait;
@@ -88,6 +100,9 @@ class _TaskListPageState extends State<TaskListPage> {
       final ids = tugas.map((t) => t.id).whereType<int>().toSet();
       _terpilih.removeWhere((id) => !ids.contains(id));
     });
+    if (jadwalkanNotifikasi) {
+      unawaited(NotifikasiService.jadwalkanUlangDariDb(db));
+    }
   }
 
   Future<void> _bukaForm({Tugas? awal}) async {
@@ -166,11 +181,15 @@ class _TaskListPageState extends State<TaskListPage> {
 
   void _mulaiPilih([int? id]) {
     if (id != null) unawaited(HapticFeedback.mediumImpact());
+    final cariAktif = _sedangCari;
     setState(() {
       _memilih = true;
       _terpilih.clear();
+      _kataCari = '';
       if (id != null) _terpilih.add(id);
     });
+    _pengendaliCari.clear();
+    if (cariAktif) unawaited(_muat(jadwalkanNotifikasi: false));
   }
 
   void _batalPilih() {
@@ -231,6 +250,50 @@ class _TaskListPageState extends State<TaskListPage> {
     if (mounted) unawaited(_muat());
   }
 
+  void _hapusKataCari() {
+    _pengendaliCari.clear();
+    setState(() => _kataCari = '');
+    unawaited(_muat(jadwalkanNotifikasi: false));
+  }
+
+  Widget _kolomCari() {
+    final skema = Theme.of(context).colorScheme;
+    return Semantics(
+      identifier: 'cari-tugas',
+      container: true,
+      explicitChildNodes: true,
+      child: M3ESearchBar(
+        key: const Key('cari-tugas'),
+        controller: _pengendaliCari,
+        hintText: 'Cari tugas berdasarkan judul...',
+        leading: Icon(Icons.search, color: skema.onSurfaceVariant),
+        trailing: _sedangCari
+            ? <Widget>[
+                IconButton(
+                  key: const Key('hapus-pencarian'),
+                  tooltip: 'Hapus kata kunci',
+                  onPressed: _hapusKataCari,
+                  icon: Icon(Icons.clear, color: skema.onSurfaceVariant),
+                ),
+              ]
+            : null,
+        textInputAction: TextInputAction.search,
+        margin: 0,
+        focusedMargin: 0,
+        backgroundColor: WidgetStatePropertyAll(skema.surfaceContainerHigh),
+        focusIndicatorColor: skema.primary,
+        textStyle: WidgetStatePropertyAll(TextStyle(color: skema.onSurface)),
+        hintStyle: WidgetStatePropertyAll(
+          TextStyle(color: skema.onSurfaceVariant),
+        ),
+        onChanged: (nilai) {
+          setState(() => _kataCari = nilai);
+          unawaited(_muat(jadwalkanNotifikasi: false));
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
@@ -256,6 +319,15 @@ class _TaskListPageState extends State<TaskListPage> {
               onCancel: _batalPilih,
             ),
             if (!_memilih) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTokens.headerEdge,
+                  0,
+                  AppTokens.headerEdge,
+                  AppTokens.spaceS,
+                ),
+                child: _kolomCari(),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppTokens.headerEdge,
@@ -309,6 +381,18 @@ class _TaskListPageState extends State<TaskListPage> {
     }
     final terlihat = data.tugas;
     if (terlihat.isEmpty) {
+      if (_sedangCari) {
+        return _KotakKosong(
+          ikon: Icons.search_off,
+          warnaIkon: AppTokens.orangeTintText,
+          latarIkon: AppTokens.orangeTint,
+          judul: 'Tidak ada tugas ditemukan',
+          pesan:
+              'Tidak ada tugas dengan judul "${_kataCari.trim()}" '
+              'di filter ${_labelFilter[_filter.index]}. '
+              'Coba kata kunci lain.',
+        );
+      }
       if (_filter == FilterTugas.terlambat) {
         return const _KotakKosong(
           ikon: Icons.check,

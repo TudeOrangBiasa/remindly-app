@@ -7,6 +7,7 @@ import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
+import 'package:remindly_app/notifications/notifikasi_service.dart';
 import 'package:remindly_app/pages/course_detail_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
@@ -88,6 +89,12 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _db = widget.db != null ? Future.value(widget.db) : AppDatabase.open();
     _ringkas = _hitung(DateTime.now());
+    unawaited(_jadwalkanUlang());
+  }
+
+  Future<void> _jadwalkanUlang() async {
+    final db = await _db;
+    await NotifikasiService.jadwalkanUlangDariDb(db);
   }
 
   void _muatUlang() {
@@ -177,6 +184,8 @@ class _HomePageState extends State<HomePage> {
     final db = await _db;
     if (!mounted) return;
     await TugasRepository(db).toggleSelesai(id);
+    unawaited(NotifikasiService.jadwalkanUlangDariDb(db));
+    if (!mounted) return;
     _muatUlang();
   }
 

@@ -5,6 +5,7 @@ import 'package:remindly_app/database/app_database.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/riwayat_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
+import 'package:remindly_app/notifications/notifikasi_service.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/app_loading_indicator.dart';
 import 'package:remindly_app/widgets/back_btn.dart';
@@ -172,6 +173,7 @@ class _ArchiveHistoryPageState extends State<ArchiveHistoryPage> {
     setState(() {
       _data = _Data(arsip: arsip, riwayat: riwayat);
     });
+    unawaited(NotifikasiService.jadwalkanUlangDariDb(db));
   }
 
   int get _jumlahArsipTugas =>

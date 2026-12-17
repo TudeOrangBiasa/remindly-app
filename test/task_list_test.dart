@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
@@ -337,6 +338,118 @@ void main() {
       expect(badgeDi(lewatSelesai), findsNothing);
       expect(badgeDi(besokSelesai), findsNothing);
       expect(badgeDi(jauh), findsNothing);
+      await tutupDb(tester, db);
+    });
+  });
+
+  group('Pencarian tugas', () {
+    Future<void> tanamDua(WidgetTester tester, Database db) async {
+      final matkul = await bacaDb(
+        tester,
+        () =>
+            MataKuliahRepository(db).tambah(const MataKuliah(nama: 'Kalkulus')),
+      );
+      final repo = TugasRepository(db);
+      await bacaDb(
+        tester,
+        () => repo.tambah(
+          Tugas(
+            matkulId: matkul,
+            judul: 'Laporan Kalkulus',
+            deadline: DateTime.now().add(const Duration(days: 2)),
+          ),
+        ),
+      );
+      await bacaDb(
+        tester,
+        () => repo.tambah(
+          Tugas(
+            matkulId: matkul,
+            judul: 'PR Fisika',
+            deadline: DateTime.now().add(const Duration(days: 3)),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('kata kunci huruf kecil temukan judul dan hapus pulihkan', (
+      tester,
+    ) async {
+      final db = await bukaDb(tester);
+      await tanamDua(tester, db);
+      await pumpDaftar(tester, db);
+      expect(judulTerlihat(tester), <String>['Laporan Kalkulus', 'PR Fisika']);
+
+      await tester.enterText(find.byKey(const Key('cari-tugas')), 'kalkulus');
+      await tester.pump();
+      await biarDbSelesai(tester);
+      expect(judulTerlihat(tester), <String>['Laporan Kalkulus']);
+      final bar = tester.widget<M3ESearchBar>(find.byType(M3ESearchBar));
+      final skema = Theme.of(tester.element(find.byType(M3ESearchBar)))
+          .colorScheme;
+      expect(
+        bar.backgroundColor?.resolve(<WidgetState>{}),
+        skema.surfaceContainerHigh,
+      );
+      expect(bar.focusIndicatorColor, skema.primary);
+
+      await tester.tap(find.byKey(const Key('hapus-pencarian')));
+      await tester.pump();
+      await biarDbSelesai(tester);
+      expect(judulTerlihat(tester), <String>['Laporan Kalkulus', 'PR Fisika']);
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('kata kunci tanpa hasil tampil pesan pencarian kosong', (
+      tester,
+    ) async {
+      final db = await bukaDb(tester);
+      await tanamDua(tester, db);
+      await pumpDaftar(tester, db);
+
+      await tester.enterText(find.byKey(const Key('cari-tugas')), 'tidakada');
+      await tester.pump();
+      await biarDbSelesai(tester);
+      expect(find.text('Tidak ada tugas ditemukan'), findsOneWidget);
+      expect(
+        find.textContaining('Tidak ada tugas dengan judul "tidakada"'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('di filter Aktif'), findsOneWidget);
+      expect(find.textContaining('Belum ada tugas'), findsNothing);
+      expect(judulTerlihat(tester), isEmpty);
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('kata hanya spasi tidak menampilkan tombol hapus', (
+      tester,
+    ) async {
+      final db = await bukaDb(tester);
+      await tanamDua(tester, db);
+      await pumpDaftar(tester, db);
+
+      await tester.enterText(find.byKey(const Key('cari-tugas')), '   ');
+      await tester.pump();
+      await biarDbSelesai(tester);
+      expect(find.byKey(const Key('hapus-pencarian')), findsNothing);
+      expect(judulTerlihat(tester), <String>['Laporan Kalkulus', 'PR Fisika']);
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('masuk mode pilih membersihkan kata kunci', (tester) async {
+      final db = await bukaDb(tester);
+      await tanamDua(tester, db);
+      await pumpDaftar(tester, db);
+
+      await tester.enterText(find.byKey(const Key('cari-tugas')), 'kalkulus');
+      await tester.pump();
+      await biarDbSelesai(tester);
+      expect(judulTerlihat(tester), <String>['Laporan Kalkulus']);
+
+      await tester.longPress(find.text('Laporan Kalkulus'));
+      await tester.pump();
+      await biarDbSelesai(tester);
+      expect(judulTerlihat(tester), <String>['Laporan Kalkulus', 'PR Fisika']);
       await tutupDb(tester, db);
     });
   });
