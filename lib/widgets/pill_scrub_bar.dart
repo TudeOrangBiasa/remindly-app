@@ -158,7 +158,9 @@ class _PillScrubBarState extends State<PillScrubBar> {
               if (showFloatingPill && _settling)
                 TweenAnimationBuilder<double>(
                   tween: Tween<double>(begin: _settleFrom, end: _settleTo),
-                  duration: AppTokens.motionFast,
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : AppTokens.motionFast,
                   curve: PillScrubBar.snapCurve,
                   onEnd: () {
                     if (!mounted || _scrubbing) return;
@@ -219,13 +221,14 @@ class _FloatingPillSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final alignX = itemCount <= 1 ? 0.0 : -1.0 + 2.0 * normalized;
+    final redupGerak = MediaQuery.disableAnimationsOf(context);
     return Align(
       alignment: Alignment(alignX, 0),
       child: FractionallySizedBox(
         widthFactor: 1 / itemCount,
         child: AnimatedScale(
-          scale: scrubbing ? 1.05 : 1.0,
-          duration: AppTokens.motionFast,
+          scale: scrubbing && !redupGerak ? 1.05 : 1.0,
+          duration: redupGerak ? Duration.zero : AppTokens.motionFast,
           curve: PillScrubBar.snapCurve,
           child: child,
         ),

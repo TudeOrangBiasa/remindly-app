@@ -407,24 +407,23 @@ class _JudulSeksi extends StatelessWidget {
           onTap: onAksi,
           borderRadius: BorderRadius.circular(AppTokens.radiusPill),
           child: Padding(
-            padding: const EdgeInsets.only(
-              left: AppTokens.spaceS,
-              top: AppTokens.spaceXS,
-              bottom: AppTokens.spaceXS,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (ikonDiDepan) ...[
-                  ikonWidget,
-                  const SizedBox(width: 2),
-                  Text(aksi, style: teksWidget),
-                ] else ...[
-                  Text(aksi, style: teksWidget),
-                  const SizedBox(width: 2),
-                  ikonWidget,
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS),
+            child: SizedBox(
+              height: AppTokens.touchTarget,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (ikonDiDepan) ...[
+                    ikonWidget,
+                    const SizedBox(width: AppTokens.ikonLabelGap),
+                    Text(aksi, style: teksWidget),
+                  ] else ...[
+                    Text(aksi, style: teksWidget),
+                    const SizedBox(width: AppTokens.ikonLabelGap),
+                    ikonWidget,
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -516,7 +515,7 @@ class _KotakKosong extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppTokens.textPrimary(brightness),
-              fontSize: 16,
+              fontSize: AppTokens.teksIsi,
               fontWeight: FontWeight.w700,
             ),
           ),

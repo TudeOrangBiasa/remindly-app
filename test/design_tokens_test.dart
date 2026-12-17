@@ -67,10 +67,10 @@ void main() {
     expect(AppTokens.fabRadius, 18);
     expect(AppTokens.fabIconSize, 26);
     expect(AppTokens.fabEdge, 20);
-    expect(AppTokens.headerControlSize, 40);
+    expect(AppTokens.headerControlSize, AppTokens.touchTarget);
     expect(AppTokens.headerIconSize, 18);
     expect(AppTokens.headerGap, 8);
-    expect(AppTokens.segmentHeight, 44);
+    expect(AppTokens.segmentHeight, AppTokens.touchTarget);
     expect(AppTokens.segmentPadding, 4);
     expect(AppTokens.segmentFontSize, 12);
     expect(AppTokens.snackbarRadius, 20);

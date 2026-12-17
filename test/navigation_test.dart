@@ -55,6 +55,10 @@ void main() {
   }
 
   Future<void> pumpBeranda(WidgetTester tester, Database db) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(home: HomePage(db: db)));
     await tunggu(tester, find.text('Tugas terdekat'));
   }
@@ -73,6 +77,7 @@ void main() {
       await tanamTugas(db, tester, matkul);
       await pumpBeranda(tester, db);
 
+      await tester.ensureVisible(find.text('PR 1').first);
       await tester.tap(find.text('PR 1').first);
       await tunggu(tester, find.text('0 dari 1 tugas selesai'));
       expect(find.byType(CourseDetailPage), findsOneWidget);
