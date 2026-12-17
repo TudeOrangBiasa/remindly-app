@@ -5,6 +5,20 @@ import 'package:sqflite/sqflite.dart';
 
 enum FilterTugas { semua, belumSelesai, selesai, terlambat }
 
+class HitunganFilter {
+  const new({
+    required this.semua,
+    required this.belumSelesai,
+    required this.selesai,
+    required this.terlambat,
+  });
+
+  final int semua;
+  final int belumSelesai;
+  final int selesai;
+  final int terlambat;
+}
+
 class TugasRepository {
   new(this.db);
 
@@ -120,6 +134,40 @@ class TugasRepository {
       orderBy: 'deadline ASC, id ASC',
     );
     return rows.map(Tugas.fromMap).toList();
+  }
+
+  Future<HitunganFilter> hitungFilter({DateTime? sekarang}) async {
+    final now = sekarang ?? DateTime.now();
+    final hariIni = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).millisecondsSinceEpoch;
+    final rows = await db.rawQuery(
+      '''
+SELECT
+  COUNT(*) AS semua,
+  COALESCE(SUM(CASE WHEN selesai = 0 THEN 1 ELSE 0 END), 0)
+    AS belum_selesai,
+  COALESCE(SUM(CASE WHEN selesai = 1 THEN 1 ELSE 0 END), 0)
+    AS selesai,
+  COALESCE(
+    SUM(CASE WHEN selesai = 0 AND deadline < ? THEN 1 ELSE 0 END),
+    0
+  ) AS terlambat
+FROM ${AppDatabase.tugasTable}
+WHERE is_archived = 0
+''',
+      <Object?>[hariIni],
+    );
+    final row = rows.first;
+    int angka(String kunci) => ((row[kunci] ?? 0) as num).toInt();
+    return HitunganFilter(
+      semua: angka('semua'),
+      belumSelesai: angka('belum_selesai'),
+      selesai: angka('selesai'),
+      terlambat: angka('terlambat'),
+    );
   }
 
   Future<List<Tugas>> daftarArsip() async {
