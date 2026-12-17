@@ -359,6 +359,7 @@ void main() {
 
     testWidgets('prioritas tetap pill putih dan bisa diketuk', (tester) async {
       final db = await bukaDenganMatkul(tester);
+      await tester.ensureVisible(find.text('Rendah'));
       await tester.tap(find.text('Rendah'));
       await tester.pump();
 

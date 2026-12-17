@@ -73,6 +73,7 @@ void main() {
       await tanamTugas(db, tester, matkul);
       await pumpBeranda(tester, db);
 
+      await tester.ensureVisible(find.text('PR 1').first);
       await tester.tap(find.text('PR 1').first);
       await tunggu(tester, find.text('0 dari 1 tugas selesai'));
       expect(find.byType(CourseDetailPage), findsOneWidget);
