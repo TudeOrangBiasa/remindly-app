@@ -12,6 +12,7 @@ import 'package:remindly_app/notifications/notifikasi_service.dart';
 import 'package:remindly_app/pages/archive_history_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/app_loading_indicator.dart';
 import 'package:remindly_app/widgets/delete_confirm_dialog.dart';
 import 'package:remindly_app/widgets/floating_dock.dart';
 import 'package:remindly_app/widgets/header_action_group.dart';
@@ -24,9 +25,14 @@ import 'package:remindly_app/widgets/task_card.dart';
 import 'package:sqflite/sqflite.dart';
 
 class _Daftar {
-  const new({required this.tugas, required this.matkul});
+  const new({
+    required this.tugas,
+    required this.hitungan,
+    required this.matkul,
+  });
 
   final List<Tugas> tugas;
+  final HitunganFilter hitungan;
   final Map<int, MataKuliah> matkul;
 }
 
@@ -50,6 +56,7 @@ class _TaskListPageState extends State<TaskListPage> {
 
   late Future<Database> _db;
   _Daftar? _data;
+  int _muatKe = 0;
   FilterTugas _filter = FilterTugas.belumSelesai;
   bool _memilih = false;
   final Set<int> _terpilih = <int>{};
@@ -72,13 +79,19 @@ class _TaskListPageState extends State<TaskListPage> {
   }
 
   Future<void> _muat() async {
+    final ke = ++_muatKe;
     final db = await _db;
-    final tugas = await TugasRepository(db).daftar(FilterTugas.semua);
-    final matkul = await MataKuliahRepository(db).semua();
-    if (!mounted) return;
+    final repo = TugasRepository(db);
+    final (tugas, hitungan, matkul) = await (
+      repo.daftar(_filter, cari: _kataCari),
+      repo.hitungFilter(),
+      MataKuliahRepository(db).semua(),
+    ).wait;
+    if (!mounted || ke != _muatKe) return;
     setState(() {
       _data = _Daftar(
         tugas: tugas,
+        hitungan: hitungan,
         matkul: <int, MataKuliah>{
           for (final m in matkul)
             if (m.id != null) m.id!: m,
@@ -126,7 +139,9 @@ class _TaskListPageState extends State<TaskListPage> {
   }
 
   Future<void> _muatNanti() async {
+    final jadwal = ++_muatKe;
     await Future<void>.delayed(AppTokens.motionMedium);
+    if (!mounted || jadwal != _muatKe) return;
     await _muat();
   }
 
@@ -164,6 +179,7 @@ class _TaskListPageState extends State<TaskListPage> {
 
   void _mulaiPilih([int? id]) {
     if (id != null) unawaited(HapticFeedback.mediumImpact());
+    final cariAktif = _sedangCari;
     setState(() {
       _memilih = true;
       _terpilih.clear();
@@ -171,6 +187,7 @@ class _TaskListPageState extends State<TaskListPage> {
       if (id != null) _terpilih.add(id);
     });
     _pengendaliCari.clear();
+    if (cariAktif) unawaited(_muat());
   }
 
   void _batalPilih() {
@@ -183,11 +200,10 @@ class _TaskListPageState extends State<TaskListPage> {
   void _pilihSemua() {
     final data = _data;
     if (data == null) return;
-    final terlihat = _saring(data.tugas, DateTime.now());
     setState(() {
       _terpilih
         ..clear()
-        ..addAll(terlihat.map((t) => t.id).whereType<int>());
+        ..addAll(data.tugas.map((t) => t.id).whereType<int>());
     });
   }
 
@@ -232,28 +248,10 @@ class _TaskListPageState extends State<TaskListPage> {
     if (mounted) unawaited(_muat());
   }
 
-  List<Tugas> _saring(List<Tugas> semua, DateTime sekarang) {
-    final List<Tugas> terfilter;
-    switch (_filter) {
-      case FilterTugas.semua:
-        terfilter = semua;
-      case FilterTugas.belumSelesai:
-        terfilter = semua.where((t) => !t.selesai).toList();
-      case FilterTugas.selesai:
-        terfilter = semua.where((t) => t.selesai).toList();
-      case FilterTugas.terlambat:
-        terfilter = semua.where((t) => t.isTerlambat(sekarang)).toList();
-    }
-    final kata = _kataCari.trim().toLowerCase();
-    if (kata.isEmpty) return terfilter;
-    return terfilter
-        .where((t) => t.judul.toLowerCase().contains(kata))
-        .toList();
-  }
-
   void _hapusKataCari() {
     _pengendaliCari.clear();
     setState(() => _kataCari = '');
+    unawaited(_muat());
   }
 
   Widget _kolomCari() {
@@ -286,7 +284,10 @@ class _TaskListPageState extends State<TaskListPage> {
         hintStyle: WidgetStatePropertyAll(
           TextStyle(color: skema.onSurfaceVariant),
         ),
-        onChanged: (nilai) => setState(() => _kataCari = nilai),
+        onChanged: (nilai) {
+          setState(() => _kataCari = nilai);
+          unawaited(_muat());
+        },
       ),
     );
   }
@@ -296,8 +297,7 @@ class _TaskListPageState extends State<TaskListPage> {
     final brightness = Theme.of(context).brightness;
     final data = _data;
     final sekarang = DateTime.now();
-    final semua = data?.tugas ?? const <Tugas>[];
-    final aktif = semua.where((t) => !t.selesai).length;
+    final aktif = data?.hitungan.belumSelesai ?? 0;
     return Scaffold(
       extendBody: true,
       backgroundColor: AppTokens.background(brightness),
@@ -308,7 +308,7 @@ class _TaskListPageState extends State<TaskListPage> {
           children: [
             _Kepala(
               aktif: aktif,
-              tampilHitungan: data != null && semua.isEmpty,
+              tampilHitungan: data != null && data.hitungan.semua == 0,
               memilih: _memilih,
               jumlahPilih: _terpilih.length,
               onOptions: _mulaiPilih,
@@ -339,7 +339,9 @@ class _TaskListPageState extends State<TaskListPage> {
                     setState(() {
                       _filter = filter;
                       _terpilih.clear();
+                      _data = null;
                     });
+                    unawaited(_muat());
                   },
                 ),
               ),
@@ -373,9 +375,9 @@ class _TaskListPageState extends State<TaskListPage> {
 
   Widget _isi(_Daftar? data, DateTime sekarang) {
     if (data == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: AppLoadingIndicator());
     }
-    final terlihat = _saring(data.tugas, sekarang);
+    final terlihat = data.tugas;
     if (terlihat.isEmpty) {
       if (_sedangCari) {
         return _KotakKosong(
@@ -407,7 +409,7 @@ class _TaskListPageState extends State<TaskListPage> {
           pesan: 'Tugas yang sudah selesai muncul di sini.',
         );
       }
-      if (data.tugas.isNotEmpty) {
+      if (_filter == FilterTugas.belumSelesai && data.hitungan.semua > 0) {
         return const _KotakKosong(
           ikon: Icons.inbox_outlined,
           warnaIkon: AppTokens.orangeTintText,

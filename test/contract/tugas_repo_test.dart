@@ -109,6 +109,124 @@ void main() {
       await db.close();
     });
 
+    test('daftar cari judul di SQL case-insensitive dan escape LIKE', () async {
+      final db = await openRepoDb();
+      final repo = TugasRepository(db);
+      final matkul = await tambahMatkul(db, 'Fisika');
+      await tanamTugas(db, matkul, 'Laporan Kalkulus', DateTime(2026, 5, 12));
+      await tanamTugas(db, matkul, 'PR Fisika', DateTime(2026, 5, 11));
+      await tanamTugas(
+        db,
+        matkul,
+        'Diskon 100% hari ini',
+        DateTime(2026, 5, 13),
+      );
+      await tanamTugas(db, matkul, '1000 janji', DateTime(2026, 5, 14));
+      await tanamTugas(db, matkul, 'Catatan_Kuliah', DateTime(2026, 5, 15));
+      await tanamTugas(
+        db,
+        matkul,
+        'Kalkulus selesai',
+        DateTime(2026, 5, 16),
+        selesai: true,
+      );
+      final arsipId = await tanamTugas(
+        db,
+        matkul,
+        'Kalkulus arsip',
+        DateTime(2026, 5, 10),
+      );
+      await db.update(
+        AppDatabase.tugasTable,
+        <String, Object?>{'is_archived': 1},
+        where: 'id = ?',
+        whereArgs: <Object?>[arsipId],
+      );
+
+      Future<List<String>> judul(FilterTugas f, String cari) async {
+        final hasil = await repo.daftar(f, sekarang: sekarang, cari: cari);
+        return hasil.map((t) => t.judul).toList();
+      }
+
+      expect(await judul(FilterTugas.semua, 'kalkulus'), <String>[
+        'Laporan Kalkulus',
+        'Kalkulus selesai',
+      ]);
+      expect(await judul(FilterTugas.semua, '  KALKULUS '), <String>[
+        'Laporan Kalkulus',
+        'Kalkulus selesai',
+      ]);
+      expect(await judul(FilterTugas.selesai, 'kalkulus'), <String>[
+        'Kalkulus selesai',
+      ]);
+      expect(await judul(FilterTugas.semua, '100%'), <String>[
+        'Diskon 100% hari ini',
+      ]);
+      expect(await judul(FilterTugas.semua, '_'), <String>['Catatan_Kuliah']);
+      expect(await judul(FilterTugas.semua, ''), hasLength(6));
+      expect(await judul(FilterTugas.semua, '   '), hasLength(6));
+      await db.close();
+    });
+
+    test('hitungFilter satu query termasuk kosong dan arsip', () async {
+      final db = await openRepoDb();
+      final repo = TugasRepository(db);
+      final kosong = await repo.hitungFilter(sekarang: sekarang);
+      expect(kosong.semua, 0);
+      expect(kosong.belumSelesai, 0);
+      expect(kosong.selesai, 0);
+      expect(kosong.terlambat, 0);
+
+      final matkul = await tambahMatkul(db, 'Fisika');
+      await tanamTugas(db, matkul, 'Lewat', DateTime(2026, 5, 9));
+      await tanamTugas(db, matkul, 'Besok', DateTime(2026, 5, 11));
+      await tanamTugas(
+        db,
+        matkul,
+        'Lewat selesai',
+        DateTime(2026, 5, 8),
+        selesai: true,
+      );
+      final arsipId = await tanamTugas(
+        db,
+        matkul,
+        'Arsip lewat',
+        DateTime(2026, 5, 7),
+      );
+      await db.update(
+        AppDatabase.tugasTable,
+        <String, Object?>{'is_archived': 1},
+        where: 'id = ?',
+        whereArgs: <Object?>[arsipId],
+      );
+
+      final hitungan = await repo.hitungFilter(sekarang: sekarang);
+      expect(hitungan.semua, 3);
+      expect(hitungan.belumSelesai, 2);
+      expect(hitungan.selesai, 1);
+      expect(hitungan.terlambat, 1);
+
+      await tanamTugas(
+        db,
+        matkul,
+        'Hari ini akhir',
+        DateTime(2026, 5, 10, 23, 59),
+      );
+      final batasHari = await repo.hitungFilter(sekarang: sekarang);
+      expect(batasHari.semua, 4);
+      expect(batasHari.terlambat, 1);
+
+      await tanamTugas(
+        db,
+        matkul,
+        'Kemarin akhir',
+        DateTime(2026, 5, 9, 23, 59),
+      );
+      final kemarinAkhir = await repo.hitungFilter(sekarang: sekarang);
+      expect(kemarinAkhir.terlambat, 2);
+      await db.close();
+    });
+
     test('daftarPerMatkul hanya miliknya urut deadline', () async {
       final db = await openRepoDb();
       final repo = TugasRepository(db);

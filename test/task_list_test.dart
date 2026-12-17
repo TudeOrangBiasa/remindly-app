@@ -257,6 +257,11 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(TaskCheck), findsNothing);
+      expect(find.text('1 tugas aktif'), findsNothing);
+
+      await pilih(tester, FilterTugas.selesai);
+      expect(find.text('Belum ada tugas selesai'), findsOneWidget);
+      expect(find.text('1 tugas aktif'), findsNothing);
       await tutupDb(tester, db);
     });
   });
@@ -377,6 +382,7 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('cari-tugas')), 'kalkulus');
       await tester.pump();
+      await biarDbSelesai(tester);
       expect(judulTerlihat(tester), <String>['Laporan Kalkulus']);
       final bar = tester.widget<M3ESearchBar>(find.byType(M3ESearchBar));
       final skema = Theme.of(tester.element(find.byType(M3ESearchBar)))
@@ -389,6 +395,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('hapus-pencarian')));
       await tester.pump();
+      await biarDbSelesai(tester);
       expect(judulTerlihat(tester), <String>['Laporan Kalkulus', 'PR Fisika']);
       await tutupDb(tester, db);
     });
@@ -402,6 +409,7 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('cari-tugas')), 'tidakada');
       await tester.pump();
+      await biarDbSelesai(tester);
       expect(find.text('Tidak ada tugas ditemukan'), findsOneWidget);
       expect(
         find.textContaining('Tidak ada tugas dengan judul "tidakada"'),
@@ -422,6 +430,7 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('cari-tugas')), '   ');
       await tester.pump();
+      await biarDbSelesai(tester);
       expect(find.byKey(const Key('hapus-pencarian')), findsNothing);
       expect(judulTerlihat(tester), <String>['Laporan Kalkulus', 'PR Fisika']);
       await tutupDb(tester, db);
@@ -434,10 +443,12 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('cari-tugas')), 'kalkulus');
       await tester.pump();
+      await biarDbSelesai(tester);
       expect(judulTerlihat(tester), <String>['Laporan Kalkulus']);
 
       await tester.longPress(find.text('Laporan Kalkulus'));
       await tester.pump();
+      await biarDbSelesai(tester);
       expect(judulTerlihat(tester), <String>['Laporan Kalkulus', 'PR Fisika']);
       await tutupDb(tester, db);
     });
@@ -556,7 +567,9 @@ void main() {
       await pumpDaftar(tester, db);
 
       await tester.tap(find.text('Selesai'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await biarDbSelesai(tester);
+      await tester.pump();
       expect(find.text('PR 1'), findsOneWidget);
 
       await geser(tester, const Offset(600, 0));

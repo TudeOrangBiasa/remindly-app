@@ -7,6 +7,7 @@ import 'package:remindly_app/database/riwayat_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/notifications/notifikasi_service.dart';
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/app_loading_indicator.dart';
 import 'package:remindly_app/widgets/back_btn.dart';
 import 'package:remindly_app/widgets/delete_confirm_dialog.dart';
 import 'package:remindly_app/widgets/polished_snackbar.dart';
@@ -342,7 +343,7 @@ class _ArchiveHistoryPageState extends State<ArchiveHistoryPage> {
 
   Widget _isi() {
     if (_data == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: AppLoadingIndicator());
     }
     return ListView(
       padding: const EdgeInsets.only(bottom: AppTokens.spaceL),

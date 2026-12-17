@@ -11,6 +11,7 @@ import 'package:remindly_app/notifications/notifikasi_service.dart';
 import 'package:remindly_app/pages/archive_history_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
+import 'package:remindly_app/widgets/app_loading_indicator.dart';
 import 'package:remindly_app/widgets/back_btn.dart';
 import 'package:remindly_app/widgets/course_summary_card.dart';
 import 'package:remindly_app/widgets/delete_confirm_dialog.dart';
@@ -207,7 +208,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       backgroundColor: AppTokens.background(brightness),
       body: SafeArea(
         child: detail == null
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: AppLoadingIndicator())
             : Builder(
                 builder: (context) {
                   final data = detail;
