@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -12,6 +14,9 @@ Future<void> main() async {
     SemanticsBinding.instance.ensureSemantics();
   }
   final initialMode = await ThemeModeController.loadSaved();
-  await NotifikasiService.inisialisasi();
+  unawaited(NotifikasiService.inisialisasi());
   runApp(RemindlyApp(initialThemeMode: initialMode));
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(NotifikasiService.mintaIzinNotifikasi());
+  });
 }

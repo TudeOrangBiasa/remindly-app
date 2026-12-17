@@ -17,6 +17,8 @@ DateTime? jadwalPengingatHMinus1(Tugas tugas, DateTime sekarang) {
     batas.day - 1,
     jamPengingatHMinus1,
   );
-  if (!pengingat.isAfter(sekarang)) return null;
+  if (!pengingat.isAfter(sekarang)) {
+    return sekarang.add(const Duration(minutes: 1));
+  }
   return pengingat;
 }

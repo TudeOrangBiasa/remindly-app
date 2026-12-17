@@ -48,10 +48,31 @@ void main() {
       expect(jadwalPengingatHMinus1(tugas, sekarang), isNull);
     });
 
-    test('tugas besok setelah lewat jam delapan tidak dijadwalkan ulang', () {
+    test('tugas besok setelah lewat jam delapan diingatkan segera', () {
       final sekarang = DateTime(2026, 12, 16, 9);
       final tugas = tugasPada(DateTime(2026, 12, 17));
-      expect(jadwalPengingatHMinus1(tugas, sekarang), isNull);
+      expect(
+        jadwalPengingatHMinus1(tugas, sekarang),
+        DateTime(2026, 12, 16, 9, 1),
+      );
+    });
+
+    test('tugas besok tepat jam delapan diingatkan satu menit lagi', () {
+      final sekarang = DateTime(2026, 12, 16, jamPengingatHMinus1);
+      final tugas = tugasPada(DateTime(2026, 12, 17));
+      expect(
+        jadwalPengingatHMinus1(tugas, sekarang),
+        DateTime(2026, 12, 16, jamPengingatHMinus1, 1),
+      );
+    });
+
+    test('deadline kabisat diingatkan sehari sebelumnya', () {
+      final sekarang = DateTime(2028, 2, 28, 7);
+      final tugas = tugasPada(DateTime(2028, 2, 29));
+      expect(
+        jadwalPengingatHMinus1(tugas, sekarang),
+        DateTime(2028, 2, 28, jamPengingatHMinus1),
+      );
     });
 
     test('tugas selesai besok dibatalkan secara logika', () {

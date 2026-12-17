@@ -398,8 +398,38 @@ void main() {
         find.textContaining('Tidak ada tugas dengan judul "tidakada"'),
         findsOneWidget,
       );
+      expect(find.textContaining('di filter Aktif'), findsOneWidget);
       expect(find.textContaining('Belum ada tugas'), findsNothing);
       expect(judulTerlihat(tester), isEmpty);
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('kata hanya spasi tidak menampilkan tombol hapus', (
+      tester,
+    ) async {
+      final db = await bukaDb(tester);
+      await tanamDua(tester, db);
+      await pumpDaftar(tester, db);
+
+      await tester.enterText(find.byKey(const Key('cari-tugas')), '   ');
+      await tester.pump();
+      expect(find.byKey(const Key('hapus-pencarian')), findsNothing);
+      expect(judulTerlihat(tester), <String>['Laporan Kalkulus', 'PR Fisika']);
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('masuk mode pilih membersihkan kata kunci', (tester) async {
+      final db = await bukaDb(tester);
+      await tanamDua(tester, db);
+      await pumpDaftar(tester, db);
+
+      await tester.enterText(find.byKey(const Key('cari-tugas')), 'kalkulus');
+      await tester.pump();
+      expect(judulTerlihat(tester), <String>['Laporan Kalkulus']);
+
+      await tester.longPress(find.text('Laporan Kalkulus'));
+      await tester.pump();
+      expect(judulTerlihat(tester), <String>['Laporan Kalkulus', 'PR Fisika']);
       await tutupDb(tester, db);
     });
   });

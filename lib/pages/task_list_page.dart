@@ -166,8 +166,10 @@ class _TaskListPageState extends State<TaskListPage> {
     setState(() {
       _memilih = true;
       _terpilih.clear();
+      _kataCari = '';
       if (id != null) _terpilih.add(id);
     });
+    _pengendaliCari.clear();
   }
 
   void _batalPilih() {
@@ -265,7 +267,7 @@ class _TaskListPageState extends State<TaskListPage> {
       decoration: InputDecoration(
         hintText: 'Cari tugas berdasarkan judul...',
         prefixIcon: const Icon(Icons.search),
-        suffixIcon: _kataCari.isEmpty
+        suffixIcon: !_sedangCari
             ? null
             : IconButton(
                 key: const Key('hapus-pencarian'),
@@ -376,7 +378,8 @@ class _TaskListPageState extends State<TaskListPage> {
           latarIkon: AppTokens.orangeTint,
           judul: 'Tidak ada tugas ditemukan',
           pesan:
-              'Tidak ada tugas dengan judul "${_kataCari.trim()}". '
+              'Tidak ada tugas dengan judul "${_kataCari.trim()}" '
+              'di filter ${_labelFilter[_filter.index]}. '
               'Coba kata kunci lain.',
         );
       }
