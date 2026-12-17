@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
@@ -377,6 +378,14 @@ void main() {
       await tester.enterText(find.byKey(const Key('cari-tugas')), 'kalkulus');
       await tester.pump();
       expect(judulTerlihat(tester), <String>['Laporan Kalkulus']);
+      final bar = tester.widget<M3ESearchBar>(find.byType(M3ESearchBar));
+      final skema = Theme.of(tester.element(find.byType(M3ESearchBar)))
+          .colorScheme;
+      expect(
+        bar.backgroundColor?.resolve(<WidgetState>{}),
+        skema.surfaceContainerHigh,
+      );
+      expect(bar.focusIndicatorColor, skema.primary);
 
       await tester.tap(find.byKey(const Key('hapus-pencarian')));
       await tester.pump();

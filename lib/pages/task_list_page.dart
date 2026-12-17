@@ -257,25 +257,37 @@ class _TaskListPageState extends State<TaskListPage> {
   }
 
   Widget _kolomCari() {
-    return M3ESearchBar(
-      key: const Key('cari-tugas'),
-      controller: _pengendaliCari,
-      hintText: 'Cari tugas berdasarkan judul...',
-      leading: const Icon(Icons.search),
-      trailing: _sedangCari
-          ? <Widget>[
-              IconButton(
-                key: const Key('hapus-pencarian'),
-                tooltip: 'Hapus kata kunci',
-                onPressed: _hapusKataCari,
-                icon: const Icon(Icons.clear),
-              ),
-            ]
-          : null,
-      textInputAction: TextInputAction.search,
-      margin: 0,
-      focusedMargin: 0,
-      onChanged: (nilai) => setState(() => _kataCari = nilai),
+    final skema = Theme.of(context).colorScheme;
+    return Semantics(
+      identifier: 'cari-tugas',
+      container: true,
+      explicitChildNodes: true,
+      child: M3ESearchBar(
+        key: const Key('cari-tugas'),
+        controller: _pengendaliCari,
+        hintText: 'Cari tugas berdasarkan judul...',
+        leading: Icon(Icons.search, color: skema.onSurfaceVariant),
+        trailing: _sedangCari
+            ? <Widget>[
+                IconButton(
+                  key: const Key('hapus-pencarian'),
+                  tooltip: 'Hapus kata kunci',
+                  onPressed: _hapusKataCari,
+                  icon: Icon(Icons.clear, color: skema.onSurfaceVariant),
+                ),
+              ]
+            : null,
+        textInputAction: TextInputAction.search,
+        margin: 0,
+        focusedMargin: 0,
+        backgroundColor: WidgetStatePropertyAll(skema.surfaceContainerHigh),
+        focusIndicatorColor: skema.primary,
+        textStyle: WidgetStatePropertyAll(TextStyle(color: skema.onSurface)),
+        hintStyle: WidgetStatePropertyAll(
+          TextStyle(color: skema.onSurfaceVariant),
+        ),
+        onChanged: (nilai) => setState(() => _kataCari = nilai),
+      ),
     );
   }
 
