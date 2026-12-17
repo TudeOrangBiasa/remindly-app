@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:remindly_app/database/app_database.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
@@ -255,32 +256,25 @@ class _TaskListPageState extends State<TaskListPage> {
     setState(() => _kataCari = '');
   }
 
-  Widget _kolomCari(Brightness brightness) {
-    final bentuk = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppTokens.radiusField),
-      borderSide: BorderSide.none,
-    );
-    return TextField(
+  Widget _kolomCari() {
+    return M3ESearchBar(
       key: const Key('cari-tugas'),
       controller: _pengendaliCari,
-      textInputAction: TextInputAction.search,
-      decoration: InputDecoration(
-        hintText: 'Cari tugas berdasarkan judul...',
-        prefixIcon: const Icon(Icons.search),
-        suffixIcon: !_sedangCari
-            ? null
-            : IconButton(
+      hintText: 'Cari tugas berdasarkan judul...',
+      leading: const Icon(Icons.search),
+      trailing: _sedangCari
+          ? <Widget>[
+              IconButton(
                 key: const Key('hapus-pencarian'),
                 tooltip: 'Hapus kata kunci',
                 onPressed: _hapusKataCari,
                 icon: const Icon(Icons.clear),
               ),
-        filled: true,
-        fillColor: AppTokens.secondary(brightness),
-        border: bentuk,
-        enabledBorder: bentuk,
-        focusedBorder: bentuk,
-      ),
+            ]
+          : null,
+      textInputAction: TextInputAction.search,
+      margin: 0,
+      focusedMargin: 0,
       onChanged: (nilai) => setState(() => _kataCari = nilai),
     );
   }
@@ -318,7 +312,7 @@ class _TaskListPageState extends State<TaskListPage> {
                   AppTokens.headerEdge,
                   AppTokens.spaceS,
                 ),
-                child: _kolomCari(brightness),
+                child: _kolomCari(),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(
