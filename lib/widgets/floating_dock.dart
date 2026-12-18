@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:remindly_app/onboarding/tour_keys.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/floating_nav_icons.dart';
 import 'package:remindly_app/widgets/squircle_fab.dart';
@@ -33,6 +34,7 @@ class FloatingDock extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Semantics(
+            key: TourKeys.dockTambah,
             identifier: addIdentifier ?? 'tambah-dock',
             container: true,
             explicitChildNodes: true,

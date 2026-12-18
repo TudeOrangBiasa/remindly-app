@@ -1,0 +1,7 @@
+appId: com.remindly.app.remindly_app
+---
+- runFlow:
+    when:
+      visible: Lewati tur
+    commands:
+      - tapOn: Lewati tur

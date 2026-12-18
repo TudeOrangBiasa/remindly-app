@@ -37,10 +37,10 @@ class CoursesPage extends StatefulWidget {
   final ValueChanged<int>? onPindahTab;
 
   @override
-  State<CoursesPage> createState() => _CoursesPageState();
+  State<CoursesPage> createState() => CoursesPageState();
 }
 
-class _CoursesPageState extends State<CoursesPage> {
+class CoursesPageState extends State<CoursesPage> {
   late Future<Database> _db;
   Future<List<_Ringkasan>>? _daftar;
   List<_Ringkasan> _terlihat = const <_Ringkasan>[];
@@ -243,6 +243,14 @@ class _CoursesPageState extends State<CoursesPage> {
   }
 
   Future<void> _tambahBaru() async {
+    final db = await _db;
+    if (!mounted) return;
+    final ada = await MataKuliahRepository(db).semua();
+    if (!mounted) return;
+    await _bukaForm(ada);
+  }
+
+  Future<void> buatBaruDariTur() async {
     final db = await _db;
     if (!mounted) return;
     final ada = await MataKuliahRepository(db).semua();

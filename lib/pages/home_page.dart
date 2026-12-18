@@ -8,6 +8,7 @@ import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/notifications/notifikasi_service.dart';
+import 'package:remindly_app/onboarding/tour_keys.dart';
 import 'package:remindly_app/pages/course_detail_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
@@ -249,6 +250,7 @@ class _HomePageState extends State<HomePage> {
                 else ...[
                   const SizedBox(height: AppTokens.spaceM),
                   HeroProgressCard(
+                    key: TourKeys.heroCard,
                     belum: data.belum,
                     terlambat: data.terlambat,
                     selesai: data.selesai,
