@@ -17,8 +17,11 @@ Seluruh data tersimpan aman secara lokal di perangkat menggunakan SQLite (`sqfli
 1. **Beranda & Progres Hari Ini.** Menampilkan ringkasan progres tugas harian dalam kartu donat, carousel mata kuliah aktif, dan 3 tugas terdekat agar prioritas hari ini langsung terlihat.
 2. **Manajemen Tugas Lengkap.** Tambah, ubah, dan pantau tugas berdasarkan mata kuliah, tanggal deadline, serta tingkat prioritas (`Rendah`, `Sedang`, `Tinggi`). Tugas H-1 ditandai badge oranye (`Besok`) dan tugas lewat tenggat ditandai badge merah (`Terlambat`).
 3. **Filter Cepat & Detail Mata Kuliah.** Saring daftar tugas lewat tab `Semua`, `Aktif`, `Selesai`, dan `Terlambat`, atau buka halaman detail tiap mata kuliah untuk melihat progres khusus per kelas.
-4. **Arsip & Riwayat 30 Hari.** Tugas dan mata kuliah yang diarsipkan dapat dipulihkan kapan saja, dan aktivitas selesai atau hapus tercatat di halaman `Arsip & Riwayat`.
-5. **Tema Terang & Gelap.** Beralih cepat antara mode terang dan mode gelap dari tombol tema di header.
+4. **Pencarian Judul.** Kolom pencarian di daftar tugas menyaring berdasarkan judul langsung di database, huruf besar kecil tidak berpengaruh dan simbol pencarian diperlakukan sebagai teks biasa.
+5. **Pengingat H-1.** Notifikasi lokal mengingatkan satu hari sebelum deadline, dengan izin yang diminta secara kontekstual saat dibutuhkan.
+6. **Tur Onboarding.** Pada pembukaan pertama, tur terpandu menyorot fitur satu per satu di atas aplikasi asli, dari kartu progres sampai arsip, pulihkan, dan hubungan mata kuliah dengan tugasnya. Lewati tur selalu tersedia dan langkah pembuatan mata kuliah pertama boleh dilewati.
+7. **Arsip & Riwayat 30 Hari.** Tugas dan mata kuliah yang diarsipkan dapat dipulihkan kapan saja, dan aktivitas selesai atau hapus tercatat di halaman `Arsip & Riwayat`.
+8. **Tema Terang & Gelap.** Beralih cepat antara mode terang dan mode gelap dari tombol tema di header.
 
 ## Gestur & Interaksi
 
