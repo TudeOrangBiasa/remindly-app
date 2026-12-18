@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:remindly_app/onboarding/tour_keys.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/pill_scrub_bar.dart';
 import 'package:remindly_app/widgets/stroke_icon.dart';
@@ -138,6 +139,11 @@ class _NavButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final iconColor = selected ? activeIcon : AppTokens.lightTextSecondary;
     return Semantics(
+      key: index == 1
+          ? TourKeys.dockTugas
+          : index == 2
+          ? TourKeys.dockMatkul
+          : null,
       identifier: 'nav-$index',
       container: true,
       explicitChildNodes: true,

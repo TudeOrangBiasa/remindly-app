@@ -71,6 +71,10 @@ berisi subflow dan tidak ikut dijalankan sendiri.
 6. Swipe pakai jangkar elemen (`direction` dari `text:`), bukan persen
    layar tetap. Persen 27% vertikal di HP yang sama pernah mengenai
    kartu pertama, bukan kartu kedua yang dimaksud flow tasks.
+7. Data yang di-clear menampilkan tur onboarding terpandu di atas
+   Beranda. Semua flow diawali subflow `bersama/lewati-tur.yaml`
+   yang mengetuk Lewati tur bila terlihat, supaya langkah pertama
+   flow tidak mentok di overlay tur.
 
 ## Aturan bukti PR
 

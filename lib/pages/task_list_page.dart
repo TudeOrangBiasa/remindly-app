@@ -9,6 +9,7 @@ import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/notifications/notifikasi_service.dart';
+import 'package:remindly_app/onboarding/tour_keys.dart';
 import 'package:remindly_app/pages/archive_history_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
@@ -259,6 +260,7 @@ class _TaskListPageState extends State<TaskListPage> {
   Widget _kolomCari() {
     final skema = Theme.of(context).colorScheme;
     return Semantics(
+      key: TourKeys.searchBar,
       identifier: 'cari-tugas',
       container: true,
       explicitChildNodes: true,
@@ -332,19 +334,22 @@ class _TaskListPageState extends State<TaskListPage> {
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppTokens.headerEdge,
                 ),
-                child: SegmentedPillTrack(
-                  labels: _labelFilter,
-                  selectedIndex: _filter.index,
-                  onSelected: (i) {
-                    final filter = FilterTugas.values[i];
-                    if (filter == _filter) return;
-                    setState(() {
-                      _filter = filter;
-                      _terpilih.clear();
-                      _data = null;
-                    });
-                    unawaited(_muat());
-                  },
+                child: KeyedSubtree(
+                  key: TourKeys.filterBar,
+                  child: SegmentedPillTrack(
+                    labels: _labelFilter,
+                    selectedIndex: _filter.index,
+                    onSelected: (i) {
+                      final filter = FilterTugas.values[i];
+                      if (filter == _filter) return;
+                      setState(() {
+                        _filter = filter;
+                        _terpilih.clear();
+                        _data = null;
+                      });
+                      unawaited(_muat());
+                    },
+                  ),
                 ),
               ),
               const SizedBox(height: AppTokens.spaceS),
