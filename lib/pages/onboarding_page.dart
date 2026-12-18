@@ -76,6 +76,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 
   void _ke(int langkah) {
+    FocusScope.of(context).unfocus();
     _page.animateToPage(
       langkah,
       duration: AppTokens.motionMedium,
@@ -197,7 +198,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     return Row(
       children: [
         SizedBox(
-          width: 72,
+          width: 96,
           child: _langkah > 0
               ? Align(
                   alignment: Alignment.centerLeft,
@@ -210,7 +211,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       ),
                     ),
                     onPressed: () => _ke(_langkah - 1),
-                    child: const Text('Kembali'),
+                    child: const Text('Kembali', softWrap: false),
                   ),
                 )
               : const SizedBox.shrink(),
@@ -241,7 +242,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           ),
         ),
         SizedBox(
-          width: 72,
+          width: 96,
           child: _langkah < 2
               ? Align(
                   alignment: Alignment.centerRight,
