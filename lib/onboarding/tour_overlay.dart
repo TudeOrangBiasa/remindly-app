@@ -152,24 +152,33 @@ class TourOverlay extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppTokens.spaceM),
-        Row(
-          children: [
-            if (onLewatiLangkah != null)
-              TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: AppTokens.textSecondary(brightness),
-                  minimumSize: const Size(
-                    AppTokens.touchTarget,
-                    AppTokens.touchTarget,
-                  ),
-                ),
-                onPressed: onLewatiLangkah,
-                child: const Text('Lewati langkah ini'),
-              )
-            else
-              const SizedBox.shrink(),
-            const Spacer(),
-            FilledButton(
+        if (onLewatiLangkah != null) ...[
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppTokens.primaryOrange,
+              foregroundColor: AppTokens.onPrimary,
+              shape: const StadiumBorder(),
+              minimumSize: const Size.fromHeight(AppTokens.touchTarget),
+              textStyle: const TextStyle(
+                fontSize: AppTokens.teksIsi,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            onPressed: onLanjut,
+            child: Text(step.labelAksi),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: AppTokens.textSecondary(brightness),
+              minimumSize: const Size.fromHeight(AppTokens.touchTarget),
+            ),
+            onPressed: onLewatiLangkah,
+            child: const Text('Lewati langkah ini'),
+          ),
+        ] else
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: AppTokens.primaryOrange,
                 foregroundColor: AppTokens.onPrimary,
@@ -183,8 +192,7 @@ class TourOverlay extends StatelessWidget {
               onPressed: onLanjut,
               child: Text(step.labelAksi),
             ),
-          ],
-        ),
+          ),
       ],
     );
   }
