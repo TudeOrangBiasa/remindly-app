@@ -34,22 +34,17 @@ class ChoicePill extends StatelessWidget {
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppTokens.touchTarget),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppTokens.spaceM,
-                  vertical: AppTokens.spaceS,
-                ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: teks,
-                    fontSize: AppTokens.teksMeta,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.spaceM,
+              vertical: AppTokens.spaceM,
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: teks,
+                fontSize: AppTokens.teksMeta,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
           ),
