@@ -2,14 +2,20 @@ import 'package:flutter/material.dart';
 
 import 'package:remindly_app/pages/courses_page.dart';
 import 'package:remindly_app/pages/home_page.dart';
+import 'package:remindly_app/pages/onboarding_page.dart';
 import 'package:remindly_app/pages/task_list_page.dart';
 import 'package:remindly_app/theme/app_theme.dart';
 import 'package:remindly_app/theme/theme_mode_scope.dart';
 
 class RemindlyApp extends StatefulWidget {
-  const new({this.initialThemeMode = ThemeMode.system, super.key});
+  const new({
+    this.initialThemeMode = ThemeMode.system,
+    this.initialOnboardingDone = true,
+    super.key,
+  });
 
   final ThemeMode initialThemeMode;
+  final bool initialOnboardingDone;
 
   @override
   State<RemindlyApp> createState() => _RemindlyAppState();
@@ -17,6 +23,7 @@ class RemindlyApp extends StatefulWidget {
 
 class _RemindlyAppState extends State<RemindlyApp> {
   late final _tema = ThemeModeController(initialMode: widget.initialThemeMode);
+  late bool _onboardingSelesai = widget.initialOnboardingDone;
   int _index = 0;
 
   @override
@@ -56,15 +63,19 @@ class _RemindlyAppState extends State<RemindlyApp> {
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: _tema.mode,
-            home: Scaffold(
-              extendBody: true,
-              body: Semantics(
-                identifier: _pageIds[_index],
-                container: true,
-                explicitChildNodes: true,
-                child: _halaman(),
-              ),
-            ),
+            home: _onboardingSelesai
+                ? Scaffold(
+                    extendBody: true,
+                    body: Semantics(
+                      identifier: _pageIds[_index],
+                      container: true,
+                      explicitChildNodes: true,
+                      child: _halaman(),
+                    ),
+                  )
+                : OnboardingPage(
+                    onSelesai: () => setState(() => _onboardingSelesai = true),
+                  ),
           ),
         );
       },

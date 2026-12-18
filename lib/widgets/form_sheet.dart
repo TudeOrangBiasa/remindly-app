@@ -193,7 +193,10 @@ ButtonStyle gayaUtama() {
     foregroundColor: AppTokens.onPrimary,
     shape: const StadiumBorder(),
     minimumSize: const Size.fromHeight(52),
-    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+    textStyle: const TextStyle(
+      fontSize: AppTokens.teksIsi,
+      fontWeight: FontWeight.w700,
+    ),
   );
 }
 
