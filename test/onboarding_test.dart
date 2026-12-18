@@ -39,6 +39,7 @@ void main() {
     await pumpTur(tester);
 
     await tester.tap(find.text('Lanjut'));
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
 
     expect(find.text('Progres tugasmu di sini'), findsNothing);

@@ -13,4 +13,12 @@ abstract final class TourKeys {
       GlobalKey<State<StatefulWidget>>();
   static final GlobalKey<State<StatefulWidget>> filterBar =
       GlobalKey<State<StatefulWidget>>();
+  static final GlobalKey<State<StatefulWidget>> riwayatButton =
+      GlobalKey<State<StatefulWidget>>();
+  static final GlobalKey<State<StatefulWidget>> archiveSegment =
+      GlobalKey<State<StatefulWidget>>();
+  static final GlobalKey<State<StatefulWidget>> courseCardFirst =
+      GlobalKey<State<StatefulWidget>>();
+  static final GlobalKey<State<StatefulWidget>> courseDetailTasks =
+      GlobalKey<State<StatefulWidget>>();
 }

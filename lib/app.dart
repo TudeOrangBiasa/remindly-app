@@ -30,6 +30,8 @@ class _RemindlyAppState extends State<RemindlyApp> {
   late final _tema = ThemeModeController(initialMode: widget.initialThemeMode);
   final _navKey = GlobalKey<NavigatorState>();
   final _kunciMatkul = GlobalKey<CoursesPageState>();
+  final _kunciTugas = GlobalKey<TaskListPageState>();
+  bool _turMatkulDibuat = false;
   int _index = 0;
   int _turLangkah = 0;
   int _turToken = 0;
@@ -73,6 +75,32 @@ class _RemindlyAppState extends State<RemindlyApp> {
       isi: 'Pisahkan tugas Aktif, Selesai, dan Terlambat dalam sekali ketuk.',
     ),
     TourStep(
+      targetKey: TourKeys.riwayatButton,
+      judul: 'Riwayat dan arsip di sini',
+      isi:
+          'Tombol jam ini membuka halaman Riwayat dan Arsip. '
+          'Semua aktivitas tugas tercatat di sana.',
+      labelAksi: 'Buka Riwayat',
+      onAksi: _bukaArsipDariTur,
+    ),
+    TourStep(
+      targetKey: TourKeys.archiveSegment,
+      judul: 'Riwayat aktivitas dan arsip',
+      isi:
+          'Tab Riwayat mencatat tugas yang selesai, dihapus, diarsipkan, '
+          'dan dipulihkan. Tab Arsip menampung item yang disembunyikan '
+          'sementara dari daftar utama.',
+    ),
+    TourStep(
+      targetKey: TourKeys.archiveSegment,
+      judul: 'Pulihkan dari arsip',
+      isi:
+          'Item di tab Arsip bisa dikembalikan kapan saja lewat tombol '
+          'Pulihkan. Tampilannya sama seperti daftar tugas biasa.',
+      labelAksi: 'Kembali ke Tugas',
+      onAksi: _popDariTur,
+    ),
+    TourStep(
       targetKey: TourKeys.dockMatkul,
       judul: 'Tab Mata Kuliah',
       isi: 'Mata kuliah dan tugasnya diatur dari sini.',
@@ -88,6 +116,33 @@ class _RemindlyAppState extends State<RemindlyApp> {
       labelAksi: 'Buat sekarang',
       bisaLewatiLangkah: true,
       onAksi: _buatMatkulDariTur,
+    ),
+    TourStep(
+      targetKey: TourKeys.courseCardFirst,
+      judul: 'Tugas tinggal di dalam mata kuliah',
+      isi:
+          'Kartu ini adalah rumah untuk semua tugas mata kuliahnya. '
+          'Ketuk untuk melihat daftar tugasnya.',
+      labelAksi: 'Buka mata kuliah',
+      onAksi: _bukaDetailDariTur,
+    ),
+    TourStep(
+      targetKey: TourKeys.courseDetailTasks,
+      judul: 'Hubungan mata kuliah dan tugas',
+      isi:
+          'Setiap tugas tinggal di dalam mata kuliahnya. Selesaikan atau '
+          'ubah tugas langsung dari daftar ini, dan perubahannya '
+          'langsung terlihat di Beranda.',
+      labelAksi: 'Kembali',
+      onAksi: _popDariTur,
+    ),
+    TourStep(
+      targetKey: TourKeys.dockTambah,
+      judul: 'Satu tombol tambah, dua kegunaan',
+      isi:
+          'Tombol tambah di tab Mata Kuliah membuat mata kuliah. '
+          'Di tab Tugas dan Beranda tombol yang sama membuat tugas '
+          'untuk mata kuliah terpilih.',
     ),
     const TourStep(
       judul: 'Ingatkan sebelum deadline',
@@ -126,7 +181,30 @@ class _RemindlyAppState extends State<RemindlyApp> {
 
   Future<void> _buatMatkulDariTur() async {
     _sembunyikanEntry();
-    await _kunciMatkul.currentState?.buatBaruDariTur();
+    _turMatkulDibuat =
+        await _kunciMatkul.currentState?.buatBaruDariTur() ?? false;
+  }
+
+  Future<void> _bukaArsipDariTur() async {
+    final state = _kunciTugas.currentState;
+    if (state == null) return;
+    unawaited(state.bukaArsipDariTur());
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
+  }
+
+  Future<void> _bukaDetailDariTur() async {
+    final state = _kunciMatkul.currentState;
+    if (state == null) return;
+    unawaited(state.bukaDetailPertamaDariTur());
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
+  }
+
+  Future<void> _popDariTur() async {
+    _navKey.currentState?.pop();
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
   }
 
   void _mulaiTur() {
@@ -157,16 +235,22 @@ class _RemindlyAppState extends State<RemindlyApp> {
     final token = ++_turToken;
     _turEntry?.remove();
     _turEntry = null;
+    if (!_turMatkulDibuat && (_turLangkah == 9 || _turLangkah == 10)) {
+      _turLangkah = 11;
+    }
     final langkah = _langkahTur;
     if (_turLangkah >= langkah.length) return;
     final step = langkah[_turLangkah];
     RRect? rect;
     if (step.targetKey != null) {
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      RRect? sebelumnya;
       for (var i = 0; i < 50; i++) {
         await WidgetsBinding.instance.endOfFrame;
         if (!mounted || token != _turToken) return;
         rect = _ukur(step.targetKey!);
-        if (rect != null) break;
+        if (rect != null && rect == sebelumnya) break;
+        sebelumnya = rect;
       }
     }
     if (!mounted || token != _turToken) return;
@@ -220,7 +304,7 @@ class _RemindlyAppState extends State<RemindlyApp> {
   Widget _halaman() {
     switch (_index) {
       case 1:
-        return TaskListPage(onPindahTab: _pindahTab);
+        return TaskListPage(key: _kunciTugas, onPindahTab: _pindahTab);
       case 2:
         return CoursesPage(key: _kunciMatkul, onPindahTab: _pindahTab);
       default:

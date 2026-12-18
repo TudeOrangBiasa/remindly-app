@@ -6,6 +6,7 @@ import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/riwayat_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/notifications/notifikasi_service.dart';
+import 'package:remindly_app/onboarding/tour_keys.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/app_loading_indicator.dart';
 import 'package:remindly_app/widgets/back_btn.dart';
@@ -327,10 +328,16 @@ class _ArchiveHistoryPageState extends State<ArchiveHistoryPage> {
                 ],
               ),
               const SizedBox(height: AppTokens.spaceL),
-              SegmentedPillTrack(
-                labels: ['Arsip ($_jumlahArsip)', 'Riwayat ($_jumlahRiwayat)'],
-                selectedIndex: _tab.index,
-                onSelected: (i) => setState(() => _tab = _Tab.values[i]),
+              KeyedSubtree(
+                key: TourKeys.archiveSegment,
+                child: SegmentedPillTrack(
+                  labels: [
+                    'Arsip ($_jumlahArsip)',
+                    'Riwayat ($_jumlahRiwayat)',
+                  ],
+                  selectedIndex: _tab.index,
+                  onSelected: (i) => setState(() => _tab = _Tab.values[i]),
+                ),
               ),
               const SizedBox(height: AppTokens.spaceM),
               Expanded(child: _isi()),

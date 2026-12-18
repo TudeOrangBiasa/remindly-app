@@ -44,10 +44,10 @@ class TaskListPage extends StatefulWidget {
   final ValueChanged<int>? onPindahTab;
 
   @override
-  State<TaskListPage> createState() => _TaskListPageState();
+  State<TaskListPage> createState() => TaskListPageState();
 }
 
-class _TaskListPageState extends State<TaskListPage> {
+class TaskListPageState extends State<TaskListPage> {
   static const _labelFilter = <String>[
     'Semua',
     'Aktif',
@@ -250,6 +250,8 @@ class _TaskListPageState extends State<TaskListPage> {
     );
     if (mounted) unawaited(_muat());
   }
+
+  Future<void> bukaArsipDariTur() => _bukaArsip();
 
   void _hapusKataCari() {
     _pengendaliCari.clear();

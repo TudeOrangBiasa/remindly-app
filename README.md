@@ -59,3 +59,4 @@ Aplikasi ini dibangun menggunakan Flutter `3.47.0` (dikunci di [.fvmrc](.fvmrc))
 3. [docs/specs/](docs/specs/): kontrak teknis database, navigasi, sistem desain, mata kuliah, tugas, dan beranda.
 4. [docs/e2e-local.md](docs/e2e-local.md): panduan pengujian E2E lokal menggunakan Maestro.
 5. [CONTRIBUTING.md](CONTRIBUTING.md): aturan kontribusi dan gerbang CI pull request.
+6. [docs/release.md](docs/release.md): kebijakan rilis, alasan tanpa environment staging, dan checklist rilis.

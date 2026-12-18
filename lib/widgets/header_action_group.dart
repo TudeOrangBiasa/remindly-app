@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:remindly_app/onboarding/tour_keys.dart';
 import 'package:remindly_app/theme/tokens.dart';
 import 'package:remindly_app/widgets/liquid_glass.dart';
 import 'package:remindly_app/widgets/stroke_icon.dart';
@@ -38,10 +39,13 @@ class HeaderActionGroup extends StatelessWidget {
                   : AppTokens.headerDivider,
             ),
           ),
-          _HeaderHit(
-            label: 'Riwayat',
-            icon: RemindlyGlyph.history,
-            onTap: onHistory,
+          KeyedSubtree(
+            key: TourKeys.riwayatButton,
+            child: _HeaderHit(
+              label: 'Riwayat',
+              icon: RemindlyGlyph.history,
+              onTap: onHistory,
+            ),
           ),
         ],
       ),

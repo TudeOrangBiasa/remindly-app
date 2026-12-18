@@ -5,6 +5,7 @@ import 'package:remindly_app/database/app_database.dart';
 import 'package:remindly_app/database/mata_kuliah_repo.dart';
 import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
+import 'package:remindly_app/onboarding/tour_keys.dart';
 import 'package:remindly_app/pages/archive_history_page.dart';
 import 'package:remindly_app/pages/course_detail_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
@@ -250,12 +251,30 @@ class CoursesPageState extends State<CoursesPage> {
     await _bukaForm(ada);
   }
 
-  Future<void> buatBaruDariTur() async {
+  Future<bool> buatBaruDariTur() async {
     final db = await _db;
-    if (!mounted) return;
+    if (!mounted) return false;
     final ada = await MataKuliahRepository(db).semua();
-    if (!mounted) return;
-    await _bukaForm(ada);
+    if (!mounted) return false;
+    final hasil = await showModalBottomSheet<TutupMatkul>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      builder: (_) => CourseFormSheet(db: db, ada: ada),
+    );
+    if (hasil == TutupMatkul.simpan) unawaited(_muat());
+    return hasil == TutupMatkul.simpan;
+  }
+
+  Future<void> bukaDetailPertamaDariTur() async {
+    final daftar = _daftar;
+    if (daftar == null) return;
+    final data = await daftar;
+    if (!mounted || data.isEmpty) return;
+    final id = data.first.matkul.id;
+    if (id == null) return;
+    await _bukaDetail(id);
   }
 
   @override
@@ -349,12 +368,17 @@ class CoursesPageState extends State<CoursesPage> {
                                   top: i * AppTokens.courseStackStep,
                                   left: 0,
                                   right: 0,
-                                  child: _KartuTumpuk(
-                                    ringkasan: data[i],
-                                    ada: [for (final r in data) r.matkul],
-                                    onUbah: _bukaForm,
-                                    onHapus: _hapus,
-                                    onDetail: _bukaDetail,
+                                  child: KeyedSubtree(
+                                    key: i == 0
+                                        ? TourKeys.courseCardFirst
+                                        : null,
+                                    child: _KartuTumpuk(
+                                      ringkasan: data[i],
+                                      ada: [for (final r in data) r.matkul],
+                                      onUbah: _bukaForm,
+                                      onHapus: _hapus,
+                                      onDetail: _bukaDetail,
+                                    ),
                                   ),
                                 ),
                             ],
