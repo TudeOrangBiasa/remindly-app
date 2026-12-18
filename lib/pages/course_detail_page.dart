@@ -8,6 +8,7 @@ import 'package:remindly_app/database/tugas_repo.dart';
 import 'package:remindly_app/models/mata_kuliah.dart';
 import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/notifications/notifikasi_service.dart';
+import 'package:remindly_app/onboarding/tour_keys.dart';
 import 'package:remindly_app/pages/archive_history_page.dart';
 import 'package:remindly_app/pages/task_form_page.dart';
 import 'package:remindly_app/theme/tokens.dart';
@@ -261,58 +262,61 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       ),
                       const SizedBox(height: AppTokens.spaceS),
                       Expanded(
-                        child: tampil.isEmpty
-                            ? EmptyState(
-                                message: data.tugas.isEmpty
-                                    ? _kosong
-                                    : _tab == 0
-                                    ? 'Semua tugas selesai. Kerja bagus!'
-                                    : 'Belum ada tugas selesai.',
-                                onAdd: _tab == 0 ? _bukaTambah : _tidakAda,
-                              )
-                            : ListView.builder(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppTokens.headerEdge,
-                                ),
-                                itemCount: tampil.length,
-                                itemBuilder: (context, i) {
-                                  final t = tampil[i];
-                                  final kartu = TaskCard(
-                                    tugas: t,
-                                    sekarang: sekarang,
-                                    memilih: _memilih,
-                                    terpilih: _terpilih.contains(t.id),
-                                    onToggle: () => _toggle(t),
-                                    onBuka: () => _bukaUbah(t),
-                                    onPilih: () {
-                                      final id = t.id;
-                                      if (id != null) _togglePilih(id);
-                                    },
-                                    onLongPress: t.id == null
-                                        ? null
-                                        : () => _mulaiPilih(t.id),
-                                  );
-                                  if (_memilih) {
+                        child: KeyedSubtree(
+                          key: TourKeys.courseDetailTasks,
+                          child: tampil.isEmpty
+                              ? EmptyState(
+                                  message: data.tugas.isEmpty
+                                      ? _kosong
+                                      : _tab == 0
+                                      ? 'Semua tugas selesai. Kerja bagus!'
+                                      : 'Belum ada tugas selesai.',
+                                  onAdd: _tab == 0 ? _bukaTambah : _tidakAda,
+                                )
+                              : ListView.builder(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppTokens.headerEdge,
+                                  ),
+                                  itemCount: tampil.length,
+                                  itemBuilder: (context, i) {
+                                    final t = tampil[i];
+                                    final kartu = TaskCard(
+                                      tugas: t,
+                                      sekarang: sekarang,
+                                      memilih: _memilih,
+                                      terpilih: _terpilih.contains(t.id),
+                                      onToggle: () => _toggle(t),
+                                      onBuka: () => _bukaUbah(t),
+                                      onPilih: () {
+                                        final id = t.id;
+                                        if (id != null) _togglePilih(id);
+                                      },
+                                      onLongPress: t.id == null
+                                          ? null
+                                          : () => _mulaiPilih(t.id),
+                                    );
+                                    if (_memilih) {
+                                      return Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: AppTokens.spaceS,
+                                        ),
+                                        child: kartu,
+                                      );
+                                    }
                                     return Padding(
                                       padding: const EdgeInsets.only(
                                         bottom: AppTokens.spaceS,
                                       ),
-                                      child: kartu,
+                                      child: SwipeTaskRow(
+                                        dismissKey: Key('tugas-${t.id}'),
+                                        selesai: t.selesai,
+                                        onConfirm: (arah) => _geser(t, arah),
+                                        child: kartu,
+                                      ),
                                     );
-                                  }
-                                  return Padding(
-                                    padding: const EdgeInsets.only(
-                                      bottom: AppTokens.spaceS,
-                                    ),
-                                    child: SwipeTaskRow(
-                                      dismissKey: Key('tugas-${t.id}'),
-                                      selesai: t.selesai,
-                                      onConfirm: (arah) => _geser(t, arah),
-                                      child: kartu,
-                                    ),
-                                  );
-                                },
-                              ),
+                                  },
+                                ),
+                        ),
                       ),
                       if (_memilih)
                         MultiSelectActionBar(
