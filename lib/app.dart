@@ -243,11 +243,14 @@ class _RemindlyAppState extends State<RemindlyApp> {
     final step = langkah[_turLangkah];
     RRect? rect;
     if (step.targetKey != null) {
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      RRect? sebelumnya;
       for (var i = 0; i < 50; i++) {
         await WidgetsBinding.instance.endOfFrame;
         if (!mounted || token != _turToken) return;
         rect = _ukur(step.targetKey!);
-        if (rect != null) break;
+        if (rect != null && rect == sebelumnya) break;
+        sebelumnya = rect;
       }
     }
     if (!mounted || token != _turToken) return;
