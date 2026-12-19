@@ -8,6 +8,7 @@ import 'package:remindly_app/models/tugas.dart';
 import 'package:remindly_app/pages/home_page.dart';
 import 'package:remindly_app/widgets/status_badge.dart';
 import 'package:remindly_app/widgets/task_card.dart';
+import 'package:remindly_app/widgets/task_check.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'test_helpers.dart';
@@ -151,6 +152,44 @@ void main() {
       expect(angka(tester, 'angka-terlambat'), '0');
       expect(find.textContaining('Belum ada tugas'), findsOneWidget);
       expect(find.text('Tambah'), findsWidgets);
+      await tutupDb(tester, db);
+    });
+
+    testWidgets('toggle selesai di beranda muat ulang angka', (tester) async {
+      final db = await bukaDb(tester);
+      final matkul = await bacaDb(
+        tester,
+        () => MataKuliahRepository(db).tambah(const MataKuliah(nama: 'F')),
+      );
+      await tanamTugas(
+        tester,
+        db,
+        matkul,
+        'Depan',
+        DateTime.now().add(const Duration(days: 1)),
+      );
+      await tanamTugas(
+        tester,
+        db,
+        matkul,
+        'Belakang',
+        DateTime.now().add(const Duration(days: 5)),
+      );
+      await pumpBeranda(tester, db);
+      expect(angka(tester, 'angka-belum'), '2');
+
+      await tester.tap(find.byType(TaskCheck).first);
+      await tester.pump();
+      await biarDbSelesai(tester);
+      await tester.pump();
+      await biarDbSelesai(tester);
+      await tester.pump();
+
+      expect(angka(tester, 'angka-belum'), '1');
+      final judul = tester
+          .widgetList<TaskCard>(find.byType(TaskCard))
+          .map((t) => t.tugas.judul);
+      expect(judul, <String>['Belakang']);
       await tutupDb(tester, db);
     });
   });
